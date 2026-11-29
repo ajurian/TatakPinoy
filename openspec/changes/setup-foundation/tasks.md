@@ -211,7 +211,7 @@ Rule classes are built test-first (`mattpocock-skills:tdd`): one failing test, t
 ## 16. Final check
 
 - [x] 16.1 Run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`. Verify both succeed with no warnings about nullable models.
-- [ ] 16.2 Manual checklist. There is no user story for this change, so walk its spec scenarios end to end:
+- [x] 16.2 Manual checklist. There is no user story for this change, so walk its spec scenarios end to end:
   - rebuild `TatakPinoy` from `database/create-and-seed.sql`;
   - start the app and confirm LoginForm opens (app-configuration);
   - in SSMS, confirm each Brand status, each Order status and each Shipping fee of ₱60, ₱90 and ₱130 is present;

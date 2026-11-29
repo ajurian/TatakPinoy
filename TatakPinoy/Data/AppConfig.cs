@@ -47,6 +47,18 @@ public sealed class AppConfig
         if (string.IsNullOrWhiteSpace(value))
             throw new InvalidOperationException($"The config file {FileName} has no ConnectionStrings:{Key} value.");
 
+        // A typo such as "Sever=" or "Connect Timeout=abc" would otherwise throw later, outside the
+        // startup check, and crash the app instead of showing this message.
+        try
+        {
+            _ = new SqlConnectionStringBuilder(value);
+        }
+        catch (Exception ex) when (ex is ArgumentException or FormatException or KeyNotFoundException)
+        {
+            throw new InvalidOperationException(
+                $"The connection string in {FileName} is not valid: {ex.Message}", ex);
+        }
+
         return new AppConfig(value);
     }
 

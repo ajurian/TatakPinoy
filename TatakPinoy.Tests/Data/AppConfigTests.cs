@@ -43,6 +43,19 @@ public sealed class AppConfigTests : IDisposable
         Assert.Contains("appsettings.json", ex.Message);
     }
 
+    [Theory]
+    [InlineData("Sever=localhost;Database=TatakPinoy;Integrated Security=True")]
+    [InlineData("Server=localhost;Database=TatakPinoy;Connect Timeout=abc")]
+    [InlineData("just some text")]
+    public void Malformed_connection_string_names_the_file(string connectionString)
+    {
+        WriteConfig($$"""{ "ConnectionStrings": { "TatakPinoy": "{{connectionString}}" } }""");
+
+        var ex = Assert.Throws<InvalidOperationException>(() => AppConfig.Load(_dir));
+
+        Assert.Contains("appsettings.json", ex.Message);
+    }
+
     [Fact]
     public void ForDatabase_changes_only_the_database_name()
     {

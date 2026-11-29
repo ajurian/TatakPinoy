@@ -8,6 +8,11 @@ namespace TatakPinoy.Rules;
 /// </summary>
 public static class ReviewQualityCheck
 {
+    /// <summary>Check 1's hint. Callers compare against this to tell a rating failure from a text failure.</summary>
+    public const string RateBothHint = "Rate both the product and the delivery.";
+    public const string StretchedHint = "Avoid stretched words like 'gandaaaaa'.";
+    public const string TellOthersHint = "Tell others about the fit, material or quality.";
+
     private const int MinLength = 40;
     private const int MaxLetterRun = 4;
     private const int MinRemainingLettersOrDigits = 20;
@@ -30,17 +35,17 @@ public static class ReviewQualityCheck
     public static ReviewQualityResult Evaluate(int? productRating, int? deliveryRating, string text)
     {
         if (!IsRating(productRating) || !IsRating(deliveryRating))
-            return ReviewQualityResult.Fail("Rate both the product and the delivery.");
+            return ReviewQualityResult.Fail(RateBothHint);
 
         var trimmed = (text ?? "").Trim();
         if (trimmed.Length < MinLength)
             return ReviewQualityResult.Fail($"Write at least {MinLength} characters ({MinLength - trimmed.Length} more).");
 
         if (HasStretchedLetters(trimmed))
-            return ReviewQualityResult.Fail("Avoid stretched words like 'gandaaaaa'.");
+            return ReviewQualityResult.Fail(StretchedHint);
 
         if (CountLettersAndDigits(RemoveFiller(trimmed)) < MinRemainingLettersOrDigits)
-            return ReviewQualityResult.Fail("Tell others about the fit, material or quality.");
+            return ReviewQualityResult.Fail(TellOthersHint);
 
         return ReviewQualityResult.Pass;
     }

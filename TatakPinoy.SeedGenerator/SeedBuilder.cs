@@ -32,6 +32,35 @@ public static class SeedBuilder
         ["reports.csv"] = ["ReporterEmail", "BrandName", "ProductKey", "Note", "Status", "AdminAction", "CreatedAt"],
     };
 
+    /// <summary>
+    /// The NVARCHAR length of every text column in database/schema.sql, as "Table.Column". A longer
+    /// value would fail at insert time, after the script has already dropped the database, so the
+    /// generator rejects it first. SeedColumnLengthTests keeps this in step with the schema.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int> MaxLengths { get; } = new Dictionary<string, int>
+    {
+        ["Users.FullName"] = 100, ["Users.Email"] = 254, ["Users.Phone"] = 20, ["Users.Role"] = 10,
+        ["Brands.BrandName"] = 100, ["Brands.OwnerName"] = 100, ["Brands.Province"] = 50, ["Brands.Region"] = 10,
+        ["Brands.Story"] = 2000, ["Brands.LogoPath"] = 260, ["Brands.DtiBnNo"] = 30, ["Brands.BirCorNo"] = 30,
+        ["Brands.ProofImagePath"] = 260, ["Brands.OwnerIdImagePath"] = 260, ["Brands.Status"] = 10,
+        ["Brands.StatusReason"] = 500,
+        ["Products.Name"] = 100, ["Products.Category"] = 30, ["Products.Description"] = 2000,
+        ["Products.ImagePath"] = 260, ["Products.Materials"] = 200, ["Products.OriginTag"] = 20, ["Products.MadeIn"] = 60,
+        ["Orders.ShipAddress"] = 200, ["Orders.ShipProvince"] = 50, ["Orders.PaymentMethod"] = 10,
+        ["Orders.PaymentStatus"] = 10, ["Orders.Status"] = 10,
+        ["OrderStatusHistory.Status"] = 10,
+        ["Reviews.Text"] = 2000, ["Reviews.SellerReply"] = 1000,
+        ["Reports.Note"] = 1000, ["Reports.Status"] = 10, ["Reports.AdminAction"] = 20,
+    };
+
+    // Which table a CSV file's same-named columns are stored in. Reference columns such as
+    // SellerEmail or products.csv's BrandName have no column of that name, so they aren't checked.
+    private static readonly Dictionary<string, string> TableByFile = new()
+    {
+        ["users.csv"] = "Users", ["brands.csv"] = "Brands", ["products.csv"] = "Products",
+        ["orders.csv"] = "Orders", ["reviews.csv"] = "Reviews", ["reports.csv"] = "Reports",
+    };
+
     public static SeedResult Build(IReadOnlyDictionary<string, string> csvTextByFile, Func<string, HashedPassword> hash)
     {
         var errors = new List<SeedError>();
@@ -405,10 +434,11 @@ public static class SeedBuilder
                 var productRating = OptionalInt(row, "ProductRating");
                 var deliveryRating = OptionalInt(row, "DeliveryRating");
                 var text = row["Text"];
+                CheckLength(row, "Text");
                 var check = ReviewQualityCheck.Evaluate(productRating, deliveryRating, text);
                 if (!check.Passed)
                 {
-                    var column = check.Hint == "Rate both the product and the delivery." ? "ProductRating" : "Text";
+                    var column = check.Hint == ReviewQualityCheck.RateBothHint ? "ProductRating" : "Text";
                     Error(row, column, $"fails the Review quality check: {check.Hint}");
                 }
 
@@ -536,11 +566,24 @@ public static class SeedBuilder
             var value = row[column];
             if (value.Length == 0)
                 Error(row, column, "is required.");
+            CheckLength(row, column);
             return value;
         }
 
-        private static string? Optional(CsvRow row, string column) =>
-            row[column].Length == 0 ? null : row[column];
+        private string? Optional(CsvRow row, string column)
+        {
+            CheckLength(row, column);
+            return row[column].Length == 0 ? null : row[column];
+        }
+
+        /// <summary>Rejects text longer than its database column (see <see cref="MaxLengths"/>).</summary>
+        private void CheckLength(CsvRow row, string column)
+        {
+            if (TableByFile.TryGetValue(row.FileName, out var table)
+                && MaxLengths.TryGetValue($"{table}.{column}", out var max)
+                && row[column].Length > max)
+                Error(row, column, $"is {row[column].Length} characters; {table}.{column} holds at most {max}.");
+        }
 
         private bool Flag(CsvRow row, string column)
         {

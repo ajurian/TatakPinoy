@@ -248,6 +248,40 @@ public class SeedValidationTests
     }
 
     [Fact]
+    public void Text_longer_than_its_column_is_rejected()
+    {
+        var phone = new string('9', 21); // Users.Phone is NVARCHAR(20)
+        var error = SingleError(Build(With("users.csv", "09170000004,Buyer", phone + ",Buyer")), "users.csv", "Phone");
+
+        Assert.Equal(6, error.Row);
+        Assert.Contains("20", error.Message);
+    }
+
+    [Fact]
+    public void Text_exactly_at_its_column_length_is_accepted() =>
+        Assert.True(Build(With("users.csv", "09170000004,Buyer", new string('9', 20) + ",Buyer")).Succeeded);
+
+    [Fact]
+    public void Over_long_review_text_is_rejected()
+    {
+        var files = ValidFiles();
+        var longText = string.Join(" ", Enumerable.Repeat("Makapal ang tela at maayos ang tahi.", 60)); // over 2,000
+        files["reviews.csv"] = files["reviews.csv"].Replace(
+            "\"Makapal ang tela at maayos ang tahi, sakto sa laptop ko.\"", $"\"{longText}\"");
+
+        SingleError(Build(files), "reviews.csv", "Text");
+    }
+
+    [Fact]
+    public void Missing_review_rating_is_reported_against_the_rating_column()
+    {
+        var error = SingleError(Build(With("reviews.csv", "o1,habi-bag,5,4,", "o1,habi-bag,5,,")),
+            "reviews.csv", "ProductRating");
+
+        Assert.Contains(ReviewQualityCheck.RateBothHint, error.Message);
+    }
+
+    [Fact]
     public void Missing_file_is_an_error()
     {
         var files = ValidFiles();
