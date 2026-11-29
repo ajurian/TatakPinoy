@@ -15,7 +15,7 @@ How Tatak Pinoy is built from the SRS using OpenSpec and the project's skills. O
 - [x] `mattpocock-skills:grilling` on the SRS: open questions closed, defaults confirmed, decisions recorded in SRS v1.4
 - [x] `mattpocock-skills:domain-modeling`: write `GLOSSARY.md` and the first decision records in `docs/adr/` (stack and .NET 10, plain SQL repositories, status names matching the database CHECKs, money rounding, test strategy)
 - [x] `mattpocock-skills:codebase-design`: write a decision record naming the logic classes that sit outside the forms: `PasswordHasher`, `ReviewQualityCheck`, `FeeCalculator`, `ShippingZoneCalculator`, `BrandStatusRules`, `OrderStatusRules`, `OriginCardFormatter`, `CheckoutService` (ADR-0006, which adds `CheckoutQuote` and `OrderStatusService`)
-- [ ] `mattpocock-skills:research`: build the province-to-region list from the PSA's PSGC list (SRS Appendix A)
+- [x] `mattpocock-skills:research`: build the province-to-region list from the PSA's PSGC list (SRS Appendix A)
 
 ## Phase 2: Flows and UI rules (once, full version)
 
