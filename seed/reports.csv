@@ -1,0 +1,6 @@
+ReporterEmail,BrandName,ProductKey,Note,Status,AdminAction,CreatedAt
+diego.ramos@tatakpinoy.test,Sinag Skincare,,"The owner named in the brand story is not the name on my receipt, and the store page changed owners twice.",Actioned,SuspendBrand,2026-11-12T10:00
+hugo.villanueva@tatakpinoy.test,Daloy Bags,daloy-weekender,"The same weekender is sold on a big marketplace for a third of the price, with the same tag stitched inside. Tagged PH-Made here.",Actioned,SuspendProduct,2026-11-14T10:00
+franco.lim@tatakpinoy.test,Isla Tinta,isla-bucket-hat,"This hat is not made in Negros.",Dismissed,,2026-11-16T10:00
+ana.reyes@tatakpinoy.test,Lakbay Shades,lakbay-aviators,"The bamboo arms peel off and there is plastic underneath, printed Made in China. The listing says PH-Made.",Actioned,SuspendBrand,2026-11-27T09:00
+gina.torres@tatakpinoy.test,Bakya Lab,bakya-espadrilles,"These look identical to imported espadrilles I saw online. Are they really made in Laguna?",Open,,2026-11-27T10:00

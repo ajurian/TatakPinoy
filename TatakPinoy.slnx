@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="TatakPinoy.SeedGenerator/TatakPinoy.SeedGenerator.csproj" />
   <Project Path="TatakPinoy.Tests/TatakPinoy.Tests.csproj" />
   <Project Path="TatakPinoy/TatakPinoy.csproj" />
 </Solution>

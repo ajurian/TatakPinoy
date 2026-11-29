@@ -8,4 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- The one config file (NFR-02) and the app's own Images folder (NFR-12) ship beside the exe. -->
+  <ItemGroup>
+    <None Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Images\**\*" Exclude="Images\**\.gitkeep" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

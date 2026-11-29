@@ -299,14 +299,16 @@ public abstract record OrderChangeResult
 
 | Class | Change |
 | --- | --- |
-| `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher` (the seed needs both) | 1 `setup-foundation` |
+| `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
 | `BrandStatusRules` (all decisions; Suspend and Reinstate get their UI in change 8) | 2 `add-accounts-and-verification` |
 | Listed-product SQL definition | 3 `add-products-and-catalog` |
 | `OriginCardFormatter` | 4 `add-qr-and-cart` |
-| `FeeCalculator.ForOrder`, `CheckoutQuote` (flat fee), `OrderStatusRules`, `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
-| `ReviewQualityCheck` | 6 `add-reviews` |
+| `CheckoutQuote` (flat fee), `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
+| ReviewForm wiring (the rule class already exists) | 6 `add-reviews` |
 | `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
 | `CheckoutQuote` switched from `FlatFee` to `FeeFor` | 8 `add-marketplace-extras` |
+
+On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules` (from change 5) and `ReviewQualityCheck` (from change 6) into change 1. The seed generator needs them to write seeded orders and reviews (NFR-11) that follow the same rules as the app: money, Payment status, the status history and the Review quality check. Their interfaces are unchanged.
 
 ## Considered Options
 

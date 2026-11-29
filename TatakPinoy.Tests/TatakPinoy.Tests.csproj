@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
@@ -18,8 +19,14 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The integration-test fixture rebuilds TatakPinoy_Test from the same schema the demo uses (ADR-0005). -->
+  <ItemGroup>
+    <None Include="..\database\schema.sql" Link="schema.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\TatakPinoy\TatakPinoy.csproj" />
+    <ProjectReference Include="..\TatakPinoy.SeedGenerator\TatakPinoy.SeedGenerator.csproj" />
   </ItemGroup>
 
 </Project>

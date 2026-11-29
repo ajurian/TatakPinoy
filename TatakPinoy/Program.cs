@@ -1,17 +1,57 @@
-namespace TatakPinoy
+using Microsoft.Data.SqlClient;
+using TatakPinoy.Data;
+using TatakPinoy.Forms;
+
+namespace TatakPinoy;
+
+internal static class Program
 {
-    internal static class Program
+    private const string Title = "Tatak Pinoy";
+
+    /// <summary>
+    ///  The main entry point for the application.
+    /// </summary>
+    [STAThread]
+    static void Main()
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
+        // To customize application configuration such as set high DPI settings or default font,
+        // see https://aka.ms/applicationconfiguration.
+        ApplicationConfiguration.Initialize();
+
+        AppConfig config;
+        try
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            config = AppConfig.Load(AppContext.BaseDirectory);
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        if (!CanReachDatabase(config.ConnectionString))
+        {
+            MessageBox.Show(
+                "Can't reach the TatakPinoy database. Rebuild it with:\n\n" +
+                @"sqlcmd -S localhost -E -C -i database\create-and-seed.sql",
+                Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        Application.Run(new LoginForm());
+    }
+
+    private static bool CanReachDatabase(string connectionString)
+    {
+        try
+        {
+            using var connection = new SqlConnection(connectionString);
+            connection.Open();
+            return true;
+        }
+        catch (SqlException)
+        {
+            return false;
         }
     }
 }

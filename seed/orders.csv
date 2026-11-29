@@ -1,0 +1,32 @@
+OrderKey,BuyerEmail,BrandName,ShipAddress,ShipProvince,PaymentMethod,Status,PlacedAt
+o01,ana.reyes@tatakpinoy.test,Habi Co.,"12 Leonard Wood Road, Baguio City",Benguet,GCash,Completed,2026-10-05T10:00
+o02,ben.santos@tatakpinoy.test,Tahi Atelier,"45 Kalayaan Avenue, Quezon City",Metro Manila,Card,Completed,2026-10-08T14:00
+o03,carla.dizon@tatakpinoy.test,Lantaw Leather,"8 Gorordo Avenue, Cebu City",Cebu,COD,Completed,2026-10-10T09:30
+o04,diego.ramos@tatakpinoy.test,Kalinaw Botanicals,"221 J.P. Laurel Avenue, Davao City",Davao del Sur,GCash,Completed,2026-10-12T19:00
+o05,ella.mendoza@tatakpinoy.test,Bakya Lab,"3 Rizal Street, Santa Cruz",Laguna,COD,Completed,2026-10-14T11:00
+o06,franco.lim@tatakpinoy.test,Piña Sinag,"17 General Luna Street, Iloilo City",Iloilo,Card,Completed,2026-10-15T16:00
+o07,gina.torres@tatakpinoy.test,Asin Glow,"90 Perez Boulevard, Dagupan City",Pangasinan,COD,Completed,2026-10-18T10:00
+o08,hugo.villanueva@tatakpinoy.test,Daloy Bags,"5 Corrales Avenue, Cagayan de Oro",Misamis Oriental,GCash,Completed,2026-10-20T13:00
+o09,ben.santos@tatakpinoy.test,Hiraya Home,"45 Kalayaan Avenue, Quezon City",Metro Manila,GCash,Completed,2026-10-22T09:00
+o10,ella.mendoza@tatakpinoy.test,Inaul Loom,"3 Rizal Street, Santa Cruz",Laguna,Card,Completed,2026-10-24T15:00
+o11,carla.dizon@tatakpinoy.test,Gugma Candles,"8 Gorordo Avenue, Cebu City",Cebu,COD,Completed,2026-10-25T10:00
+o12,franco.lim@tatakpinoy.test,Isla Tinta,"17 General Luna Street, Iloilo City",Iloilo,GCash,Completed,2026-10-27T12:00
+o13,ana.reyes@tatakpinoy.test,Habi Co.,"12 Leonard Wood Road, Baguio City",Benguet,COD,Completed,2026-11-02T10:00
+o14,diego.ramos@tatakpinoy.test,Lakbay Shades,"221 J.P. Laurel Avenue, Davao City",Davao del Sur,Card,Completed,2026-10-08T10:00
+o15,gina.torres@tatakpinoy.test,Lantaw Leather,"90 Perez Boulevard, Dagupan City",Pangasinan,Card,Completed,2026-11-05T11:00
+o16,hugo.villanueva@tatakpinoy.test,Kalinaw Botanicals,"5 Corrales Avenue, Cagayan de Oro",Misamis Oriental,COD,Delivered,2026-11-18T10:00
+o17,ben.santos@tatakpinoy.test,Bakya Lab,"45 Kalayaan Avenue, Quezon City",Metro Manila,GCash,Delivered,2026-11-19T10:00
+o18,carla.dizon@tatakpinoy.test,Habi Co.,"8 Gorordo Avenue, Cebu City",Cebu,COD,Delivered,2026-11-20T10:00
+o19,ella.mendoza@tatakpinoy.test,Tahi Atelier,"3 Rizal Street, Santa Cruz",Laguna,COD,Shipped,2026-11-23T10:00
+o20,franco.lim@tatakpinoy.test,Daloy Bags,"17 General Luna Street, Iloilo City",Iloilo,Card,Shipped,2026-11-23T15:00
+o21,gina.torres@tatakpinoy.test,Bughaw Swim,"90 Perez Boulevard, Dagupan City",Pangasinan,GCash,Shipped,2026-11-22T10:00
+o22,diego.ramos@tatakpinoy.test,Gugma Candles,"221 J.P. Laurel Avenue, Davao City",Davao del Sur,COD,Packed,2026-11-25T10:00
+o23,ana.reyes@tatakpinoy.test,Asin Glow,"12 Leonard Wood Road, Baguio City",Benguet,Card,Packed,2026-11-25T18:00
+o24,hugo.villanueva@tatakpinoy.test,Isla Tinta,"5 Corrales Avenue, Cagayan de Oro",Misamis Oriental,COD,Packed,2026-11-26T09:00
+o25,ana.reyes@tatakpinoy.test,Habi Co.,"12 Leonard Wood Road, Baguio City",Benguet,GCash,Placed,2026-11-27T20:00
+o26,ana.reyes@tatakpinoy.test,Kalinaw Botanicals,"12 Leonard Wood Road, Baguio City",Benguet,GCash,Placed,2026-11-27T20:00
+o27,ben.santos@tatakpinoy.test,Lakbay Shades,"45 Kalayaan Avenue, Quezon City",Metro Manila,COD,Placed,2026-11-27T21:00
+o28,carla.dizon@tatakpinoy.test,Piña Sinag,"8 Gorordo Avenue, Cebu City",Cebu,Card,Placed,2026-11-28T11:00
+o29,franco.lim@tatakpinoy.test,Bakya Lab,"17 General Luna Street, Iloilo City",Iloilo,GCash,Cancelled,2026-11-10T10:00
+o30,ella.mendoza@tatakpinoy.test,Asin Glow,"3 Rizal Street, Santa Cruz",Laguna,COD,Cancelled,2026-11-12T10:00
+o31,hugo.villanueva@tatakpinoy.test,Sinag Skincare,"5 Corrales Avenue, Cagayan de Oro",Misamis Oriental,Card,Cancelled,2026-10-20T10:00
