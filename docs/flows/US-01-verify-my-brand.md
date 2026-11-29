@@ -128,7 +128,7 @@ flowchart TD
 - **Screen sketch:**
   1. Title "Send your brand back for verification?"
   2. Text: "You changed <list of changed Verified fields>. Your brand goes back to Pending, and your products leave the catalog until the admin approves it again. Existing orders carry on."
-  3. **[Submit for verification]** → US01-P1 · [Cancel] (default button) → US01-S2
+  3. [Cancel] (default button) → US01-S2 · **[Submit for verification]** → US01-P1
 - **Rules:** Cancel is the default and the Esc action, so a stray Enter can't take a live brand off the catalog.
 
 ### US01-P1 · Save brand — System

@@ -96,7 +96,7 @@ flowchart TD
 ## Steps
 
 ### US04-E1 · Clicks Cart — Entry
-- **Purpose:** Open CartForm from the header's [Cart (n)], from the catalog or from a product page.
+- **Purpose:** Open CartForm from the header's [Cart (n)] on BuyerMainForm. ProductDetailForm is modal (`docs/ui-guidelines.md` Section 6.3), so from a product page the Buyer closes it first.
 - **Actions:** → US04-D1
 
 ### US04-D1 · Cart empty? — Decision (system)
@@ -155,8 +155,8 @@ flowchart TD
 - **Screen sketch:**
   1. Title "Checkout"
   2. Group "Deliver to":
-     - Street address\* (`txtAddress`, multi-line, 200 characters at most);
-     - Delivery province\* (`cboProvince`, DropDownList). Its first item is "Pick a province", then the 85 Appendix A entries A–Z, with type-to-jump;
+     - Street address (`txtAddress`, multi-line, 200 characters at most);
+     - Delivery province (`cboProvince`, DropDownList). Its first item is "Pick a province", then the 85 Appendix A entries A–Z, with type-to-jump;
      - help under it: "In a city? Pick its province: Baguio → Benguet, Davao City → Davao del Sur. Every Metro Manila city → Metro Manila."
   3. Group "Payment": ◉ COD ○ GCash ○ Card. A note under it changes with the choice (`rdoCod` / `rdoGCash.CheckedChanged`):
      - COD: "Pay the courier when it arrives. The order stays Unpaid until it is Delivered."
@@ -200,7 +200,7 @@ flowchart TD
   1. Title "GCash payment (simulated)" or "Card payment (simulated)"
   2. "Pay ₱2,750.00 to Tatak Pinoy for 2 orders."
   3. "This is a demo. No real money moves."
-  4. **[Confirm payment]** → US04-P3 · [Cancel] → US04-S6
+  4. [Cancel] → US04-S6 · **[Confirm payment]** → US04-P3
 - **Rules:** No account, card or PIN fields. Cancel or Esc saves nothing and keeps every Checkout entry.
 
 ### US04-P3 · CheckoutService.PlaceOrder — System

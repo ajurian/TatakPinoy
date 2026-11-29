@@ -25,6 +25,7 @@ These hold on every flow, so the individual specs don't repeat them:
 - Every main form (BuyerMainForm, SellerMainForm, AdminMainForm) has **[Log out]** in the same top-right place (FR-04). It returns to LoginForm with the fields cleared.
 - BuyerMainForm's header holds **[Cart (n)]** and **[My Orders]**, so both are 1 click from the catalog.
 - Input errors appear beside the field in red text, and the form keeps everything entered (NFR-06). Message boxes are only for outcomes, never for field errors.
+- Layout, colors, button order and the other look-and-feel rules are in [`docs/ui-guidelines.md`](../ui-guidelines.md).
 - Glossary terms are used for screen text and code names: Brand status, Approved, Unlisted, Out of stock, Order, Checkout total, Review, Product rating, Delivery rating, Origin card.
 
 ## NFR-08: at most 3 clicks from the role's main form

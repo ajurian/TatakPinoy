@@ -231,7 +231,7 @@ flowchart TD
 | US05-P2 · Text of 39 characters after trimming | "Write at least 40 characters (1 more)." | US05-S5 |
 | US05-P2 · Text passes but a rating is cleared | Back to check 1: "Rate both the product and the delivery." | US05-S5 |
 | US05-P2 · "maayos ang tahi" or "quality seller" in the text | Not removed by the filler check (whole phrases only, word boundaries) | US05-D2 |
-| US05-S5 / S6 · Cancel with text or ratings entered | "Discard this review?" [Discard] / [Keep writing]. Discard saves nothing. | US05-S3 |
+| US05-S5 / S6 · Cancel with text or ratings entered | "Discard this review?" [Keep writing] (default) / [Discard]. Discard saves nothing. | US05-S3 |
 | US05-P3 · Unique OrderItemId clash | "You've already reviewed this item from this order." | US05-S3 |
 | US05-P4 · Review already has a reply | "This review already has a reply." | US05-S7 |
 
