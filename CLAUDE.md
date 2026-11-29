@@ -1,6 +1,6 @@
 # Tatak Pinoy
 
-A C# WinForms marketplace (net10.0-windows) on SQL Server Express. It is a finals project built by one developer in two to three days.
+A C# WinForms marketplace (net10.0-windows) on SQL Server. It is a finals project built by one developer in two to three days.
 
 ## Sources of truth
 
