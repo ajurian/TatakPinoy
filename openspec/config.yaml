@@ -1,32 +1,26 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Tatak Pinoy: C# Windows Forms desktop marketplace (net10.0-windows) on Microsoft SQL Server Express,
+  accessed through Microsoft.Data.SqlClient with parameterized SQL. No internet services. One developer, one-week build.
+  Source of truth: docs/Tatak Pinoy — Software Requirements Specification.md. Cite its FR/NFR IDs, follow its
+  Section 5 business rules exactly and use its Appendix A fixed lists verbatim.
+  Build every Must requirement before any Should; Shoulds are dropped in the SRS Section 12 order if time runs out.
+  Domain vocabulary lives in GLOSSARY.md and decisions in docs/adr/ once they exist. User flows are in docs/flows/
+  and UI rules in docs/ui-guidelines.md once they exist; read them when a change touches those areas.
+  Tests: xUnit project TatakPinoy.Tests. Business rules are tested through plain C# classes, not through forms.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  proposal:
+    - List the SRS FR/NFR IDs this change covers and name any related IDs it deliberately leaves for later
+  specs:
+    - Write one scenario per SRS acceptance criterion (Section 7) and per Section 5 rule the change touches
+    - Copy SRS values, status names and user-facing messages exactly; do not paraphrase them
+  design:
+    - Keep business rules in plain C# classes with no WinForms or SQL references so they can be unit tested
+    - Forms only collect input, call those classes or repositories, and show results
+    - Follow NFR-10 folders (Forms, Models, Data) with one repository class per table
+  tasks:
+    - Order tasks as vertical slices; each task names the class or seam its test targets
+    - Wire up forms after the logic beneath them passes its tests
+    - End with a manual check that walks the matching user story's acceptance criteria
