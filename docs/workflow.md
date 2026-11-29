@@ -28,7 +28,7 @@ Build every Must before any Should. The Should groups are ordered so the items t
 
 | Done | # | Change | Requirements | Day |
 |---|---|---|---|---|
-| [ ] | 1 | `setup-foundation` | NFR-02, NFR-10, NFR-11, NFR-12: create-and-seed script, seed generator with CSVs in `seed/` and drawn images, connection config, province-to-region list, the rule classes the seed needs (`PasswordHasher`, `ShippingZoneCalculator` zone rates, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck`; ADR-0006), QRCoder test with a real origin card scanned on two phones | 1 |
+| [x] | 1 | `setup-foundation` | NFR-02, NFR-10, NFR-11, NFR-12: create-and-seed script, seed generator with CSVs in `seed/` and drawn images, connection config, province-to-region list, the rule classes the seed needs (`PasswordHasher`, `ShippingZoneCalculator` zone rates, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck`; ADR-0006), QRCoder test with a real origin card scanned on two phones | 1 |
 | [ ] | 2 | `add-accounts-and-verification` | FR-01–09 | 1 |
 | [ ] | 3 | `add-products-and-catalog` | FR-10–14, FR-16 | 1 |
 | [ ] | 4 | `add-qr-and-cart` | FR-32, FR-34, FR-17 | 2 |
