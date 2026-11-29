@@ -9,7 +9,7 @@ Accessed 2026-11-29.
 - **Edition used:** PSA PSGC Publication Datafile, **3rd Quarter 2026**, publication date **30 September 2026** (Metadata sheet) [1]. This was the latest edition as of the access date. I also checked the 2nd Quarter 2026 edition (30 June 2026) [2]. Its region and province rows are identical to 3Q 2026.
 - **How I got the file:** psa.gov.ph sits behind a Cloudflare bot check. Every PSA page and file URL returned HTTP 403 to automated fetches, so I could not download from PSA itself. I used copies of PSA's own `.xlsx` workbooks from two unrelated GitHub projects. Their byte sizes and SHA-256 prefixes match a third project's independent checksum list of the files PSA serves [4] (details under Sources). I read the PSA workbook itself, not anyone's derived data.
 - **PSA's own counts (National Summary sheet, as of 30 Sep 2026):** 18 regions, 82 provinces, 149 cities, 1,493 municipalities, 42,010 barangays [1].
-- **Entries in the main table: 83.** That is the 82 PSGC provinces plus one "Metro Manila" row for NCR, which has no provinces. Section 5 recommends 2 optional rows (City of Isabela, Special Geographic Area), which would make 85.
+- **Entries in the main table: 85.** That is the 82 PSGC provinces, one "Metro Manila" row for NCR (which has no provinces), and two province-level units that belong to no province: City of Isabela (IX) and Special Geographic Area (BARMM). The developer chose to include those two on 2026-11-29 (Section 5, items 2 and 3).
 - **Province names** are copied exactly from the PSGC "Name" column, sorted by region (in the Appendix A order) and then by name, ignoring case.
 
 ## 2. Main table
@@ -73,6 +73,7 @@ PSGC codes are the 10-digit codes from the 3Q 2026 datafile [1]. Metro Manila ha
 | Negros Occidental | NIR | 1804500000 |
 | Negros Oriental | NIR | 1804600000 |
 | Siquijor | NIR | 1806100000 |
+| City of Isabela | IX | 0990100000 |
 | Sulu | IX | 0906600000 |
 | Zamboanga del Norte | IX | 0907200000 |
 | Zamboanga del Sur | IX | 0907300000 |
@@ -100,6 +101,7 @@ PSGC codes are the 10-digit codes from the 3Q 2026 datafile [1]. Metro Manila ha
 | Lanao del Sur | BARMM | 1903600000 |
 | Maguindanao del Norte | BARMM | 1908700000 |
 | Maguindanao del Sur | BARMM | 1908800000 |
+| Special Geographic Area | BARMM | 1999900000 |
 | Tawi-Tawi | BARMM | 1907000000 |
 
 ## 3. Count per region
@@ -118,15 +120,15 @@ PSGC codes are the 10-digit codes from the 3Q 2026 datafile [1]. Metro Manila ha
 | VII | 2 |
 | VIII | 6 |
 | NIR | 3 |
-| IX | 4 |
+| IX | 5 |
 | X | 5 |
 | XI | 5 |
 | XII | 4 |
 | XIII | 5 |
-| BARMM | 5 |
-| **Total** | **83** |
+| BARMM | 6 |
+| **Total** | **85** |
 
-These counts match the PROV. column of PSA's National Summary sheet for every region [1]. The one exception is NCR: PSA lists 0 provinces there, and this table has the single "Metro Manila" row. Without that row the total is 82, which equals PSA's national total.
+Leaving out the three non-province rows (Metro Manila, City of Isabela, Special Geographic Area), these counts match the PROV. column of PSA's National Summary sheet for every region [1], and the total is 82, which equals PSA's national total. PSA lists 0 provinces in NCR, 4 in IX and 5 in BARMM.
 
 ## 4. Recent changes verified
 
@@ -147,10 +149,10 @@ Every case is listed here so that nothing gets decided silently. Shipping impact
 1. **Metro Manila / NCR, including Pateros.** The PSGC gives NCR no provinces. It lists 16 cities (all HUCs) and one municipality, Pateros (`1381701000`) [1]. **Recommendation:** keep one "Metro Manila" → NCR row, as the SRS says, with no Pateros or city rows. A buyer in Pateros or any Metro Manila city picks "Metro Manila".
 
 2. **City of Isabela (Basilan island, Region IX).** The PSGC lists `0990100000` "City of Isabela (Not a Province)" under Region IX. PSA's Notes sheet says it is "geographically located within the island province of Basilan" but "administratively classified as part of Region IX (Zamboanga Peninsula) and has been assigned a special province code" [1]. It is the only city whose region differs from its geographic province: a buyer or brand there who picks "Basilan" gets BARMM, which is wrong. Both regions are in Mindanao, so the fee error is at most ₱60 versus ₱90 and only occurs when the other side is in IX or BARMM. A brand's derived `Region` would also be wrong (it shows on the QR origin card).
-   **Recommendation:** add the optional row `City of Isabela` → `IX` (PSGC `0990100000`). It is a single extra row and keeps the brand region correct. To keep the list strictly "provinces only", leave the row out and accept the error.
+   **Decision (2026-11-29):** the row `City of Isabela` → `IX` (PSGC `0990100000`) is in the main table. It is a single extra row and keeps the brand region correct.
 
 3. **Special Geographic Area (BARMM).** The SGA is a PSGC unit at the same level as a province, with no province (`1999900000`) [1]. Its 8 municipalities sit inside the territory of Cotabato province (Region XII), so a buyer there who picks "Cotabato" gets XII instead of BARMM. The PSGC file does not say this; it is general knowledge I did not verify from a primary source. The fee impact is the same as for Isabela (Mindanao to Mindanao, ₱60 versus ₱90).
-   **Recommendation:** add the optional row `Special Geographic Area` → `BARMM` (PSGC `1999900000`) for the same reason as Isabela. Few buyers will live there. If you skip Isabela, skip this one too so the rule stays simple: provinces plus Metro Manila only.
+   **Decision (2026-11-29):** the row `Special Geographic Area` → `BARMM` (PSGC `1999900000`) is in the main table, for the same reason as Isabela.
 
 4. **Cotabato City (BARMM, not in a province).** It is an independent component city coded `1908703000`, inside Maguindanao del Norte's code block, with old correspondence code 129804000 (Region XII) [1]. RA 11550 does not make it part of either Maguindanao province. It only joins the city to Maguindanao del Norte's legislative district (Section 9) [12]. A buyer there who picks "Maguindanao del Norte" gets BARMM, which is correct.
    **Recommendation:** add no row, because the region already comes out right. The name invites mistakes, though: "Cotabato" (the province, XII) is not Cotabato City (BARMM), and South Cotabato is a third place. Optionally, put this hint near the dropdown: "Cotabato City: pick Maguindanao del Norte."
@@ -178,7 +180,7 @@ Every case is listed here so that nothing gets decided silently. Shipping impact
 
 6. **Old and confusable names.** These are Compostela Valley (now Davao de Oro), North Cotabato (now Cotabato), Western Samar (now Samar), and Isabela the province (II) versus the City of Isabela (IX). **Recommendation:** use only the current PSGC names, and let the seed generator reject old names, as ADR-0003 already does for any non-list value.
 
-7. **Datafile quirks, if anyone regenerates from the `.xlsx`.** Some city names carry trailing spaces or footnote marks ("City of Lucenaa/"). BARMM's region name is written "In" in the PSGC sheet but "in" in the National Summary. The "Prov Sum" sheet is stale: it says "As of 30 June 2020" and still shows the old ARMM with Maguindanao and Sulu, and the NIR provinces in VI/VII [1]. Province names in the PSGC sheet are clean. **Recommendation:** generate from the PSGC sheet's `Prov` rows only, trimmed, or simply use the table above.
+7. **Datafile quirks, if anyone regenerates from the `.xlsx`.** Some city names carry trailing spaces or footnote marks ("City of Lucenaa/"). BARMM's region name is written "In" in the PSGC sheet but "in" in the National Summary. The "Prov Sum" sheet is stale: it says "As of 30 June 2020" and still shows the old ARMM with Maguindanao and Sulu, and the NIR provinces in VI/VII [1]. Province names in the PSGC sheet are clean. **Recommendation:** use the table above. If you regenerate, take the PSGC sheet's `Prov` rows, trimmed, then add Metro Manila, City of Isabela and Special Geographic Area by hand.
 
 ## 6. Limits: what I could and could not verify from a primary source
 

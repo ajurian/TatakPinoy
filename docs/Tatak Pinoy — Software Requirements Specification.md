@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.5, revised Nov 29, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.6, revised Nov 29, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -440,7 +440,7 @@ Fashion · Bags & Accessories · Footwear · Beauty · Crafts & Home
 | XIII | Caraga | Mindanao |
 | BARMM | Bangsamoro Autonomous Region in Muslim Mindanao | Mindanao |
 
-**Province-to-region map.** Built in code from the PSA's current Philippine Standard Geographic Code (PSGC) list. Recent changes to check: Negros Occidental, Negros Oriental and Siquijor are in NIR (since 2024), and Sulu is no longer in BARMM. The same list fills the checkout province dropdown; Metro Manila appears as one entry mapped to NCR.
+**Province-to-region map.** Built in code from the PSA's current Philippine Standard Geographic Code (PSGC) list. Recent changes to check: Negros Occidental, Negros Oriental and Siquijor are in NIR (since 2024), and Sulu is no longer in BARMM. The same list fills the checkout province dropdown. It holds 85 entries: the 82 PSGC provinces, Metro Manila as one entry mapped to NCR, City of Isabela mapped to IX and Special Geographic Area mapped to BARMM. The list, with sources, is in `docs/research/psgc-province-to-region.md`.
 
 **Origin tags**
 
@@ -469,6 +469,8 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.6 — Nov 29, 2026.** Province list from the PSGC research (Appendix A): 85 entries, adding City of Isabela (IX) and Special Geographic Area (BARMM) beside the 82 provinces and Metro Manila. These two units belong to no province, so a buyer there who picks the surrounding province would get the wrong region. Sulu is in Region IX.
 
 **v1.5 — Nov 29, 2026.** Decisions from domain modeling (terms in `GLOSSARY.md`, records in `docs/adr/`):
 
