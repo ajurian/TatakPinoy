@@ -1,0 +1,325 @@
+# Logic classes outside the forms
+
+The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`.
+
+Each class has a small interface that hides one rule set. Forms read input, call a rule class or a coordinator, and show the result. Tests cross the same interface the forms use (ADR-0005): `TatakPinoy.Tests/Rules/` holds unit tests and `TatakPinoy.Tests/Data/` holds integration tests against `TatakPinoy_Test`.
+
+General conventions:
+
+- **Rule classes are static**: they are pure functions, so no instances or dependency injection are needed. A coordinator takes its connection string in the constructor, so tests point it at `TatakPinoy_Test`.
+- **Inputs a form can get wrong are validated beside the field first (NFR-06).** A rule class throws `ArgumentException` or `InvalidOperationException` only as a backstop for a bug, never as the normal way to report a user mistake.
+- **Coordinators report expected failures as a result record** (`Placed`, `Blocked`, `Short`, `NotAllowed`). They throw only for real faults such as a SQL error, and always after the rollback.
+- **Dates and times are passed in** wherever they reach the output (`OriginCardFormatter`), so tests stay deterministic.
+
+## Rules (pure, unit tested)
+
+### PasswordHasher (FR-03, NFR-04)
+
+```csharp
+public sealed record HashedPassword(byte[] Hash, byte[] Salt);
+
+public static class PasswordHasher
+{
+    public static HashedPassword Hash(string password);
+    public static bool Verify(string password, HashedPassword stored);
+}
+```
+
+- **Hides:** PBKDF2 through `Rfc2898DeriveBytes.Pbkdf2` with SHA-256 and **600,000 iterations** (OWASP's current figure), a 16-byte salt from `RandomNumberGenerator`, a 32-byte hash, UTF-8 encoding, and a constant-time comparison (`CryptographicOperations.FixedTimeEquals`).
+- **Storage:** `Users.PasswordHash VARBINARY(32)` and `Users.Salt VARBINARY(16)`. The iteration count is not stored, so changing it invalidates every hash; rebuild the database from the seed script.
+- **Callers:** sign-up and login (through `UserRepository`), and the seed generator, which hashes the shared demo password with a fresh salt per account (NFR-02).
+- **Tests (`Rules/PasswordHasherTests`):** the right password verifies; a wrong one doesn't; two hashes of the same password differ; the hash and salt lengths are 32 and 16. Each hash takes about 0.2–0.3 s, so keep these tests few.
+
+### ReviewQualityCheck (FR-25, US-05)
+
+```csharp
+public sealed record ReviewQualityResult(bool Passed, string? Hint); // Hint is null exactly when Passed
+
+public static class ReviewQualityCheck
+{
+    public static ReviewQualityResult Evaluate(int? productRating, int? deliveryRating, string text);
+}
+```
+
+- **Hides:** the four checks in Section 5 order, with the hint for the first failure copied verbatim.
+  1. Both ratings chosen. A value outside 1–5 counts as not chosen.
+  2. At least 40 characters after trimming. N in the hint is 40 minus the trimmed length.
+  3. No letter appears 5 or more times in a row, compared ignoring case. Letters are `char.IsLetter`, so ñ counts while digits and punctuation don't ("₱100000" and "....." pass).
+  4. The filler check. Lowercase the text, turn punctuation into spaces and collapse whitespace. Remove every Appendix A filler phrase, longest first, matching on word boundaries only, so "ty seller" doesn't eat the end of "quality seller". Then **at least 20 letters or digits** must remain; spaces and punctuation don't count.
+- **Owns:** the filler phrase list (Appendix A), as a private constant.
+- **Callers:** ReviewForm's `ValidateReview()` on every text or rating change, and again just before the insert. The seed generator also runs it to check that seeded reviews pass.
+- **Tests (`Rules/ReviewQualityCheckTests`):**
+  - each check's edge: 39 against 40 characters, and 4 against 5 repeated letters;
+  - digits and punctuation runs allowed;
+  - the US-05 sentence fails with "Tell others about the fit, material or quality.";
+  - "maayos ang tahi" and "quality seller" survive the filler check;
+  - when several checks fail, the first one's hint shows.
+
+### FeeCalculator (Money rules, FR-20, FR-31)
+
+```csharp
+public sealed record OrderMoney(decimal ItemSubtotal, decimal PlatformFee, decimal NetEarnings,
+                                decimal ShippingFee, decimal OrderTotal);
+public sealed record MarginResult(decimal PlatformFee, decimal NetProfit, decimal? MarginPercent);
+
+public static class FeeCalculator
+{
+    public const decimal PlatformRate = 0.05m;
+    public static OrderMoney ForOrder(IEnumerable<(decimal UnitPrice, int Quantity)> items, decimal shippingFee);
+    public static MarginResult ForMargin(decimal price, decimal productCost, decimal packagingCost);
+}
+```
+
+- **Hides:**
+  - the fee rounding `Math.Round(subtotal * 0.05m, 2, MidpointRounding.AwayFromZero)` (ADR-0004);
+  - Net earnings = Item subtotal − Platform fee, excluding shipping;
+  - Order total = Item subtotal + Shipping fee, so the fee is never added to what the Buyer pays;
+  - for the margin: the fee is on the price, net profit = price − fee − product cost − packaging cost, and margin % = net profit ÷ price × 100. Margin % is not rounded here (display rounds it) and is null when the price is 0.
+- **Errors:** a negative amount or a quantity below 1 throws `ArgumentOutOfRangeException`.
+- **Callers:** `CheckoutQuote`, the MarginCalculator panel and the FR-20 panel (the brand's 95% is `NetEarnings`; the platform's 5% is `PlatformFee`). The FR-30 dashboard reads the stored order columns and never recomputes them (ADR-0004).
+- **Tests (`Rules/FeeCalculatorTests`):** ₱10.10 gives a ₱0.51 fee; shipping is absent from net earnings; the total is subtotal plus shipping; the margin at price 0 is null.
+
+### ShippingZoneCalculator (FR-36, Shipping zones)
+
+```csharp
+public static class ShippingZoneCalculator
+{
+    public const decimal FlatFee = 60m;
+    public static decimal FeeFor(string brandRegion, string deliveryProvince);
+}
+```
+
+- **Hides:**
+  - the province-to-region map and the region-to-island-group map, from the Appendix A fixed lists in `Rules/Regions` (built by the Phase 1 PSGC research);
+  - the three zones;
+  - the placeholder rates of ₱60, ₱90 and ₱130, which are constants in this one class only.
+- **Errors:** an unknown province or region throws `ArgumentException`. The checkout dropdown and the derived `Brands.Region` make that a bug, not a user mistake.
+- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Until change 8, `CheckoutQuote` charges `FlatFee`. Change 8 (FR-36) switches that one call to `FeeFor` and adds the checkout tests. If FR-36 is dropped, nothing else changes.
+- **Tests (`Rules/ShippingZoneCalculatorTests`):**
+  - the Section 5 example: a CAR brand delivered to Benguet pays ₱60, and an XI brand delivered to Benguet pays ₱130;
+  - a CAR brand delivered to Laguna pays ₱90;
+  - MIMAROPA counts as Luzon and NIR (Negros Occidental) as Visayas;
+  - Metro Manila maps to NCR;
+  - an unknown province throws.
+
+### BrandStatusRules (FR-05–09, FR-29, Brand verification states)
+
+```csharp
+public sealed record BrandProfile(string BrandName, string OwnerName, string Province, string Story,
+                                  string? LogoPath, string DtiBnNo, string BirCorNo,
+                                  string ProofImagePath, string OwnerIdImagePath);
+public sealed record BrandSave(BrandStatus Status, bool IsSubmission);
+public sealed record BrandStatusChange(BrandStatus Status, string? Reason);
+public enum BrandDecision { Approve, Reject, Suspend, Reinstate }
+
+public static class BrandStatusRules
+{
+    public static BrandSave Save(BrandStatus? current, BrandProfile? before, BrandProfile after);
+    public static bool CanEditVerifiedFields(BrandStatus current);
+    public static bool Allows(BrandStatus current, BrandDecision decision);
+    public static bool RequiresReason(BrandDecision decision);
+    public static BrandStatusChange Decide(BrandStatus current, BrandDecision decision, string? reason);
+}
+```
+
+- **Hides:** which fields are Verified fields, and what a Seller's save does to the Brand status:
+
+  | Current status | What changed | New status | Submission? |
+  | --- | --- | --- | --- |
+  | (new brand) | anything | Pending | yes |
+  | Pending | anything | Pending | yes |
+  | Rejected | anything | Pending | yes (resubmission) |
+  | Approved | a Verified field | Pending | yes (Re-verification) |
+  | Approved | story or logo only | Approved | no |
+  | Suspended | story or logo only | Suspended | no |
+  | Suspended | a Verified field | throws (the form has these fields locked through `CanEditVerifiedFields`) | — |
+
+  When `IsSubmission` is true, `BrandRepository` sets `SubmittedAt` to now and clears `StatusReason`.
+- **Field comparison:** fields are compared after trimming. Image fields are compared by their stored relative path, so choosing any new image counts as a change.
+- **Region:** not part of the profile. The repository derives it from the province (Section 9).
+- **Admin decisions:** Approve takes Pending to Approved and clears the reason. Reject takes Pending to Rejected. Suspend takes Approved to Suspended. Reinstate takes Suspended to Approved. Reject, Suspend and Reinstate require a non-blank reason. `RequiresReason` lets the form show that error beside the field (US-02). `Decide` throws on a decision `Allows` refuses or on a missing reason.
+- **Tests (`Rules/BrandStatusRulesTests`):**
+  - every row of the save table;
+  - a theory over the seven Verified fields;
+  - story and logo edits keep Approved;
+  - every status-and-decision pair checked against `Allows`;
+  - a blank reason throws for the three decisions that require one.
+
+### OrderStatusRules (FR-19, FR-21, FR-22, Order rules)
+
+```csharp
+public enum OrderAction { Advance, Cancel, ConfirmReceived } // Advance: Seller. Cancel, ConfirmReceived: Buyer.
+public sealed record OrderChange(OrderStatus Status, PaymentStatus Payment, bool RestoresStock);
+
+public static class OrderStatusRules
+{
+    public static OrderChange Placed(PaymentMethod method);
+    public static bool Allows(OrderStatus current, OrderAction action);
+    public static OrderChange Apply(OrderStatus current, OrderAction action,
+                                    PaymentMethod method, PaymentStatus payment);
+}
+```
+
+- **Hides:**
+  - the Section 5 transition table: one step forward at a time, never backwards;
+  - payment: GCash and Card are Paid at Checkout, and COD becomes Paid at Delivered;
+  - Cancel is allowed only from Placed, restores stock and never changes Payment status;
+  - nothing moves out of Completed or Cancelled.
+
+  `Apply` throws `InvalidOperationException` when `Allows` is false.
+- **Callers:** `CheckoutService` (`Placed`), `OrderStatusService` (`Apply`), and the forms, which use `Allows` to enable `btnNextStatus`, `btnCancel` and `btnConfirmReceived`.
+- **Tests (`Rules/OrderStatusRulesTests`):**
+  - `Placed` gives Unpaid for COD and Paid for GCash and Card;
+  - the Advance chain runs Placed → Packed → Shipped → Delivered;
+  - COD becomes Paid at Delivered;
+  - a Paid order that is cancelled stays Paid and restores stock;
+  - every status-and-action pair checked against the table.
+
+### OriginCardFormatter (FR-32, FR-34, US-06)
+
+```csharp
+public sealed record OriginCardFacts(string ProductCode, string BrandName, BrandStatus BrandStatus,
+                                     OriginTag OriginTag, string MadeIn, string BrandRegion);
+
+public static class OriginCardFormatter
+{
+    public static string Format(OriginCardFacts facts, DateOnly statusAsOf);
+    public static string NotFound(string enteredCode);
+}
+```
+
+- **Hides:**
+  - the fixed seven-line layout with "—" separators;
+  - the status labels: Approved shows "Verified Filipino-Owned", Pending "Pending verification", and the others their own name;
+  - the origin line: "PH-Made — Benguet" against "PH-Designed — Made in Vietnam";
+  - the Origin tag display text (the ADR-0003 mapping);
+  - an invariant `yyyy-MM-dd` date, and lines joined with `\n`;
+  - the not-found message.
+- **The date:** `statusAsOf` is the date the QR is drawn or saved, and today for the "Check a product code" box.
+- **Code lookup:** the entered code is only trimmed. Lookup is case-insensitive through the database's default CI collation.
+- **Display caveats:**
+  - The card contains "—", so QRCoder must encode it as UTF-8. The Day 1 two-phone scan test in change 1 must use a real card with the dash.
+  - A multiline `TextBox` needs `\r\n`, so show the card in a `Label` or replace the line breaks at display time.
+- **Tests (`Rules/OriginCardFormatterTests`):** the exact Section 5 example string; the PH-Designed origin line; each non-Approved Brand line; `NotFound("TP-000999")`.
+
+### CheckoutQuote (FR-17, FR-18, FR-20, FR-36)
+
+```csharp
+public sealed record CartLine(int ProductId, string ProductName, int BrandId, string BrandName,
+                              string BrandRegion, decimal UnitPrice, int Quantity, bool IsListed);
+public sealed record OrderQuote(int BrandId, string BrandName, IReadOnlyList<CartLine> Lines,
+                                decimal ItemSubtotal, OrderMoney? Money); // Money is null until a province is picked
+
+public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyList<CartLine> Unavailable,
+                                   decimal? CheckoutTotal, bool CanPlace)
+{
+    public static CheckoutQuote For(IReadOnlyList<CartLine> lines, string? deliveryProvince);
+}
+```
+
+- **Hides:**
+  - one Order per Brand, grouped by `BrandId` in the order each brand first appears;
+  - Unlisted lines pulled out into `Unavailable` so the form can name them;
+  - the Shipping fee per order (`ShippingZoneCalculator`) and its money (`FeeCalculator`);
+  - the Checkout total;
+  - `CanPlace`: true only when a province is picked, nothing is Unavailable and the cart is not empty.
+
+  It does not check stock. The cart already caps quantities (FR-17), and the guarded UPDATE in `CheckoutService` is the real check.
+- **Why it exists:** CheckoutForm calls it on every `cboProvince.SelectedIndexChanged`, and `CheckoutService` calls the same method inside the transaction. The preview and the stored numbers come from one piece of code. A price that changes between the preview and Place Order is stored at the current price (Section 5, step 3). We accept that.
+- **Where `IsListed` comes from:** the one SQL definition of a listed product (`IsHidden = 0 AND IsSuspended = 0 AND Brands.Status = 'Approved'`), owned by `ProductRepository` and reused by the catalog, cart and checkout queries. Change 3 decides whether it is a view or a shared WHERE fragment.
+- **Tests (`Rules/CheckoutQuoteTests`):**
+  - two brands give two orders;
+  - with no province, `CanPlace` is false and totals are null;
+  - an Unlisted line blocks and is named;
+  - the Checkout total equals the sum of the Order totals;
+  - after change 8, the Benguet and Davao del Sur example gives ₱60 and ₱130.
+
+## Data (transaction coordinators, integration tested)
+
+### CheckoutService (FR-18, FR-19, NFR-07, Placing an order)
+
+```csharp
+public sealed class CheckoutService
+{
+    public CheckoutService(string connectionString);
+    public PlaceOrderResult PlaceOrder(int buyerUserId, string shipAddress,
+                                       string deliveryProvince, PaymentMethod method);
+}
+
+public abstract record PlaceOrderResult
+{
+    public sealed record Placed(IReadOnlyList<int> OrderIds) : PlaceOrderResult;
+    public sealed record Blocked(IReadOnlyList<string> ProductNames) : PlaceOrderResult;
+    public sealed record Short(string ProductName, int Left) : PlaceOrderResult;
+}
+```
+
+- **Hides:** one connection and one `SqlTransaction`. Inside it, in order:
+  1. Read the Buyer's cart inside the transaction (it never trusts the form's copy) and build `CheckoutQuote.For`. Return `Blocked` if anything is Unavailable.
+  2. Run the guarded stock update for each line and check the rows affected. On a miss, read the stock left, roll back and return `Short`.
+  3. For each brand, insert the Orders row (ShipProvince, Subtotal, ShippingFee, PlatformFee and Total from the quote, with Status and PaymentStatus from `OrderStatusRules.Placed`), its OrderItems (UnitPrice is the current price) and its first OrderStatusHistory row.
+  4. Delete the CartItems.
+  5. Commit.
+
+  Any exception rolls back and is rethrown. An empty cart throws, because Checkout can't be opened with one. Repository methods take the open connection and transaction (ADR-0002).
+- **Callers:** CheckoutForm's `btnPlaceOrder.Click`. The checkout flow in `docs/flows/` sets whether the simulated GCash or Card dialog comes before or after the call. Payment status is set here either way.
+- **Tests (`Data/CheckoutServiceTests`):**
+  - two brands give two orders, stock drops, the cart empties, and each order has one Placed history row;
+  - GCash is Paid and COD is Unpaid;
+  - a short item returns `Short` with the count left, and nothing changes in stock, orders or cart;
+  - an Unlisted item returns `Blocked`, and nothing is saved;
+  - the stored fees equal the quote's.
+
+### OrderStatusService (FR-21, FR-22, FR-11 stock return)
+
+```csharp
+public sealed class OrderStatusService
+{
+    public OrderStatusService(string connectionString);
+    public OrderChangeResult Change(int orderId, OrderAction action);
+}
+
+public abstract record OrderChangeResult
+{
+    public sealed record Changed(OrderStatus Status) : OrderChangeResult;
+    public sealed record NotAllowed(OrderStatus Current) : OrderChangeResult;
+}
+```
+
+- **Hides:** one transaction. It reads the order's status, payment method and Payment status, then asks `OrderStatusRules`. It then runs a guarded `UPDATE Orders ... WHERE OrderId = @id AND Status = @current`. If no row changes, someone moved the order first (for example, the Seller packed it while the Buyer clicked Cancel), and it returns `NotAllowed` with the fresh status. Otherwise it writes the history row with `ChangedAt`, and on Cancel adds each item's quantity back to stock.
+- **Not checked here:** whether the caller may act on the order. Forms show a Buyer only their own orders and a Seller only their Brand's orders.
+- **Callers:** MyOrdersForm (Cancel, Confirm received) and SellerMainForm (`btnNextStatus`).
+- **Tests (`Data/OrderStatusServiceTests`):**
+  - Cancel restores stock and adds a history row;
+  - COD becomes Paid at Delivered;
+  - Cancel after Packed returns `NotAllowed` and changes nothing;
+  - a status changed underneath the call returns `NotAllowed`.
+
+## Build order
+
+| Class | Change |
+| --- | --- |
+| `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher` (the seed needs both) | 1 `setup-foundation` |
+| `BrandStatusRules` (all decisions; Suspend and Reinstate get their UI in change 8) | 2 `add-accounts-and-verification` |
+| Listed-product SQL definition | 3 `add-products-and-catalog` |
+| `OriginCardFormatter` | 4 `add-qr-and-cart` |
+| `FeeCalculator.ForOrder`, `CheckoutQuote` (flat fee), `OrderStatusRules`, `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
+| `ReviewQualityCheck` | 6 `add-reviews` |
+| `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
+| `CheckoutQuote` switched from `FlatFee` to `FeeFor` | 8 `add-marketplace-extras` |
+
+## Considered Options
+
+- **Everything in Models, or a separate Services folder.** Models stays one class per table. The two coordinators are data code, so they sit with the repositories rather than in a folder of their own.
+- **The form adds up checkout totals itself.** That would put the grouping and pricing in the form and again in `CheckoutService`, so a preview could disagree with what is stored.
+- **Status changes in `OrderRepository`, or one `OrderService` for checkout and status changes.** The first bends one repository per table, since a cancel writes Products. The second joins two unrelated transactions under a name the glossary reserves for the Checkout event.
+- **Zone rates only from change 8.** The seed generator in change 1 already needs them for NFR-11. Typing each seeded fee into the CSV would repeat the zone rule by hand.
+- **Exceptions for expected checkout failures.** Every caller would have to know which exceptions are user outcomes and which are faults.
+- **100,000 PBKDF2 iterations.** About 6× faster, but below current guidance. At 600,000 the seed generator spends about 10 s hashing, which we accept.
+- **Counting spaces in the filler check.** That would be consistent with check 2, but 20 characters could then be mostly spaces between leftover words.
+
+## Consequences
+
+- The seed generator project references `TatakPinoy` to reuse `PasswordHasher`, `ShippingZoneCalculator`, `FeeCalculator` and `ReviewQualityCheck`. The seed then can't drift from the app's rules.
+- Change 1 owns the `Users.PasswordHash VARBINARY(32)` and `Users.Salt VARBINARY(16)` column types.
+- Every rule class has a unit test file named after it in `TatakPinoy.Tests/Rules/`, and each coordinator has an integration test file in `TatakPinoy.Tests/Data/`. Forms get no automated tests (ADR-0005).

@@ -14,7 +14,7 @@ How Tatak Pinoy is built from the SRS using OpenSpec and the project's skills. O
 
 - [x] `mattpocock-skills:grilling` on the SRS: open questions closed, defaults confirmed, decisions recorded in SRS v1.4
 - [x] `mattpocock-skills:domain-modeling`: write `GLOSSARY.md` and the first decision records in `docs/adr/` (stack and .NET 10, plain SQL repositories, status names matching the database CHECKs, money rounding, test strategy)
-- [ ] `mattpocock-skills:codebase-design`: write a decision record naming the logic classes that sit outside the forms: `PasswordHasher`, `ReviewQualityCheck`, `FeeCalculator`, `ShippingZoneCalculator`, `BrandStatusRules`, `OrderStatusRules`, `OriginCardFormatter`, `CheckoutService`
+- [x] `mattpocock-skills:codebase-design`: write a decision record naming the logic classes that sit outside the forms: `PasswordHasher`, `ReviewQualityCheck`, `FeeCalculator`, `ShippingZoneCalculator`, `BrandStatusRules`, `OrderStatusRules`, `OriginCardFormatter`, `CheckoutService` (ADR-0006, which adds `CheckoutQuote` and `OrderStatusService`)
 - [ ] `mattpocock-skills:research`: build the province-to-region list from the PSA's PSGC list (SRS Appendix A)
 
 ## Phase 2: Flows and UI rules (once, full version)
@@ -28,7 +28,7 @@ Build every Must before any Should. The Should groups are ordered so the items t
 
 | Done | # | Change | Requirements | Day |
 |---|---|---|---|---|
-| [ ] | 1 | `setup-foundation` | NFR-02, NFR-10, NFR-11, NFR-12: create-and-seed script, seed generator with CSVs in `seed/` and drawn images, connection config, province-to-region list, QRCoder test scanned on two phones | 1 |
+| [ ] | 1 | `setup-foundation` | NFR-02, NFR-10, NFR-11, NFR-12: create-and-seed script, seed generator with CSVs in `seed/` and drawn images, connection config, province-to-region list, `PasswordHasher` and `ShippingZoneCalculator` zone rates for the seed (ADR-0006), QRCoder test with a real origin card scanned on two phones | 1 |
 | [ ] | 2 | `add-accounts-and-verification` | FR-01–09 | 1 |
 | [ ] | 3 | `add-products-and-catalog` | FR-10–14, FR-16 | 1 |
 | [ ] | 4 | `add-qr-and-cart` | FR-32, FR-34, FR-17 | 2 |
