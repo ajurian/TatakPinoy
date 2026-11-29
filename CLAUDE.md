@@ -12,9 +12,10 @@ A C# WinForms marketplace (net10.0-windows) on SQL Server Express. It is a one-w
 
 ## Workflow
 
-Each SRS slice is one OpenSpec change: `/openspec-propose`, then `/openspec-apply-change` driven test-first with `mattpocock-skills:tdd`, a `ui-ux-laws` review of new forms, `mattpocock-skills:code-review`, and finally `/openspec-archive-change` and a commit. `openspec/config.yaml` holds the per-artifact rules.
+- **Roadmap**: `docs/workflow.md`. It lists the phases, the ordered OpenSpec changes and the steps for each change. Read it before you start, resume or finish any change, and tick its boxes as work completes.
+- `openspec/config.yaml` holds the per-artifact rules.
 
-Build every Must before any Should. If time runs short, drop Shoulds in the SRS Section 12 order. After Day 6, fix bugs only.
+If time runs short, drop Shoulds in the SRS Section 12 order. After Day 6, fix bugs only.
 
 ## Code shape
 
