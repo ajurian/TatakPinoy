@@ -13,7 +13,8 @@ A C# WinForms marketplace (net10.0-windows) on SQL Server. It is a finals projec
 ## Workflow
 
 - **Roadmap**: `docs/workflow.md`. It lists the phases, the ordered OpenSpec changes and the steps for each change. Read it before you start, resume or finish any change, and tick its boxes as work completes.
-- `openspec/config.yaml` holds the per-artifact rules.
+- **Per-change loop**: the "loop for each change" in `docs/workflow.md` sets the order of skills and the commit points from branch to merge. Each change runs on its own branch. Commit and push that branch at each commit point without asking. Ask before you merge into main or push main.
+- `openspec/config.yaml` holds the per-artifact rules and the apply and archive guidance.
 
 If time runs short, drop Should groups from the bottom of the roadmap table. Day 3 ends with bug fixes only.
 

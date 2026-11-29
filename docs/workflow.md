@@ -43,15 +43,21 @@ Each day ends with the project, seed script and latest build copied off the lapt
 
 ### The loop for each change
 
-1. **Explore (optional).** Use `/openspec-explore` only if the change still has open questions.
-2. **Propose.** Run `/openspec-propose <change>`, naming the FR IDs and the matching `docs/flows/` files. It writes the proposal, delta specs, design and tasks, then stops before any code.
-3. **Check the plan.** Read the artifacts. Use `mattpocock-skills:grilling` on `design.md` for the risky changes (2 and 5). Use `/openspec-update-change` to revise them, including after any SRS revision.
-4. **Build.** Run `/openspec-apply-change <change>`. Use `mattpocock-skills:tdd` test-first for the business-rule classes and the order transaction: agree which classes get tested, then go one failing test and one passing change at a time. Wire the forms last.
-5. **UI review.** Use `ui-ux-laws` in review mode on screenshots of the new forms, checked against `docs/ui-guidelines.md`.
-6. **Code review.** Use `mattpocock-skills:code-review`, comparing against the commit before this change, with `openspec/changes/<change>/` as the spec.
-7. **Manual checklist.** Walk the change's checklist, built from the SRS Section 7 acceptance criteria and the `docs/flows/` step IDs. Use `mattpocock-skills:diagnosing-bugs` for anything that fails.
-8. **Finish.** Run `/openspec-archive-change` to merge the delta specs into `openspec/specs/`, tick the change in the table above, and commit.
+Each change lives on its own branch, named after the change, and reaches main through one `--no-ff` merge. Claude commits and pushes the change branch at each commit point below without asking. It asks before it merges into main or pushes main.
 
-A change is done when its tasks are ticked, its tests pass, its manual checklist passes and it's archived.
+1. **Branch.** `git switch main`, `git pull`, `git switch -c <change>`.
+2. **Explore (optional).** Use `/openspec-explore` only if the change still has open questions.
+3. **Propose.** Run `/openspec-propose <change>`, naming the FR IDs and the matching `docs/flows/` files. It writes the proposal, delta specs, design and tasks, then stops before any code. Commit: `Propose <change>: <FR IDs>`.
+4. **Check the plan.** Read the artifacts. Use `mattpocock-skills:grilling` on `design.md` for the risky changes (2 and 5). Use `/openspec-update-change` to revise them, including after any SRS revision. If anything changed, commit: `Revise <change> plan: <what changed>`.
+5. **Build.** Run `/openspec-apply-change <change>`. Use `mattpocock-skills:tdd` test-first for the business-rule classes and the order transaction: agree which classes get tested, then go one failing test and one passing change at a time. Wire the forms last. When a task group in `tasks.md` passes `dotnet build` and `dotnet test`, tick it and commit: `<change>: <group title>`. Push the branch (`git push -u origin <change>`) at least at the end of each session.
+6. **UI review.** Use `ui-ux-laws` in review mode on screenshots of the new forms, checked against `docs/ui-guidelines.md`. Commit any fixes: `Fix UI review findings in <change>`.
+7. **Code review.** Use `mattpocock-skills:code-review` with `main` as the fixed point (the branch base) and `openspec/changes/<change>/` as the spec. Fix the confirmed findings, rerun `dotnet test`, and commit: `Fix code-review defects in <change>`.
+8. **Manual checklist.** Walk the change's checklist, built from the SRS Section 7 acceptance criteria and the `docs/flows/` step IDs. Use `mattpocock-skills:diagnosing-bugs` for anything that fails. Commit each fix: `Fix <defect> in <change>`.
+9. **Archive.** Run `/openspec-archive-change <change>` to merge the delta specs into `openspec/specs/`, tick the change in the table above, and commit: `Archive <change>: <n> main specs, change <#> done`.
+10. **Merge.** After the user confirms: `git switch main`, `git pull`, `git merge --no-ff <change> -m "Merge <change>"`, rerun `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx` on main, then `git push origin main`, `git branch -d <change>` and `git push origin --delete <change>`.
+
+UI review comes before code review so the code review also covers the UI fixes. Code review and the checklist come before the archive so that any spec correction lands in the change's delta specs before they merge into `openspec/specs/`.
+
+A change is done when its tasks are ticked, its tests pass, its manual checklist passes, it's archived and it's merged into main.
 
 `/openspec-sync-specs` merges delta specs into the main specs before an archive, when a later change needs them.

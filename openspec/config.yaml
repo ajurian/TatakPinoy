@@ -24,3 +24,17 @@ rules:
     - Order tasks as vertical slices; each task names the class or seam its test targets
     - Wire up forms after the logic beneath them passes its tests
     - End with a manual check that walks the matching user story's acceptance criteria
+
+# Advisory guidance passed to the apply and archive skills. The full per-change loop is in docs/workflow.md.
+operations:
+  apply:
+    guidance:
+      - 'Work on the change''s own branch (named after the change), never on main; if you are on main, stop and run docs/workflow.md step 1 first'
+      - 'Use the mattpocock-skills:tdd skill for tasks that target a business-rule class or the order transaction, one failing test and one passing change at a time'
+      - 'When a task group passes dotnet build TatakPinoy.slnx and dotnet test TatakPinoy.slnx, tick its boxes and commit it on the branch as "<change>: <group title>" without asking'
+      - 'Stop after the last task; UI review, code review and the manual checklist follow as docs/workflow.md steps 6 to 8'
+  archive:
+    guidance:
+      - 'Archive only after docs/workflow.md steps 6 to 8 are done and their fixes committed; if they are not, say which ones are missing and ask before you archive'
+      - 'After archiving, tick the change''s row in the docs/workflow.md table and commit on the branch as "Archive <change>: <n> main specs, change <#> done"'
+      - 'Then ask the user before you merge into main with --no-ff and push (docs/workflow.md step 10)'
