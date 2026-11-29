@@ -1,6 +1,6 @@
 # Tatak Pinoy
 
-A C# WinForms marketplace (net10.0-windows) on SQL Server Express. It is a one-week, one-developer finals project.
+A C# WinForms marketplace (net10.0-windows) on SQL Server Express. It is a finals project built by one developer in two to three days.
 
 ## Sources of truth
 
@@ -15,7 +15,7 @@ A C# WinForms marketplace (net10.0-windows) on SQL Server Express. It is a one-w
 - **Roadmap**: `docs/workflow.md`. It lists the phases, the ordered OpenSpec changes and the steps for each change. Read it before you start, resume or finish any change, and tick its boxes as work completes.
 - `openspec/config.yaml` holds the per-artifact rules.
 
-If time runs short, drop Shoulds in the SRS Section 12 order. After Day 6, fix bugs only.
+If time runs short, drop Should groups from the bottom of the roadmap table. Day 3 ends with bug fixes only.
 
 ## Code shape
 

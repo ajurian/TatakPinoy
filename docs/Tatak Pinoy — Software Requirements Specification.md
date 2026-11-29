@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.3, revised Nov 29, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.4, revised Nov 29, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -18,8 +18,8 @@ Tatak Pinoy is a C# Windows Forms desktop marketplace where shoppers buy only fr
 
 **Constraints and assumptions**
 
-- One developer; three teammates handle data, testing, design and documentation.
-- About one week to build.
+- One developer working alone, who also handles data, testing, design and documentation.
+- Two to three days to build.
 - Runs on Windows and connects to a Microsoft SQL Server database managed in SQL Server Management Studio (SSMS), as the instructor requires; no internet services.
 - The app is developed and demonstrated on the same laptop.
 - Payments are simulated (COD, GCash, card); no real money moves.
@@ -74,10 +74,10 @@ The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before
 | FR-06 | Verification | Brand stays Pending until Admin decides; seller cannot list products until Approved | Must |
 | FR-07 | Verification | Admin views pending brands, opens the proof and owner-ID images, approves or rejects with a reason | Must |
 | FR-08 | Verification | Approved brands show a "Verified Filipino-Owned" badge everywhere they appear | Must |
-| FR-09 | Verification | Rejected seller sees the reason, edits the profile and resubmits. Editing a verified field of an Approved brand sends it back to Pending (Section 5) | Must |
+| FR-09 | Verification | Rejected seller sees the reason, edits the profile and resubmits. A Pending seller can also edit and resubmit. Editing a verified field of an Approved brand sends it back to Pending (Section 5) | Must |
 | FR-10 | Products | Seller adds, edits and hides products: name, category, price, stock, description, image, materials, origin tag (required) with its province or "Made in" country | Must |
 | FR-11 | Products | Stock drops when an order is placed and returns if cancelled; at 0 the product shows "Out of stock" | Must |
-| FR-12 | Catalog | Product cards show image, name, price, brand, badge, origin tag and average product rating | Must |
+| FR-12 | Catalog | Product cards show image, name, price, brand, badge, origin tag and average product rating with its buyer count, for example "4.5 ★ (12 buyers)" (Section 5) | Must |
 | FR-13 | Catalog | Search by product or brand name; results update as the user types | Must |
 | FR-14 | Catalog | Filter by category, brand region ("Brand from"), origin tag (any of the three) and minimum and maximum price, in any combination | Must |
 | FR-15 | Catalog | Sort by newest, price or rating | Should |
@@ -88,10 +88,10 @@ The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before
 | FR-20 | Checkout | "Where your peso goes" panel shows the brand's 95% and the platform's 5% of the item subtotal, and the order's shipping fee that goes to the courier | Could |
 | FR-21 | Orders | Buyer sees orders with status history; can cancel while the order is Placed | Must |
 | FR-22 | Orders | Seller moves orders Placed → Packed → Shipped → Delivered; buyer confirms receipt to make it Completed | Must |
-| FR-23 | Reviews | Buyer can review a product only after an order containing it is Completed, once per product | Must |
-| FR-24 | Reviews | Each review has a Product rating and a Delivery rating (1–5); product averages use the Product rating only | Must |
+| FR-23 | Reviews | Buyer can review a product only after an order containing it is Completed, once per product per order | Must |
+| FR-24 | Reviews | Each review has a Product rating and a Delivery rating (1–5); product averages use the Product rating of each buyer's latest review only (Section 5) | Must |
 | FR-25 | Reviews | Live quality check while typing or rating; Submit stays disabled until every check passes (rules in Section 5) | Must |
-| FR-26 | Reviews | Seller can post one public reply per review; no one can edit or delete a buyer's review except Admin | Must |
+| FR-26 | Reviews | Seller can post one public reply per review; no one can edit or delete a buyer's review in the app | Must |
 | FR-27 | Reviews | Reviews belong to one exact product; no pooling of "similar product" reviews | Must |
 | FR-28 | Reports | Buyer reports a suspected rebrand (a false origin tag or false Filipino ownership, Section 5) on a brand or product, with a note | Should |
 | FR-29 | Reports | Admin dismisses a report or acts on it: suspend the product or suspend the brand. Admin can reinstate a Suspended brand with a reason | Should |
@@ -126,6 +126,7 @@ Pick the tag by asking first where the product was physically made, then who des
 Allowed values: Pending, Approved, Rejected, Suspended.
 
 - New brands start as Pending.
+- A Pending brand can be edited and resubmitted. It stays Pending, and `SubmittedAt` is updated.
 - Admin sets Pending to Approved or Rejected. A rejection needs a reason.
 - A Rejected brand that resubmits goes back to Pending.
 - An Approved brand that edits a verified field (brand name, owner name, province, DTI no., BIR COR no., proof image or owner-ID image) goes back to Pending, and its products are hidden until it is approved again. Story and logo edits do not change the status.
@@ -192,7 +193,10 @@ The zone compares the brand's region (`Brands.Region`) with the region of the de
 
 **Reviews**
 
-- A buyer can review a product once, and only after an order containing it is Completed.
+- A buyer can review a product only after an order containing it is Completed, once per product per order. A buyer who orders the same product again can review it again.
+- A posted review never changes. Older reviews stay visible.
+- A product's average uses only the Product rating of each buyer's latest review of that product. Cards show it with the number of buyers it covers, for example "4.5 ★ (12 buyers)".
+- The product page lists every review, newest first. A buyer's older reviews of the same product are labeled "Earlier review".
 
 **Review quality check (FR-25)**
 
@@ -227,14 +231,16 @@ Check this code in the Tatak Pinoy app for the current status.
 
 - For PH-Designed and Disclosed Import, the origin line reads, for example, "Origin: PH-Designed — Made in Vietnam".
 - "Status as of" is the date the QR was generated or saved.
-- The "Check a product code" box shows the same card with today's status, for example "Brand: Habi Co. — Suspended".
+- The Brand line shows the brand's status: "Verified Filipino-Owned" when Approved, otherwise "Pending verification", "Rejected" or "Suspended", for example "Brand: Habi Co. — Suspended".
+- The "Check a product code" box shows the same card with today's status. An unknown code shows "No product has the code TP-000999." with the entered code.
+- The product code is "TP-" followed by the product ID padded to 6 digits, computed by the database (Section 9).
 
 ## 6. Non-functional requirements
 
 | ID | Area | Requirement |
 | --- | --- | --- |
 | NFR-01 | Platform | C# Windows Forms on .NET 10 (the current long-term-support release), runs on Windows 10 or 11 |
-| NFR-02 | Data | Microsoft SQL Server (Express edition is enough), managed in SSMS. One create-and-seed SQL script builds the database. A small C# seed generator writes that script from the content spreadsheet, using the app's own password hashing so seeded accounts can log in. The app connects through Microsoft.Data.SqlClient with the connection string kept in one config file (a local Express install usually needs `TrustServerCertificate=True`) |
+| NFR-02 | Data | Microsoft SQL Server (Express edition is enough), managed in SSMS. One create-and-seed SQL script builds the database. A small C# seed generator writes that script from the CSV content files in `seed/`, using the app's own password hashing so seeded accounts can log in. All seeded accounts share one demo password, listed in the README. The app connects through Microsoft.Data.SqlClient with the connection string kept in one config file (a local Express install usually needs `TrustServerCertificate=True`) |
 | NFR-03 | Performance | Catalog search and filters refresh in under 1 second with 100 products |
 | NFR-04 | Security | Passwords hashed with PBKDF2 (`Rfc2898DeriveBytes.Pbkdf2`, SHA-256) and a random per-user salt; SQL uses parameters, never string-joined input |
 | NFR-05 | Privacy | Sellers see buyer name and address only; buyer phone numbers and emails stay hidden from sellers. Owner-ID images are samples only and visible only to the Admin |
@@ -243,12 +249,12 @@ Check this code in the Tatak Pinoy app for the current status.
 | NFR-08 | Usability | Consistent layout and colors on every form; no screen needs more than 3 clicks from the role's main form |
 | NFR-09 | Usability | Calm storefront: no autoplay media, no pop-up promos |
 | NFR-10 | Maintainability | Code split into Forms, Models and Data (repository) folders; one class per table |
-| NFR-11 | Demo data | Seeded with 15–20 brands in every status (including Suspended), 60+ products, sample orders in every status (each with a delivery province and its shipping fee, covering all three zones), and sample reviews (each on a Completed order). Owner-ID images are specimens marked "SAMPLE — NOT A REAL ID" |
+| NFR-11 | Demo data | Seeded with 15–20 brands in every status (including Suspended), 60+ products, sample orders in every status (each with a delivery province and its shipping fee, covering all three zones), and sample reviews (each on a Completed order). The seed generator draws placeholder product images and logos, and owner-ID specimens marked "SAMPLE — NOT A REAL ID" |
 | NFR-12 | Data | Uploaded and seeded images are copied into the app's own Images folder and stored as relative paths |
 
 ## 7. Key user stories
 
-These six stories cover the demo path. Each acceptance criterion is a test case for the tester.
+These six stories cover the demo path. Each acceptance criterion is a test case on the manual checklist.
 
 **US-01 Verify my brand (Seller).** As a brand owner, I want to prove my brand is Filipino-owned so buyers trust my products.
 
@@ -317,12 +323,12 @@ Nine SQL Server tables hold everything. IDs are INT IDENTITY, money is DECIMAL(1
 | --- | --- |
 | Users | UserId, FullName, Email (unique), PasswordHash, Salt, Phone, Role (Buyer/Seller/Admin), CreatedAt |
 | Brands | BrandId, SellerUserId (FK Users, unique), BrandName, OwnerName, Province, Region, Story, LogoPath, DtiBnNo, BirCorNo, ProofImagePath, OwnerIdImagePath, Status (Pending/Approved/Rejected/Suspended), StatusReason, SubmittedAt, ReviewedAt |
-| Products | ProductId, BrandId (FK Brands), ProductCode (unique, e.g. TP-000123), Name, Category, Price, Stock, Description, ImagePath, Materials, OriginTag (PH-Made/PH-Designed/Disclosed Import), MadeIn, IsHidden, IsSuspended, CreatedAt |
+| Products | ProductId, BrandId (FK Brands), ProductCode (unique, computed and persisted from ProductId, e.g. TP-000123), Name, Category, Price, Stock, Description, ImagePath, Materials, OriginTag (PH-Made/PH-Designed/Disclosed Import), MadeIn, IsHidden, IsSuspended, CreatedAt |
 | CartItems | CartItemId, BuyerUserId (FK Users), ProductId (FK Products), Quantity |
 | Orders | OrderId, BuyerUserId (FK Users), BrandId (FK Brands), ShipAddress, ShipProvince, PaymentMethod (COD/GCash/Card), PaymentStatus (Unpaid/Paid), Status (Placed/Packed/Shipped/Delivered/Completed/Cancelled), Subtotal, ShippingFee, PlatformFee, Total, PlacedAt |
 | OrderItems | OrderItemId, OrderId (FK Orders), ProductId (FK Products), Quantity, UnitPrice |
 | OrderStatusHistory | HistoryId, OrderId (FK Orders), Status, ChangedAt |
-| Reviews | ReviewId, OrderItemId (FK OrderItems), ProductId (FK Products), BuyerUserId (FK Users), ProductRating, DeliveryRating, Text, SellerReply, ReplyAt, CreatedAt; unique (BuyerUserId, ProductId) |
+| Reviews | ReviewId, OrderItemId (FK OrderItems), ProductId (FK Products), BuyerUserId (FK Users), ProductRating, DeliveryRating, Text, SellerReply, ReplyAt, CreatedAt; unique (OrderItemId) |
 | Reports | ReportId, ReporterUserId (FK Users), BrandId (FK Brands), ProductId (FK Products, optional), Note, Status (Open/Dismissed/Actioned), AdminAction (SuspendProduct/SuspendBrand), CreatedAt, ResolvedAt |
 
 - Every column with listed values has a CHECK constraint with exactly those values, and C# enums use the same names.
@@ -332,7 +338,7 @@ Nine SQL Server tables hold everything. IDs are INT IDENTITY, money is DECIMAL(1
 - `OrderItems.UnitPrice` stores the price at checkout, so later price changes do not alter past orders.
 - `Orders.ShipAddress` holds the street address; `Orders.ShipProvince` is picked from the Appendix A province list, never typed.
 - `Orders.ShippingFee` stores the fee at checkout (Section 5), so later rate or brand-province changes do not alter past orders.
-- The unique (BuyerUserId, ProductId) on Reviews enforces one review per buyer per product; `OrderItemId` proves the purchase.
+- The unique `OrderItemId` on Reviews enforces one review per product per order and proves the purchase.
 
 ## 10. Out of scope
 
@@ -343,7 +349,7 @@ These are excluded on purpose. If a panelist asks, the reason column is the answ
 | Real payment gateways (GCash, Maya, cards) | Needs merchant accounts and internet; simulated instead |
 | Courier integration, live tracking, delivery PINs, escrow | Courier fraud happens outside the app; a single-PC simulation would only act it out |
 | Live courier rates and weight- or size-based shipping | Live rates need internet; weights would have to be entered for every product. Zones (FR-36) use regions the app already has |
-| Dispute and refund workflow with photo comparison | Too large for one week; can be future work |
+| Dispute and refund workflow with photo comparison | Too large for a three-day build; can be future work |
 | Tax computation and BIR forms | Rules are complex and easy to get wrong |
 | Vouchers, coins, flash sales | Research shows these erode trust; the app uses plain, honest prices |
 | Live video, chat between buyer and seller | Heavy to build; buyers complained about autoplay noise |
@@ -352,64 +358,61 @@ These are excluded on purpose. If a panelist asks, the reason column is the answ
 | Collecting and storing real government IDs | Government-issued ID details are sensitive personal information under the Data Privacy Act (RA 10173); the app uses sample images only |
 | A complete detector for low-effort reviews | A language-understanding problem; the app uses a short phrase list as a nudge (Section 5) |
 
-## 11. Team roles and one-week plan
+## 11. Team and three-day plan
 
-One person builds the app; the other three supply everything that is not code, so the developer never waits on content or tests. Replace the role names with your teammates' names.
+One developer builds and documents everything alone, in two to three days. The developer also writes the demo content as CSV files in `seed/`, writes the automated tests, follows a short manual checklist for each change, and keeps the UI guidelines and user flows in `docs/`. The build is split into nine OpenSpec changes, tracked in `docs/workflow.md`.
 
-| Member | Role | Owns |
+| Day | Changes | Covers |
 | --- | --- | --- |
-| Developer | Build | All code, database, seed generator and seed script, builds |
-| Member 2 | Data and content | Content spreadsheet with dropdowns limited to the Appendix A lists; 15–20 brand profiles (story, province, logo), 60+ products with images and origin tags, sample reviews; specimen owner-ID images marked "SAMPLE — NOT A REAL ID"; province-to-region map from the PSA list |
-| Member 3 | Testing | Test cases from Sections 5 and 7 (including one per shipping zone), daily test of what was built, bug list with steps to reproduce; reviews the filler list with Member 2 against real reviews |
-| Member 4 | Design and documentation | Color and font guide, form sketches, this document, user manual with screenshots, presentation slides |
+| 1 | Foundation: database script, seed generator with CSV content and drawn images, connection config, province-to-region list, QR test scanned on two phones | NFR-02, NFR-10, NFR-11, NFR-12 |
+| 1 | Accounts and brand verification | FR-01–09 |
+| 1 | Products and catalog | FR-10–14, FR-16 |
+| 2 | QR origin card and cart | FR-32, FR-34, FR-17 |
+| 2 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 |
+| 2 | Reviews | FR-23–27 |
+| 3 | Seller tools (Should) | FR-31, FR-30, FR-33 |
+| 3 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 |
+| 3 | Could items | FR-20, FR-35 |
+| 3 | Final test pass, final build, database rebuilt from the seed script | All |
 
-| Day | Developer | Rest of team |
-| --- | --- | --- |
-| 1 | First two hours: connect the app to SQL Server Express on this laptop, generate a test QR with QRCoder, and scan it on an iPhone and an Android. Then project setup, database, seed generator, login and sign-up | Content spreadsheet set up with Appendix A dropdowns; content gathering starts; test cases drafted; filler list reviewed; style guide and form sketches |
-| 2 | Brand profile form (with owner-ID upload and resubmit), admin approval queue, badge | First 10 brands delivered; test login and verification |
-| 3 | Product add/edit, catalog grid, search and filters | All products and images delivered; test catalog |
-| 4 | Product detail, QR origin card, "Check a product code" on login, brand page, cart | Test cart, QR scanning on real phones and code check |
-| 5 | Checkout (with province dropdown and flat ₱60 shipping), simulated payment, orders and status flow | Test checkout and orders; screenshots for the manual |
-| 6 | Reviews with quality check, seller reply; then Should items (including FR-36) if every Must passes | Full test pass of all Musts; slides drafted |
-| 7 | Bug fixes only; final build; rebuild the database from the seed script before the demo | Final test pass; demo rehearsal; document and manual final |
-
-Feature freeze is the end of Day 6. Day 7 adds no new features. Each day ends with the project, seed script and latest build copied off the laptop (USB drive or cloud folder).
+Every Must is built by the end of Day 2. Day 3 adds Should and Could items only while time remains, then ends with bug fixes. Each day ends with the project, seed script and latest build copied off the laptop (USB drive or cloud folder).
 
 ## 12. Risks and open questions
 
-The biggest risk is one developer on a one-week build; the fallback is to ship Musts only.
+The biggest risk is one developer on a two-to-three-day build; the fallback is to ship Musts only.
 
 | Risk | Fallback |
 | --- | --- |
 | Build falls behind | Drop Should and Could items in this order: FR-35, FR-20, FR-36, FR-15, FR-28 and FR-29 together, FR-33, FR-30, FR-31. Suspended brands are seeded directly, so that state can still be shown. Dropping FR-36 leaves the flat ₱60, and the seeded orders keep their stored fees |
-| Content arrives late | Seeder uses 5 placeholder brands so coding is never blocked |
-| SQL Server connection fails on the laptop | Checked in the first two hours of Day 1; the create-and-seed script rebuilds the database in minutes |
+| Demo content takes too long to write | The seed generator works with as few as 5 brands; more are added only if time remains |
+| SQL Server connection fails on the laptop | Checked at the start of Day 1; the create-and-seed script rebuilds the database in minutes |
 | QR library fails or phones do not show plain-text QR | QRCoder is a small NuGet package; tested with two phones on Day 1, leaving time to change the format |
+| No separate tester | Automated tests cover the Section 5 rules and the order transaction; each change ends with a manual checklist from Section 7 and `docs/flows/` |
 | Laptop fails before the demo | Daily copy of the project, seed script and build off the laptop |
 | Demo database holds test junk | Rebuild from the seed script before the demo |
 
 **Open questions**
 
-- [ ] Does ADET accept the QR origin card as the emerging-tech element?
-- [ ] Exact deadline date and demo format?
+- [x] ADET and the QR origin card: the build assumes ADET accepts it; confirm with the instructor before the QR work on Day 2.
+- [x] Deadline: the build must finish within two to three days; the exact demo date does not change the plan.
 - [x] .NET version: resolved in v1.3. The app targets .NET 10, the current long-term release, because .NET 8 support ended on November 10, 2026.
 
-**Defaults applied in v1.1 and v1.2 (confirm or change)**
+**Defaults confirmed in v1.4**
 
-- [ ] Shipping passes through to the courier and is not seller earnings (Section 5, Money).
-- [ ] Shipping zone amounts of ₱60, ₱90 and ₱130, and three island groups with MIMAROPA in Luzon and NIR in Visayas (Section 5, Appendix A).
-- [ ] Category list (Appendix A).
-- [ ] Region filter uses the brand's region, not where the product was made (FR-14, US-03).
-- [ ] One review per buyer per product, even across repeat orders (FR-23).
-- [ ] Which brand fields send an Approved brand back to Pending (Section 5).
-- [ ] Suspension lets existing orders finish; Admin can reinstate (Section 5).
-- [ ] One brand per seller account (Section 3).
+- [x] Shipping passes through to the courier and is not seller earnings (Section 5, Money).
+- [x] Shipping zone amounts of ₱60, ₱90 and ₱130, and three island groups with MIMAROPA in Luzon and NIR in Visayas (Section 5, Appendix A).
+- [x] Category list (Appendix A).
+- [x] Region filter uses the brand's region, not where the product was made (FR-14, US-03).
+- [x] Reviews: changed in v1.4 to one review per product per order, with averages using each buyer's latest review (FR-23, FR-24, Section 5).
+- [x] Which brand fields send an Approved brand back to Pending (Section 5).
+- [x] Suspension lets existing orders finish; Admin can reinstate (Section 5).
+- [x] One brand per seller account (Section 3).
 
 ## 13. Appendix A — Fixed lists
 
-These values are used exactly as written in code, the content spreadsheet's dropdowns and the seed generator, which rejects any other value.
+These values are used exactly as written in code, the seed CSV files and the seed generator, which rejects any other value.
 
-**Categories (default, confirm)**
+**Categories**
 
 Fashion · Bags & Accessories · Footwear · Beauty · Crafts & Home
 
@@ -436,13 +439,13 @@ Fashion · Bags & Accessories · Footwear · Beauty · Crafts & Home
 | XIII | Caraga | Mindanao |
 | BARMM | Bangsamoro Autonomous Region in Muslim Mindanao | Mindanao |
 
-**Province-to-region map.** Member 2 builds it from the PSA's current Philippine Standard Geographic Code (PSGC) list. Recent changes to check: Negros Occidental, Negros Oriental and Siquijor are in NIR (since 2024), and Sulu is no longer in BARMM. The same list fills the checkout province dropdown; Metro Manila appears as one entry mapped to NCR.
+**Province-to-region map.** Built in code from the PSA's current Philippine Standard Geographic Code (PSGC) list. Recent changes to check: Negros Occidental, Negros Oriental and Siquijor are in NIR (since 2024), and Sulu is no longer in BARMM. The same list fills the checkout province dropdown; Metro Manila appears as one entry mapped to NCR.
 
 **Origin tags**
 
 PH-Made · PH-Designed · Disclosed Import
 
-**Filler phrases (starter list, to be reviewed by Members 2 and 3)**
+**Filler phrases (starter list)**
 
 Matching ignores capital letters and punctuation. Whole phrases only, never single words.
 
@@ -465,6 +468,15 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.4 — Nov 29, 2026.** Decisions from the requirements grilling:
+
+- **Team and plan.** One developer working alone, in two to three days (Section 11 rewritten, Section 12 risks updated). All Musts by the end of Day 2; Should and Could groups on Day 3. Open questions closed and all defaults confirmed.
+- **Reviews (FR-23, FR-24, Section 5, Section 9).** One review per product per order instead of one per product; posted reviews never change; averages use each buyer's latest review; cards show the buyer count; older reviews are labeled "Earlier review". Reviews are now unique on OrderItemId.
+- **FR-26.** No one, including the Admin, edits or deletes a buyer's review in the app.
+- **Verification (FR-09, Section 5).** A Pending brand can be edited and resubmitted and stays Pending.
+- **QR origin card (Section 5, Section 9).** The Brand line shows every status; an unknown code has its own message; product codes are computed from the product ID.
+- **Seed data (NFR-02, NFR-11, Appendix A).** Content comes from CSV files in `seed/` written by the developer; the seed generator draws placeholder images and owner-ID specimens; one shared demo password; the province-to-region map is built in code.
 
 **v1.3 — Nov 29, 2026.** Platform moved from .NET 8 to .NET 10 (NFR-01), since .NET 8 support ended on November 10, 2026. The .NET open question is closed.
 
