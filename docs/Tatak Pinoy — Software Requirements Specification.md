@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.4, revised Nov 29, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.5, revised Nov 29, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -117,7 +117,7 @@ Pick the tag by asking first where the product was physically made, then who des
 | --- | --- | --- |
 | PH-Made | Made in the Philippines, by the brand or by any local partner or workshop | Province where made |
 | PH-Designed | Designed by the brand, made outside the Philippines by a partner manufacturer | "Made in" country (cannot be the Philippines) |
-| Disclosed Import | Not designed by the brand; bought finished from abroad and resold | "Made in" country |
+| Disclosed Import | Not designed by the brand; bought finished from abroad and resold | "Made in" country (cannot be the Philippines) |
 
 **Rebrand violations.** Disclosed Import products are allowed; the app promises honesty about origin, not that every product is made locally. A rebrand violation is a false origin tag (for example, an import tagged PH-Made or PH-Designed) or a brand that is not actually Filipino-owned. These are what buyers report under FR-28.
 
@@ -129,8 +129,8 @@ Allowed values: Pending, Approved, Rejected, Suspended.
 - A Pending brand can be edited and resubmitted. It stays Pending, and `SubmittedAt` is updated.
 - Admin sets Pending to Approved or Rejected. A rejection needs a reason.
 - A Rejected brand that resubmits goes back to Pending.
-- An Approved brand that edits a verified field (brand name, owner name, province, DTI no., BIR COR no., proof image or owner-ID image) goes back to Pending, and its products are hidden until it is approved again. Story and logo edits do not change the status.
-- Admin can set an Approved brand to Suspended after a report. Its products leave the catalog and its badge disappears. Existing orders continue normally: the seller can still fulfil them and the buyer can still cancel while Placed. Its items in buyers' carts show "Unavailable" and are blocked at checkout. The seller can still log in and sees the reason.
+- An Approved brand that edits a verified field (brand name, owner name, province, DTI no., BIR COR no., proof image or owner-ID image) goes back to Pending, and its products leave the catalog until it is approved again; existing orders and cart items are handled as for a Suspended brand (below). Story and logo edits do not change the status.
+- Admin can set an Approved brand to Suspended after a report. Its products leave the catalog and its badge disappears. Existing orders continue normally: the seller can still fulfil them and the buyer can still cancel while Placed. Its items in buyers' carts show "Unavailable" and are blocked at checkout. The seller can still log in and sees the reason. While Suspended, the verified fields cannot be edited (story and logo still can), so only a reinstatement ends a suspension.
 - Admin can reinstate a Suspended brand to Approved, with a reason.
 - Only Approved brands can list products or appear in the catalog.
 - The "Verified Filipino-Owned" badge shows exactly when the brand is Approved. There is no separate badge state.
@@ -140,7 +140,7 @@ Allowed values: Pending, Approved, Rejected, Suspended.
 
 - `IsHidden` is set by the seller, and only the seller can change it.
 - `IsSuspended` is set by the Admin (FR-29). The seller sees "Suspended by admin" and cannot change it.
-- The catalog shows a product only when both flags are off and its brand is Approved.
+- The catalog shows a product only when both flags are off and its brand is Approved. Any other product is unlisted: in a cart it shows "Unavailable" and blocks checkout, and orders already placed for it continue normally.
 
 **Order rules**
 
@@ -157,6 +157,7 @@ Allowed values: Placed, Packed, Shipped, Delivered, Completed, Cancelled. No oth
 
 - The seller moves an order forward one step at a time, never backwards.
 - GCash and Card orders are Paid at checkout. COD orders become Paid at Delivered.
+- Cancelling never changes the payment status: a Paid order that is cancelled stays Paid. Refunds happen outside the app (Section 10).
 - Every status change, including the first Placed, is saved with its date and time.
 
 **Money**
@@ -195,7 +196,7 @@ The zone compares the brand's region (`Brands.Region`) with the region of the de
 
 - A buyer can review a product only after an order containing it is Completed, once per product per order. A buyer who orders the same product again can review it again.
 - A posted review never changes. Older reviews stay visible.
-- A product's average uses only the Product rating of each buyer's latest review of that product. Cards show it with the number of buyers it covers, for example "4.5 ★ (12 buyers)".
+- A product's average uses only the Product rating of each buyer's latest review of that product, meaning the one posted most recently (by `CreatedAt`), whichever order it came from. Cards show it with the number of buyers it covers, for example "4.5 ★ (12 buyers)".
 - The product page lists every review, newest first. A buyer's older reviews of the same product are labeled "Earlier review".
 
 **Review quality check (FR-25)**
@@ -309,7 +310,7 @@ The app has 13 forms and one calculator panel. This table shows where event-driv
 | ReviewForm | Write a review | `txtReview.TextChanged`, `ratingProduct` and `ratingDelivery` changes all run one `ValidateReview()`, which updates the hint and enables `btnSubmit` |
 | SellerMainForm | Tabs: Brand, Products, Orders, Reviews, Dashboard | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click` advances an order; `btnReply.Click`; products suspended by the admin show "Suspended by admin" and cannot be unhidden |
 | BrandProfileForm | Submit, resubmit or edit brand and proof | `btnBrowseProof.Click` and `btnBrowseId.Click` open a file dialog and preview the image (ID label: "Demo only — upload a sample image, never a real ID"); `btnSubmit.Click` saves and sets Pending when a verified field changed |
-| ProductEditForm | Add or edit a product | `cboOriginTag.SelectedIndexChanged` shows the province field (PH-Made) or the "Made in" country field (PH-Designed refuses "Philippines"); `btnSaveQr.Click` saves the QR PNG |
+| ProductEditForm | Add or edit a product | `cboOriginTag.SelectedIndexChanged` shows the province field (PH-Made) or the "Made in" country field (PH-Designed and Disclosed Import refuse "Philippines"); `btnSaveQr.Click` saves the QR PNG |
 | MarginCalculator (panel) | Seller profit check | `txtPrice.TextChanged`, `txtCost.TextChanged`, `txtPackaging.TextChanged` recompute fee, profit and margin live |
 | AdminMainForm | Tabs: Pending brands, Reports, Summary | `dgvPending.SelectionChanged` shows the proof and owner-ID images; `btnApprove.Click`; `btnReject.Click` requires a reason; `btnResolveReport.Click` dismisses, suspends the product or suspends the brand; `btnReinstate.Click` reinstates a Suspended brand with a reason |
 
@@ -334,7 +335,7 @@ Nine SQL Server tables hold everything. IDs are INT IDENTITY, money is DECIMAL(1
 - Every column with listed values has a CHECK constraint with exactly those values, and C# enums use the same names.
 - `Brands.Region` is filled from `Province` using the map in Appendix A, never typed, so the two cannot disagree.
 - `Brands.StatusReason` holds the reason for the latest rejection, suspension or reinstatement.
-- `Products.MadeIn` holds the province for PH-Made and the country for the other two tags.
+- `Products.MadeIn` holds the province for PH-Made and the country for the other two tags; the country is never the Philippines.
 - `OrderItems.UnitPrice` stores the price at checkout, so later price changes do not alter past orders.
 - `Orders.ShipAddress` holds the street address; `Orders.ShipProvince` is picked from the Appendix A province list, never typed.
 - `Orders.ShippingFee` stores the fee at checkout (Section 5), so later rate or brand-province changes do not alter past orders.
@@ -468,6 +469,14 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.5 — Nov 29, 2026.** Decisions from domain modeling (terms in `GLOSSARY.md`, records in `docs/adr/`):
+
+- **Unlisted products (Section 5).** A product the catalog does not show (hidden, suspended, or its brand not Approved) shows "Unavailable" in carts and blocks checkout. Orders already placed for it continue. Re-verification now follows the same rule as suspension.
+- **Suspension (Section 5).** A Suspended brand cannot edit its verified fields, so only a reinstatement ends a suspension.
+- **Payment (Section 5).** Cancelling a Paid order leaves it Paid; refunds happen outside the app.
+- **Origin tags (Section 5, Section 8, Section 9).** Disclosed Import, like PH-Designed, cannot have the Philippines as its "Made in" country.
+- **Reviews (Section 5).** A buyer's latest review is the one posted most recently.
 
 **v1.4 — Nov 29, 2026.** Decisions from the requirements grilling:
 
