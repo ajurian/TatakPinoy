@@ -19,7 +19,7 @@ How Tatak Pinoy is built from the SRS using OpenSpec and the project's skills. O
 
 ## Phase 2: Flows and UI rules (once, full version)
 
-- [ ] `user-flows` in wireflow mode: one flow per user story (US-01 to US-06) in `docs/flows/`. Their step IDs are the steps of each change's manual checklist
+- [x] `user-flows` in wireflow mode: one flow per user story (US-01 to US-06) in `docs/flows/`. Their step IDs are the steps of each change's manual checklist
 - [ ] `ui-ux-laws` in building mode: `docs/ui-guidelines.md` covering colors and fonts, control sizes, grouping, errors beside the field (NFR-06), at most 3 clicks (NFR-08), calm storefront (NFR-09) and filters under 1 second (NFR-03)
 
 ## Phase 3: OpenSpec changes
