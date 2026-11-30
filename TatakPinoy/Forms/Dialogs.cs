@@ -16,7 +16,7 @@ internal static class Dialogs
         dialog.SuspendLayout();
         dialog.AutoScaleDimensions = new SizeF(7F, 17F);
         dialog.AutoScaleMode = AutoScaleMode.Font;
-        dialog.ClientSize = new Size(900, 700);
+        dialog.ClientSize = new Size(900, 680);
         dialog.Text = caption;
         dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
         dialog.StartPosition = FormStartPosition.CenterParent;

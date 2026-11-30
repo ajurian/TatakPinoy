@@ -242,7 +242,9 @@ internal static class Theme
     public static void ShowFieldError(Label error, Control field, string? message)
     {
         error.Text = message ?? "";
-        error.MaximumSize = new Size(ErrorColumn, 0);
+        // Set after the form has scaled, so it needs device pixels: 280 stays 280 at 125% otherwise,
+        // and every message wraps inside its 350-pixel column.
+        error.MaximumSize = new Size(error.LogicalToDeviceUnits(ErrorColumn), 0);
         error.AutoSize = true;
         error.TabStop = false;
         field.AccessibleDescription = message;

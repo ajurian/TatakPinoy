@@ -96,7 +96,7 @@ public partial class PendingBrandsTab : UserControl
     private void ShowDetail(Brand? brand)
     {
         _selected = brand;
-        pnlDetail.Visible = brand is not null;
+        pnlDetail.Visible = layoutDecision.Visible = flowDecision.Visible = brand is not null;
         txtReason.Clear();
         Theme.ShowFieldError(lblReasonError, txtReason, null);
         if (brand is null)

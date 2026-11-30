@@ -9,7 +9,7 @@ The rulebook every Tatak Pinoy form is built against (workflow loop step 4) and 
 
 **Decisions** (developer, 2026-11-29): flag blue brand color, light theme only, Segoe UI 10 pt, one static `Theme` class in `Forms/`, a 1920×1080 demo display at 125%, a green ✔ badge pill, a StarRating UserControl, "(optional)" marks instead of required asterisks, footer buttons ordered Cancel then primary, and modal secondary forms.
 
-**Units.** Every size here is in logical pixels at 100% (96 DPI), the values you type in the Designer or in `Theme`. At the demo's 125% WinForms multiplies them by 1.25. The demo screen gives **1536 × 816** logical pixels above the taskbar, so no window may be taller than 760.
+**Units.** Every size here is in logical pixels at 100% (96 DPI), the values you type in the Designer or in `Theme`. At the demo's 125% WinForms scales forms by their font, not by exactly 1.25: Segoe UI 10 pt grows from 7 × 17 to 9 × 23 pixels, so widths grow about 1.29 times and heights about 1.35 times. The demo screen has 1920 × 1020 pixels above the taskbar, so **no window may be taller than 680** (about 920 pixels plus the title bar at 125%); 760 measured about 1075 and ran past the taskbar. A size set in code after `InitializeComponent` is not scaled for you: pass it through `LogicalToDeviceUnits`, as `Theme.ShowFieldError` and `Theme.StyleGrid` do.
 
 ---
 
@@ -251,15 +251,14 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | --- | --- | --- |
 | BuyerMainForm, SellerMainForm, AdminMainForm | Open maximized. `MinimumSize` 1280 × 720 | Sizable |
 | LoginForm | 800 × 480 | FixedSingle, no maximize, centered on screen |
-| SignUpForm | 880 wide, height to fit (at most 760) | FixedDialog |
-| ProductDetailForm, BrandStoryForm | 1100 × 760. `MinimumSize` 960 × 640 | Sizable |
+| SignUpForm | 880 wide, height to fit (at most 680) | FixedDialog |
+| ProductDetailForm, BrandStoryForm | 1100 × 680. `MinimumSize` 960 × 640 | Sizable |
 | CartForm | 960 × 600 | Sizable |
-| CheckoutForm | 1000 × 760. The orders area scrolls | Sizable |
-| MyOrdersForm | 1200 × 760 | Sizable |
-| BrandProfileForm | 960 × 680. The content panel has `AutoScroll = true`. At 760 it ran past the taskbar of a 1080p screen at 125% | Sizable |
-| ProductEditForm | 960 × 760. The content panel has `AutoScroll = true` | Sizable |
+| CheckoutForm | 1000 × 680. The orders area scrolls | Sizable |
+| MyOrdersForm | 1200 × 680 | Sizable |
+| BrandProfileForm, ProductEditForm | 960 × 680. The content panel has `AutoScroll = true` | Sizable |
 | ReviewForm | 720 × 640 | FixedDialog |
-| Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 700 | FixedDialog |
+| Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 680 | FixedDialog |
 
 Every secondary form opens with `ShowDialog(owner)` and `StartPosition = CenterParent`. Dialogs set `MinimizeBox = false`, `ShowInTaskbar = false` and `ShowIcon = false`.
 
@@ -601,7 +600,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. [Save QR as PNG…] (Should) is a secondary button |
 | MarginCalculator | none (live) | Inputs on the left (price, product cost, packaging cost), results on the right, right-aligned in Heading: Platform fee, net profit, margin %. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
-| AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary). Its error is beside it. Reports and Summary tabs follow the same layout |
+| AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
 
 ---
 

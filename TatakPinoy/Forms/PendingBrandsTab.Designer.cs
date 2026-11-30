@@ -60,6 +60,7 @@ partial class PendingBrandsTab
         picOwnerId = new PictureBox();
         btnViewProof = new Button();
         btnViewOwnerId = new Button();
+        layoutRight = new TableLayoutPanel();
         layoutDecision = new TableLayoutPanel();
         lblReason = new Label();
         txtReason = new TextBox();
@@ -68,6 +69,7 @@ partial class PendingBrandsTab
         btnReject = new Button();
         btnApprove = new Button();
         layoutMaster.SuspendLayout();
+        layoutRight.SuspendLayout();
         pnlDetail.SuspendLayout();
         layoutDetail.SuspendLayout();
         flowDetailHeader.SuspendLayout();
@@ -103,7 +105,7 @@ partial class PendingBrandsTab
         layoutMaster.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
         layoutMaster.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
         layoutMaster.Controls.Add(dgvPending, 0, 0);
-        layoutMaster.Controls.Add(pnlDetail, 1, 0);
+        layoutMaster.Controls.Add(layoutRight, 1, 0);
         layoutMaster.Dock = DockStyle.Fill;
         layoutMaster.Name = "layoutMaster";
         layoutMaster.RowCount = 1;
@@ -152,6 +154,22 @@ partial class PendingBrandsTab
         colSubmitted.ReadOnly = true;
         colSubmitted.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
+        // layoutRight: the brand's details scroll; the decision below them stays in view.
+        //
+        layoutRight.ColumnCount = 1;
+        layoutRight.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        layoutRight.Controls.Add(pnlDetail, 0, 0);
+        layoutRight.Controls.Add(layoutDecision, 0, 1);
+        layoutRight.Controls.Add(flowDecision, 0, 2);
+        layoutRight.Dock = DockStyle.Fill;
+        layoutRight.Margin = new Padding(0);
+        layoutRight.Name = "layoutRight";
+        layoutRight.RowCount = 3;
+        layoutRight.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        layoutRight.RowStyles.Add(new RowStyle());
+        layoutRight.RowStyles.Add(new RowStyle());
+        layoutRight.TabIndex = 1;
+        //
         // pnlDetail
         //
         pnlDetail.AutoScroll = true;
@@ -159,7 +177,7 @@ partial class PendingBrandsTab
         pnlDetail.Dock = DockStyle.Fill;
         pnlDetail.Margin = new Padding(0);
         pnlDetail.Name = "pnlDetail";
-        pnlDetail.TabIndex = 1;
+        pnlDetail.TabIndex = 0;
         //
         // layoutDetail
         //
@@ -179,13 +197,9 @@ partial class PendingBrandsTab
         layoutDetail.Controls.Add(lblBirCorNoCaption, 0, 5);
         layoutDetail.Controls.Add(lblBirCorNo, 1, 5);
         layoutDetail.Controls.Add(layoutImages, 0, 6);
-        layoutDetail.Controls.Add(layoutDecision, 0, 7);
-        layoutDetail.Controls.Add(flowDecision, 0, 8);
         layoutDetail.Location = new Point(0, 0);
         layoutDetail.Name = "layoutDetail";
-        layoutDetail.RowCount = 9;
-        layoutDetail.RowStyles.Add(new RowStyle());
-        layoutDetail.RowStyles.Add(new RowStyle());
+        layoutDetail.RowCount = 7;
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.RowStyles.Add(new RowStyle());
@@ -195,8 +209,6 @@ partial class PendingBrandsTab
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.SetColumnSpan(flowDetailHeader, 2);
         layoutDetail.SetColumnSpan(layoutImages, 2);
-        layoutDetail.SetColumnSpan(layoutDecision, 2);
-        layoutDetail.SetColumnSpan(flowDecision, 2);
         layoutDetail.TabIndex = 0;
         //
         // flowDetailHeader
@@ -429,11 +441,12 @@ partial class PendingBrandsTab
         layoutDecision.AutoSize = true;
         layoutDecision.ColumnCount = 2;
         layoutDecision.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        layoutDecision.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
+        layoutDecision.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         layoutDecision.Controls.Add(lblReason, 0, 0);
         layoutDecision.Controls.Add(txtReason, 0, 1);
         layoutDecision.Controls.Add(lblReasonError, 1, 1);
-        layoutDecision.Margin = new Padding(0);
+        layoutDecision.Dock = DockStyle.Fill;
+        layoutDecision.Margin = new Padding(0, 16, 0, 0);
         layoutDecision.Name = "layoutDecision";
         layoutDecision.RowCount = 2;
         layoutDecision.RowStyles.Add(new RowStyle());
@@ -509,6 +522,8 @@ partial class PendingBrandsTab
         Size = new Size(1200, 640);
         layoutMaster.ResumeLayout(false);
         layoutMaster.PerformLayout();
+        layoutRight.ResumeLayout(false);
+        layoutRight.PerformLayout();
         pnlDetail.ResumeLayout(false);
         pnlDetail.PerformLayout();
         layoutDetail.ResumeLayout(false);
@@ -541,6 +556,7 @@ partial class PendingBrandsTab
     private DataGridViewTextBoxColumn colOwnerName;
     private DataGridViewTextBoxColumn colProvince;
     private DataGridViewTextBoxColumn colSubmitted;
+    private TableLayoutPanel layoutRight;
     private Panel pnlDetail;
     private TableLayoutPanel layoutDetail;
     private FlowLayoutPanel flowDetailHeader;

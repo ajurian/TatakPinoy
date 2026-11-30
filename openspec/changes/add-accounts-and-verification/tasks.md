@@ -191,7 +191,21 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - Out-of-date form: the Seller's submit after the Admin approved in another copy showed the message, left the brand Approved and copied no files. A first submission sent from two copies left exactly one Brand.
   - NFR-08: BrandProfileForm is 1 click from the Brand tab and a brand's detail is 1 click (its row).
 
-  **Still to do by hand before ticking:** the same walk at 125% scaling, with real clicks and the real file dialog.
+  **Screens at 125%, 2026-11-30.** The harness opened every screen and state of the walk at 125% on the 1920 × 1080 display (DPI 120) and drew each window, saving nothing:
+  - login (default, blank, wrong login, database down);
+  - sign-up (default, Seller note, every error);
+  - the Brand tab with no Brand and in each status;
+  - BrandProfileForm new, with every error, and for each status;
+  - the re-verification dialog, cancelled;
+  - the Admin tab with the reason error, the full-size image and a failed decision.
+
+  Every window fit above the taskbar. Two failures were found and fixed:
+  - **US02-S2:** the reason box and [Reject] and [Approve …] were below the scrolling detail, so deciding needed a scroll. They now sit in a strip under it that stays in view.
+  - **Field errors and the "Locked while your brand is suspended" notes** wrapped onto two lines. `Theme.ShowFieldError` set their width in unscaled pixels.
+
+  The cause of the earlier BrandProfileForm overflow was also measured: WinForms scales heights about 1.35 times at 125%, not 1.25. `docs/ui-guidelines.md` now caps window heights at 680, so the full-size image dialog went from 700 to 680.
+
+  **Still to do by hand before ticking:** real clicks and the real Open-file dialog at 125%.
 
 ## Workflow follow-up
 
