@@ -43,7 +43,7 @@ public sealed class AccountService(string connectionString)
     }
 
     /// <summary>
-    /// Checks every field, then the email's uniqueness, then stores the account with the phone
+    /// Checks every field and, when the email is well formed, its uniqueness, then stores the account with the phone
     /// normalized and the password hashed. A role other than Buyer or Seller throws: the form offers none.
     /// </summary>
     public SignUpResult SignUp(SignUpInput input, DateTime now)
@@ -63,12 +63,14 @@ public sealed class AccountService(string connectionString)
         Check(SignUpField.Password, InputChecks.Password(input.Password));
         Check(SignUpField.ConfirmPassword, InputChecks.PasswordConfirm(input.Password, input.ConfirmPassword));
         Check(SignUpField.Phone, InputChecks.Phone(input.Phone));
+
+        // A well-formed email is checked against existing accounts even when other fields fail,
+        // so a used email shows with the rest instead of after they are fixed.
+        var email = input.Email.Trim();
+        if (!errors.ContainsKey(SignUpField.Email) && _users.EmailExists(email))
+            errors[SignUpField.Email] = InputChecks.EmailTaken;
         if (errors.Count > 0)
             return new SignUpResult.Invalid(errors);
-
-        var email = input.Email.Trim();
-        if (_users.EmailExists(email))
-            return EmailTaken();
 
         var id = _users.Insert(input.FullName.Trim(), email, InputChecks.NormalizePhone(input.Phone)!, input.Role,
             PasswordHasher.Hash(input.Password), now);

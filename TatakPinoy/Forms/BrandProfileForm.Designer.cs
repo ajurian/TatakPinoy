@@ -115,9 +115,9 @@ partial class BrandProfileForm
         layoutContent.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         layoutContent.Controls.Add(lblTitle, 0, 0);
         layoutContent.Controls.Add(lblRejected, 0, 1);
-        layoutContent.Controls.Add(grpBrand, 0, 2);
-        layoutContent.Controls.Add(grpProof, 0, 3);
-        layoutContent.Controls.Add(lblLegend, 0, 4);
+        layoutContent.Controls.Add(lblLegend, 0, 2);
+        layoutContent.Controls.Add(grpBrand, 0, 3);
+        layoutContent.Controls.Add(grpProof, 0, 4);
         layoutContent.Location = new Point(16, 16);
         layoutContent.Name = "layoutContent";
         layoutContent.RowCount = 5;

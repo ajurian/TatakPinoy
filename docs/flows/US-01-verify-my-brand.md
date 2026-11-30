@@ -103,9 +103,9 @@ flowchart TD
 - **Purpose:** Enter or edit the brand profile and ownership proof (FR-05).
 - **Screen sketch:**
   1. Title: "Set up your brand" for a new brand, "Edit your brand" otherwise. For a Rejected brand, a red banner under the title repeats "Rejected: <StatusReason>".
-  2. Group "Brand": Brand name\*, Owner name\* (hint: "The person who legally owns the brand"), Province\* (dropdown of the 85 Appendix A entries, A–Z) with a read-only "Region: CAR" beside it, Story (multi-line, required), Logo (optional) with [Browse…] and a preview.
-  3. Group "Ownership proof": DTI business name no.\*, BIR COR no.\*, Proof image\* with `btnBrowseProof` and a preview, Owner-ID image\* with `btnBrowseId`, a preview and the fixed label "Demo only — upload a sample image, never a real ID".
-  4. Legend: "\* Checked by the admin. Changing one after approval sends your brand back for verification."
+  2. Legend, above the groups so "\*" is explained before the first starred field: "\* Checked by the admin. Changing one after approval sends your brand back for verification."
+  3. Group "Brand": Brand name\*, Owner name\* (hint: "The person who legally owns the brand"), Province\* (dropdown of the 85 Appendix A entries, A–Z) with a read-only "Region: CAR" beside it, Story (multi-line, required), Logo (optional) with [Browse…] and a preview.
+  4. Group "Ownership proof": DTI business name no.\*, BIR COR no.\*, Proof image\* with `btnBrowseProof` and a preview, Owner-ID image\* with `btnBrowseId`, a preview and the fixed label "Demo only — upload a sample image, never a real ID".
   5. Footer: [Cancel] → US01-D1 · **[Submit for verification]** (new, Pending or Rejected) or **[Save changes]** (Approved or Suspended) → US01-D2
 - **Actions:** `Submit` → US01-D2 · `Cancel` or closing the window → US01-D1, with nothing saved
 - **Rules:**

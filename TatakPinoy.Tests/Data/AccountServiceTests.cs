@@ -71,6 +71,20 @@ public sealed class AccountServiceTests(DatabaseFixture db)
     }
 
     [Fact]
+    public void Email_already_used_is_reported_with_the_other_errors()
+    {
+        var email = UniqueEmail();
+        _accounts.SignUp(Valid(email), Now);
+
+        var result = _accounts.SignUp(new SignUpInput(" ", email, "short", "other", "(02) 8123 4567", Role.Seller), Now);
+
+        var invalid = Assert.IsType<SignUpResult.Invalid>(result);
+        Assert.Equal("An account with this email already exists.", invalid.Errors[SignUpField.Email]);
+        Assert.Equal("Enter your full name.", invalid.Errors[SignUpField.FullName]);
+        Assert.Equal(5, invalid.Errors.Count);
+    }
+
+    [Fact]
     public void Admin_role_throws() =>
         Assert.Throws<ArgumentException>(() => _accounts.SignUp(Valid(UniqueEmail(), Role.Admin), Now));
 

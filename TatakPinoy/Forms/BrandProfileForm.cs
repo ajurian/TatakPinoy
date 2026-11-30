@@ -55,7 +55,10 @@ public partial class BrandProfileForm : Form
 
         cboProvince.Items.AddRange(Regions.Provinces.Order(StringComparer.InvariantCulture).ToArray<object>());
         ShowBrand();
-        ActiveControl = Locked ? txtStory : txtBrandName;
+        var first = Locked ? txtStory : txtBrandName;
+        // A caret at the end, not the whole text selected, so a stray key can't replace the field.
+        first.Select(first.TextLength, 0);
+        ActiveControl = first;
     }
 
     private bool Locked => _current is not null && !BrandStatusRules.CanEditVerifiedFields(_current.Status);

@@ -69,6 +69,11 @@ Sign-up SHALL trim every field except the passwords and check them when [Sign up
 - **WHEN** someone signs up with "Ana.Cruz@Example.com"
 - **THEN** "An account with this email already exists." shows beside the email and no account is created
 
+#### Scenario: Email already used, with other errors
+- **GIVEN** an account exists for "ana.cruz@example.com"
+- **WHEN** someone clicks [Sign up] with that email, a blank full name and a 5-character password
+- **THEN** "An account with this email already exists." shows beside the email together with the other fields' messages, not after they are fixed
+
 #### Scenario: Short password
 - **WHEN** the password is "Demo12!" (7 characters)
 - **THEN** "Use at least 8 characters." shows beside the password
