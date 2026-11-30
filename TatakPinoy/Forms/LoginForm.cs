@@ -112,7 +112,7 @@ public partial class LoginForm : Form
     {
         MainForm main = user.Role switch
         {
-            Role.Buyer => new BuyerMainForm(user),
+            Role.Buyer => new BuyerMainForm(user, _config),
             Role.Seller => new SellerMainForm(user, _config),
             Role.Admin => new AdminMainForm(user, _config),
             _ => throw new InvalidOperationException($"Unknown role {user.Role}."),

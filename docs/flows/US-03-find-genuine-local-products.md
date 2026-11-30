@@ -189,7 +189,8 @@ flowchart TD
 
 ## Build notes
 
-- `ProductRepository` owns the listed-product definition (change 3 picks between a view and a shared WHERE fragment, ADR-0006). The catalog, BrandStoryForm, the cart and Checkout all use it.
+- `ProductRepository` owns the listed-product definition as one shared SQL condition, `ProductRepository.ListedCondition`, not a view (change 3, ADR-0006). The catalog, BrandStoryForm, the product page, the cart and Checkout all use it.
+- The card ratings come from `ProductRatings.ByProduct`, loaded once when BuyerMainForm opens, so the per-keystroke query in US03-P1 needs no rating join (change 3 design).
 - The rating comes from the Latest review per buyer (Section 5). See US05-X1.
 
 ## Open questions

@@ -95,6 +95,21 @@ public sealed class BrandRepositoryTests(DatabaseFixture db)
     public void FindBySeller_returns_null_for_a_seller_with_no_brand() =>
         Assert.Null(_brands.FindBySeller(NewSeller(db.ConnectionString)));
 
+    [Fact]
+    public void FindById_returns_the_brand_with_its_status()
+    {
+        var (seller, id) = NewBrand();
+        SetStatus(db.ConnectionString, id, BrandStatus.Suspended, "Rebrand report confirmed");
+
+        var brand = _brands.FindById(id)!;
+
+        Assert.Equal((id, seller, BrandStatus.Suspended), (brand.BrandId, brand.SellerUserId, brand.Status));
+        Assert.Equal(Profile, BrandRepository.ProfileOf(brand));
+    }
+
+    [Fact]
+    public void FindById_returns_null_for_an_unknown_id() => Assert.Null(_brands.FindById(-1));
+
     // --- Update ---
 
     [Fact]

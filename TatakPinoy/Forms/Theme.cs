@@ -48,7 +48,7 @@ internal static class Theme
     public const int ButtonHeight = 32, ButtonMinWidth = 96, HeaderHeight = 56;
     public const int FieldWidth = 360, ShortFieldWidth = 120, LabelColumn = 160, ErrorColumn = 280;
     public const int GridRowHeight = 32, GridHeaderHeight = 36;
-    public const int CardWidth = 280, CardHeight = 400, QrSize = 240;
+    public const int CardWidth = 264, CardHeight = 400, QrSize = 240;
 
     /// <summary>False under Windows High Contrast: then no helper changes a color.</summary>
     private static bool Recolor => !SystemInformation.HighContrast;
@@ -184,6 +184,15 @@ internal static class Theme
         g.DefaultCellStyle.SelectionForeColor = Text;
     }
 
+    /// <summary>A grid cell's text in a status color, kept while the row is selected.</summary>
+    public static void TintCell(DataGridViewCell cell, Color fore)
+    {
+        if (!Recolor)
+            return;
+        cell.Style.ForeColor = fore;
+        cell.Style.SelectionForeColor = fore;
+    }
+
     // --- Labels (Section 5) ---
 
     /// <summary>The one title at the top of a form or dialog.</summary>
@@ -301,4 +310,8 @@ internal static class Theme
     public static string DateTimeText(DateTime t) => DisplayFormat.DateTimeText(t);
     public static string DateText(DateOnly d) => DisplayFormat.DateText(d);
     public static string Rating(decimal? average, int buyers) => DisplayFormat.Rating(average, buyers);
+    public static string Stock(int stock) => DisplayFormat.Stock(stock);
+    public static string Count(int count, string singular, string plural) => DisplayFormat.Count(count, singular, plural);
+    public static string RegionLabel(Rules.Region region) => DisplayFormat.RegionLabel(region);
+    public static string BasedIn(string province, string regionCode) => DisplayFormat.BasedIn(province, regionCode);
 }

@@ -14,6 +14,10 @@ public static class FieldLimits
     public const int DtiBnNo = 30;
     public const int BirCorNo = 30;
     public const int StatusReason = 500;
+    public const int ProductName = 100;
+    public const int Description = 2000;
+    public const int Materials = 200;
+    public const int MadeIn = 60;
     public const int PasswordMin = 8;
     public const int PasswordMax = 128;
 }

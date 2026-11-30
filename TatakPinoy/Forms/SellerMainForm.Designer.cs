@@ -28,7 +28,7 @@ partial class SellerMainForm
         tabBrand = new TabPage();
         brandTab = new BrandTab();
         tabProducts = new TabPage();
-        lblProductsSoon = new Label();
+        productsTab = new ProductsTab();
         tabOrders = new TabPage();
         lblOrdersSoon = new Label();
         tabReviews = new TabPage();
@@ -74,21 +74,18 @@ partial class SellerMainForm
         //
         // tabProducts
         //
-        tabProducts.Controls.Add(lblProductsSoon);
+        tabProducts.Controls.Add(productsTab);
         tabProducts.Name = "tabProducts";
         tabProducts.Padding = new Padding(24);
         tabProducts.TabIndex = 1;
         tabProducts.Text = "Products";
         tabProducts.UseVisualStyleBackColor = true;
         //
-        // lblProductsSoon
+        // productsTab
         //
-        lblProductsSoon.AutoSize = true;
-        lblProductsSoon.Location = new Point(24, 24);
-        lblProductsSoon.Margin = new Padding(0);
-        lblProductsSoon.Name = "lblProductsSoon";
-        lblProductsSoon.TabIndex = 0;
-        lblProductsSoon.Text = "Coming in a later update.";
+        productsTab.Dock = DockStyle.Fill;
+        productsTab.Name = "productsTab";
+        productsTab.TabIndex = 0;
         //
         // tabOrders
         //
@@ -155,7 +152,6 @@ partial class SellerMainForm
         tabControl.ResumeLayout(false);
         tabBrand.ResumeLayout(false);
         tabProducts.ResumeLayout(false);
-        tabProducts.PerformLayout();
         tabOrders.ResumeLayout(false);
         tabOrders.PerformLayout();
         tabReviews.ResumeLayout(false);
@@ -171,7 +167,7 @@ partial class SellerMainForm
     private TabPage tabBrand;
     private BrandTab brandTab;
     private TabPage tabProducts;
-    private Label lblProductsSoon;
+    private ProductsTab productsTab;
     private TabPage tabOrders;
     private Label lblOrdersSoon;
     private TabPage tabReviews;
