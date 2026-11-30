@@ -256,7 +256,8 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | CartForm | 960 × 600 | Sizable |
 | CheckoutForm | 1000 × 760. The orders area scrolls | Sizable |
 | MyOrdersForm | 1200 × 760 | Sizable |
-| BrandProfileForm, ProductEditForm | 960 × 760. The content panel has `AutoScroll = true` | Sizable |
+| BrandProfileForm | 960 × 680. The content panel has `AutoScroll = true`. At 760 it ran past the taskbar of a 1080p screen at 125% | Sizable |
+| ProductEditForm | 960 × 760. The content panel has `AutoScroll = true` | Sizable |
 | ReviewForm | 720 × 640 | FixedDialog |
 | Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 700 | FixedDialog |
 

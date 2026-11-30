@@ -664,7 +664,7 @@ partial class BrandProfileForm
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         CancelButton = btnCancel;
-        ClientSize = new Size(960, 760);
+        ClientSize = new Size(960, 680);
         Controls.Add(pnlContent);
         Controls.Add(flowFooter);
         MinimizeBox = false;
