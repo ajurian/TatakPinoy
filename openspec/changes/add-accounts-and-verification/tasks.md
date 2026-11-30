@@ -184,6 +184,15 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
   Fix any failure before ticking. Rebuild the database afterwards so the demo data is clean.
 
+  **Automated walk, 2026-11-30 (100% scaling).** Database rebuilt, build passed, 420 tests passed. A scratch harness drove the real forms against the demo database. It set field text, clicked buttons, sent keys to the TaskDialogs and ran each second app copy as its own process. It fed images through the form's own image-loading path rather than the file dialog. Every check below passed:
+  - Accounts: Buyer and Seller sign-up, every sign-up error, the email checked on Leave, a duplicate email in other case, Cancel creating nothing, and login with the new account. A wrong password cleared the password and kept the email. An unknown email took 154 ms (including the one-time dummy hash) and a wrong password 74 ms. Log out from each main form returned to a cleared login, and the close box ended the app.
+  - US-01: E1→S1, E1→S3 (criterion 1, paths under `Images/`), D2 (all eight messages, focus on the brand name, unreadable file), C1→S5→S3 (criterion 3), D3→O1→S3 with Enter and Esc both cancelling, P1→X2 story only, and S7→S2 locked.
+  - US-02: S2→P1→X1 (criterion 1, Seller tab shows the badge), D2→S3 (empty and spaces only, focus on the reason box; criterion 2), D2→P2→X2 (trimmed reason stored), D1→S1, S2→O1 (Esc returns to the same brand), and a missing proof file ("Image file not found", owner-ID still shown).
+  - Out-of-date form: the Seller's submit after the Admin approved in another copy showed the message, left the brand Approved and copied no files. A first submission sent from two copies left exactly one Brand.
+  - NFR-08: BrandProfileForm is 1 click from the Brand tab and a brand's detail is 1 click (its row).
+
+  **Still to do by hand before ticking:** the same walk at 125% scaling, with real clicks and the real file dialog.
+
 ## Workflow follow-up
 
 - After group 5, `docs/workflow.md` steps 6 to 8 follow: UI review of the new forms against `docs/ui-guidelines.md` Section 16, code review with `main` as the fixed point, and any manual-checklist fixes.
