@@ -33,3 +33,17 @@ If time runs short, drop Should groups from the bottom of the roadmap table. Day
 - Database: the default SQL Server instance `localhost` (SQL Server 2025 Developer, which covers the SRS's "Express is enough"), using Windows authentication. Connection string: `Server=localhost;Database=TatakPinoy;Integrated Security=True;TrustServerCertificate=True`. Run scripts with `sqlcmd -S localhost -E -C -i <file>`.
 
 This machine's newest SDK is .NET 11. The projects deliberately target .NET 10 LTS (SRS NFR-01, v1.3), so keep `net10.0-windows`.
+
+## Agent skills
+
+### Issue tracker
+
+Work is tracked as OpenSpec changes in `openspec/changes/`, ordered by the roadmap in `docs/workflow.md`; there are no GitHub issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels, recorded as a `Status:` line in a change's `proposal.md`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
