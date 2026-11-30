@@ -1,0 +1,144 @@
+using TatakPinoy.Rules;
+
+namespace TatakPinoy.Tests.Rules;
+
+/// <summary>
+/// Every field check and its exact message from the user-accounts and brand-verification specs.
+/// Expected texts are copied from the specs, never from InputChecks itself.
+/// </summary>
+public class InputChecksTests
+{
+    // --- Messages: the user-accounts spec's exact text ---
+
+    [Fact]
+    public void Account_messages_match_the_spec()
+    {
+        Assert.Equal("Enter your full name.", InputChecks.EnterFullName);
+        Assert.Equal("Enter your email.", InputChecks.EnterEmail);
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.EmailFormat);
+        Assert.Equal("An account with this email already exists.", InputChecks.EmailTaken);
+        Assert.Equal("Use at least 8 characters.", InputChecks.PasswordTooShort);
+        Assert.Equal("The passwords don't match.", InputChecks.PasswordsDiffer);
+        Assert.Equal("Enter your mobile number.", InputChecks.EnterPhone);
+        Assert.Equal("Enter a mobile number like 0917 123 4567.", InputChecks.PhoneFormat);
+        Assert.Equal("Account created. Log in to continue.", InputChecks.AccountCreated);
+    }
+
+    [Fact]
+    public void Login_messages_match_the_spec()
+    {
+        Assert.Equal("Enter your password.", InputChecks.EnterPassword);
+        Assert.Equal("Wrong email or password.", InputChecks.WrongLogin);
+    }
+
+    // --- Text ---
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Text_blank_or_spaces_only_gives_the_blank_message(string? value) =>
+        Assert.Equal("Enter your full name.", InputChecks.Text(value, 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_exactly_at_the_limit_passes() =>
+        Assert.Null(InputChecks.Text(new string('a', 100), 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_one_over_the_limit_names_the_limit() =>
+        Assert.Equal("Use at most 100 characters.",
+            InputChecks.Text(new string('a', 101), 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_is_measured_after_trimming() =>
+        Assert.Null(InputChecks.Text("  " + new string('a', 100) + "  ", 100, InputChecks.EnterFullName));
+
+    // --- Email ---
+
+    [Theory]
+    [InlineData("ana.cruz@")]
+    [InlineData("ana cruz@x.com")]
+    [InlineData("ana.cruz@example")]
+    [InlineData("Ana <ana@x.com>")]
+    public void Email_in_a_bad_format_fails(string value) =>
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.Email(value));
+
+    [Theory]
+    [InlineData("ana.cruz@example.com")]
+    [InlineData("  ana.cruz@example.com  ")]
+    public void Email_in_a_good_format_passes(string value) =>
+        Assert.Null(InputChecks.Email(value));
+
+    [Fact]
+    public void Email_blank_asks_for_one() =>
+        Assert.Equal("Enter your email.", InputChecks.Email("  "));
+
+    [Fact]
+    public void Email_of_254_characters_passes_and_255_fails()
+    {
+        string Of(int length) => new string('a', length - "@example.com".Length) + "@example.com";
+
+        Assert.Null(InputChecks.Email(Of(254)));
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.Email(Of(255)));
+    }
+
+    // --- Password ---
+
+    [Fact]
+    public void Password_of_7_characters_is_too_short_and_8_passes()
+    {
+        Assert.Equal("Use at least 8 characters.", InputChecks.Password("Demo12!"));
+        Assert.Null(InputChecks.Password("Demo123!"));
+    }
+
+    [Fact]
+    public void Blank_password_is_too_short() =>
+        Assert.Equal("Use at least 8 characters.", InputChecks.Password(""));
+
+    [Fact]
+    public void Password_of_128_characters_passes_and_129_fails()
+    {
+        Assert.Null(InputChecks.Password(new string('a', 128)));
+        Assert.Equal("Use at most 128 characters.", InputChecks.Password(new string('a', 129)));
+    }
+
+    [Fact]
+    public void Password_is_not_trimmed() =>
+        Assert.Null(InputChecks.Password("  Demo1  "));
+
+    [Fact]
+    public void Different_confirmation_does_not_match() =>
+        Assert.Equal("The passwords don't match.", InputChecks.PasswordConfirm("Demo123!", "Demo123?"));
+
+    [Fact]
+    public void Same_confirmation_matches() =>
+        Assert.Null(InputChecks.PasswordConfirm("Demo123!", "Demo123!"));
+
+    // --- Phone ---
+
+    [Theory]
+    [InlineData("0917 123 4567")]
+    [InlineData("+63-917-123-4567")]
+    [InlineData("09171234567")]
+    [InlineData(" +639171234567 ")]
+    public void Mobile_numbers_normalize_to_09_and_nine_digits(string value)
+    {
+        Assert.Equal("09171234567", InputChecks.NormalizePhone(value));
+        Assert.Null(InputChecks.Phone(value));
+    }
+
+    [Theory]
+    [InlineData("(02) 8123 4567")]
+    [InlineData("0917123456")]
+    [InlineData("091712345678")]
+    [InlineData("+63 2 8123 4567")]
+    public void Other_numbers_are_refused(string value)
+    {
+        Assert.Null(InputChecks.NormalizePhone(value));
+        Assert.Equal("Enter a mobile number like 0917 123 4567.", InputChecks.Phone(value));
+    }
+
+    [Fact]
+    public void Blank_phone_asks_for_one() =>
+        Assert.Equal("Enter your mobile number.", InputChecks.Phone(" "));
+}

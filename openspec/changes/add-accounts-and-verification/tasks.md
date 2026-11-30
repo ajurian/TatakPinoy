@@ -23,7 +23,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
 ## 2. Accounts slice: sign up, log in, log out (spec: user-accounts)
 
-- [ ] 2.1 Write `Tests/Rules/InputChecksTests` first, covering every user-accounts message as an exact-text constant:
+- [x] 2.1 Write `Tests/Rules/InputChecksTests` first, covering every user-accounts message as an exact-text constant:
   - `Text`: blank, spaces only, exactly at the limit, one over ("Use at most 100 characters.");
   - `Email`: "ana.cruz@" and "ana cruz@x.com" fail and "ana.cruz@example.com" passes; 255 characters fails;
   - `Password`: 7 against 8 characters, and 129 fails;
@@ -32,14 +32,14 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - the login constants "Enter your password." and "Wrong email or password.".
 
   Then add `Rules/FieldLimits` and `Rules/InputChecks` (design.md §3) with the account messages. Add `Tests/Rules/FieldLimitsTests`, which reads `schema.sql` like `SeedColumnLengthTests` and checks each text limit against its column (Users.FullName, Users.Email, the Brands columns, Brands.StatusReason). Verify the tests pass.
-- [ ] 2.2 Write `Tests/Data/UserRepositoryTests` first, in the "Database" collection, using unique emails:
+- [x] 2.2 Write `Tests/Data/UserRepositoryTests` first, in the "Database" collection, using unique emails:
   - `Insert` returns an id, and the row holds the role, the phone and 32- and 16-byte hash and salt;
   - a second `Insert` with the same email in different case returns null;
   - `FindByEmail` ignores case and surrounding spaces, and returns null for an unknown email;
   - `EmailExists` is true or false accordingly.
 
   Then add `Data/UserRepository` (design.md §5). Verify the tests pass.
-- [ ] 2.3 Write `Tests/Data/AccountServiceTests` first, in the "Database" collection:
+- [x] 2.3 Write `Tests/Data/AccountServiceTests` first, in the "Database" collection:
   - `SignUp` with valid input returns `Created`, and the stored row has the phone as "09171234567", the role, and a hash that `PasswordHasher.Verify` accepts for the typed password;
   - invalid input returns `Invalid` with every failing field's exact message at once, and creates nothing;
   - a duplicate email in other case returns the "An account with this email already exists." error;
@@ -47,7 +47,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - an Admin role throws.
 
   Then add `Data/AccountService` (design.md §6), including the dummy `HashedPassword` for unknown emails. Verify the tests pass.
-- [ ] 2.4 Build `Forms/LoginForm` from the placeholder:
+- [x] 2.4 Build `Forms/LoginForm` from the placeholder:
   - the "Log in" group: email, password, [Log in] primary and the [Sign up] link;
   - the error labels beside the fields, and the status line for "Account created. Log in to continue.";
   - `btnLogin.Click` and `txtPassword.KeyDown` (Enter): the blank checks from `InputChecks`, then `AccountService.LogIn` under the wait cursor;
@@ -60,7 +60,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - [Log out] returns to a cleared login;
   - a wrong password shows "Wrong email or password." with the password cleared;
   - the close box on a main form exits the app.
-- [ ] 2.5 Build `Forms/SignUpForm` (848 wide, three-column grid):
+- [x] 2.5 Build `Forms/SignUpForm` (848 wide, three-column grid):
   - full name, email, password, confirm password and phone;
   - the Buyer (default) and Seller radios, with the Seller note on `rdoSeller.CheckedChanged`;
   - `InputChecks.Email` on `txtEmail.Leave`;

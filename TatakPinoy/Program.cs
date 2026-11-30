@@ -38,7 +38,8 @@ internal static class Program
             return;
         }
 
-        Application.Run(new LoginForm());
+        // LoginForm lives for the whole run: closing it, or a main form's close box, ends the app.
+        Application.Run(new LoginForm(config));
     }
 
     private static bool CanReachDatabase(string connectionString)
