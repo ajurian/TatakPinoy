@@ -25,6 +25,7 @@ internal static class Dialogs
         dialog.ShowInTaskbar = false;
         dialog.ShowIcon = false;
         Theme.StyleSurface(dialog);
+        ScreenFit.Attach(dialog); // the image is Zoom-scaled, so a smaller dialog just shows it smaller
 
         var layout = new TableLayoutPanel
         {

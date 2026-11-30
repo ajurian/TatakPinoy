@@ -260,6 +260,8 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | ReviewForm | 720 × 640 | FixedDialog |
 | Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 700 | FixedDialog |
 
+These are logical sizes, so 125% scaling makes BrandProfileForm about 1200 × 950 pixels, more than a 1080p screen's height after the taskbar or a portrait screen's width. Every form therefore calls `ScreenFit.Attach(this)`: on Load it cuts the window, and any `MinimumSize`, to the working area of its screen, and keeps it centered on the owner. The content panel scrolls and the footer stays visible.
+
 Every secondary form opens with `ShowDialog(owner)` and `StartPosition = CenterParent`. Dialogs set `MinimizeBox = false`, `ShowInTaskbar = false` and `ShowIcon = false`.
 
 ---

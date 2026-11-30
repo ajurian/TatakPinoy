@@ -83,6 +83,7 @@ partial class SignUpForm
         layoutFields.Controls.Add(lblStatus, 1, 8);
         layoutFields.SetColumnSpan(lblTitle, 3);
         layoutFields.SetColumnSpan(lblStatus, 2);
+        layoutFields.AutoScroll = true;
         layoutFields.Dock = DockStyle.Fill;
         layoutFields.Name = "layoutFields";
         layoutFields.Padding = new Padding(16, 16, 16, 0);
