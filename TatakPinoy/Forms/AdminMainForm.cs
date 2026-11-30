@@ -9,18 +9,24 @@ namespace TatakPinoy.Forms;
 /// </summary>
 public partial class AdminMainForm : MainForm
 {
-    private readonly AppConfig _config;
-
     public AdminMainForm(User user, AppConfig config)
     {
         InitializeComponent();
-        _config = config;
         ShowHeader("Tatak Pinoy — Admin", user);
         foreach (var soon in new[] { lblReportsSoon, lblSummarySoon })
             Theme.StyleMuted(soon);
+        pendingBrandsTab.Initialize(config);
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        pendingBrandsTab.LoadPending();
     }
 
     private void tabControl_SelectedIndexChanged(object? sender, EventArgs e)
     {
+        if (tabControl.SelectedTab == tabPendingBrands)
+            pendingBrandsTab.LoadPending();
     }
 }

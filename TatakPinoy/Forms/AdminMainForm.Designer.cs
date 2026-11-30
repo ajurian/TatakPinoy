@@ -26,6 +26,7 @@ partial class AdminMainForm
     {
         tabControl = new TabControl();
         tabPendingBrands = new TabPage();
+        pendingBrandsTab = new PendingBrandsTab();
         tabReports = new TabPage();
         lblReportsSoon = new Label();
         tabSummary = new TabPage();
@@ -50,11 +51,18 @@ partial class AdminMainForm
         //
         // tabPendingBrands
         //
+        tabPendingBrands.Controls.Add(pendingBrandsTab);
         tabPendingBrands.Name = "tabPendingBrands";
         tabPendingBrands.Padding = new Padding(24);
         tabPendingBrands.TabIndex = 0;
         tabPendingBrands.Text = "Pending brands";
         tabPendingBrands.UseVisualStyleBackColor = true;
+        //
+        // pendingBrandsTab
+        //
+        pendingBrandsTab.Dock = DockStyle.Fill;
+        pendingBrandsTab.Name = "pendingBrandsTab";
+        pendingBrandsTab.TabIndex = 0;
         //
         // tabReports
         //
@@ -113,6 +121,7 @@ partial class AdminMainForm
 
     private TabControl tabControl;
     private TabPage tabPendingBrands;
+    private PendingBrandsTab pendingBrandsTab;
     private TabPage tabReports;
     private Label lblReportsSoon;
     private TabPage tabSummary;

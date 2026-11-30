@@ -69,6 +69,20 @@ public sealed class BrandService(string connectionString, ImageStore images)
         }
     }
 
+    /// <summary>
+    /// Applies an Admin decision, only while the Brand is still <paramref name="expected"/>. The form
+    /// checks <see cref="BrandStatusRules.RequiresReason"/> first, so a blank reason here is a bug and
+    /// throws. Change 8 reuses this for Suspend and Reinstate.
+    /// </summary>
+    public BrandDecisionResult Decide(int brandId, BrandStatus expected, BrandDecision decision, string? reason,
+                                      DateTime now)
+    {
+        var change = BrandStatusRules.Decide(expected, decision, reason);
+        return _brands.ApplyDecision(brandId, expected, change, now)
+            ? new BrandDecisionResult.Applied(change.Status)
+            : new BrandDecisionResult.StatusChanged();
+    }
+
     // The stored path when unchanged; otherwise a copy of the chosen file, remembered for cleanup.
     private string Store(string path, string? storedPath, ImageKind kind, List<string> copies)
     {

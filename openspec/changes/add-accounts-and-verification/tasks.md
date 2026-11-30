@@ -136,7 +136,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
 ## 4. Admin slice: approve and reject (spec: brand-verification)
 
-- [ ] 4.1 Extend `Tests/Data/BrandRepositoryTests` first:
+- [x] 4.1 Extend `Tests/Data/BrandRepositoryTests` first:
   - `ListPending` returns only Pending brands, ordered by `SubmittedAt` then id;
   - `ApplyDecision` Approve sets Approved, a null reason and `ReviewedAt`;
   - Reject stores the trimmed reason;
@@ -144,13 +144,13 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - Suspend and Reinstate through `ApplyDecision` store their reasons (the change 8 seam).
 
   Then add the two methods. Verify the tests pass.
-- [ ] 4.2 Extend `Tests/Data/BrandServiceTests` first with `Decide`:
+- [x] 4.2 Extend `Tests/Data/BrandServiceTests` first with `Decide`:
   - Approve returns `Applied(Approved)`;
   - Reject with "  Proof image is unreadable " stores the trimmed reason;
   - a brand that is no longer Pending returns `StatusChanged` and is unchanged.
 
   Then add `BrandService.Decide`. Verify the tests pass.
-- [ ] 4.3 Build AdminMainForm's Pending brands tab (US02-S2) as a `Forms/PendingBrandsTab` UserControl, master-detail:
+- [x] 4.3 Build AdminMainForm's Pending brands tab (US02-S2) as a `Forms/PendingBrandsTab` UserControl, master-detail:
   - `dgvPending` with Brand name · Owner name · Province · Submitted, oldest first and the first row selected;
   - the empty state "No brands are waiting for verification.";
   - the detail on `dgvPending.SelectionChanged`: logo, fields, region, DTI and BIR COR numbers, the proof and owner-ID images at 240 × 180 with [View full size] → `Dialogs.ShowImage`, and "Image file not found" for a missing file;

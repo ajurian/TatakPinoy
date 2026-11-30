@@ -78,6 +78,39 @@ public sealed class BrandRepository(string connectionString)
         return command.ExecuteNonQuery() == 1;
     }
 
+    /// <summary>Every Pending Brand, oldest submission first (US02-D1).</summary>
+    public IReadOnlyList<Brand> ListPending()
+    {
+        using var connection = Open();
+        using var command = new SqlCommand(
+            $"SELECT {Columns} FROM Brands WHERE Status = N'Pending' ORDER BY SubmittedAt, BrandId", connection);
+        using var reader = command.ExecuteReader();
+        var brands = new List<Brand>();
+        while (reader.Read())
+            brands.Add(Read(reader));
+        return brands;
+    }
+
+    /// <summary>
+    /// Stores an Admin decision's status and reason with ReviewedAt = <paramref name="now"/>, only while
+    /// the Brand's status is still <paramref name="expected"/>. Returns false when nothing changed.
+    /// </summary>
+    public bool ApplyDecision(int brandId, BrandStatus expected, BrandStatusChange change, DateTime now)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand("""
+            UPDATE Brands
+            SET Status = @status, StatusReason = @reason, ReviewedAt = @now
+            WHERE BrandId = @id AND Status = @expected
+            """, connection);
+        command.Parameters.Add("@status", SqlDbType.NVarChar).Value = change.Status.ToString();
+        command.Parameters.Add("@reason", SqlDbType.NVarChar).Value = (object?)change.Reason ?? DBNull.Value;
+        command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
+        command.Parameters.Add("@id", SqlDbType.Int).Value = brandId;
+        command.Parameters.Add("@expected", SqlDbType.NVarChar).Value = expected.ToString();
+        return command.ExecuteNonQuery() == 1;
+    }
+
     /// <summary>The Seller-editable fields of a saved Brand, as BrandStatusRules compares them.</summary>
     public static BrandProfile ProfileOf(Brand brand) => new(
         brand.BrandName, brand.OwnerName, brand.Province, brand.Story, brand.LogoPath,

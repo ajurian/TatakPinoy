@@ -148,4 +148,92 @@ public sealed class BrandRepositoryTests(DatabaseFixture db)
         Assert.Equal(Profile.Story, brand.Story);
         Assert.Equal(Submitted, brand.SubmittedAt);
     }
+
+    // --- Admin side: ListPending and ApplyDecision ---
+
+    [Fact]
+    public void ListPending_returns_only_Pending_brands_oldest_first_then_by_id()
+    {
+        var seller1 = NewSeller(db.ConnectionString);
+        var seller2 = NewSeller(db.ConnectionString);
+        var seller3 = NewSeller(db.ConnectionString);
+        var seller4 = NewSeller(db.ConnectionString);
+        var newest = _brands.Insert(seller1, Profile with { BrandName = "Newest" }, new DateTime(2026, 11, 3))!.Value;
+        var oldest = _brands.Insert(seller2, Profile with { BrandName = "Oldest" }, new DateTime(2026, 11, 1))!.Value;
+        var tieLater = _brands.Insert(seller3, Profile with { BrandName = "Tie" }, new DateTime(2026, 11, 2))!.Value;
+        var approved = _brands.Insert(seller4, Profile with { BrandName = "Approved" }, new DateTime(2026, 10, 1))!.Value;
+        SetStatus(db.ConnectionString, approved, BrandStatus.Approved, null);
+        var tieFirstSeller = NewSeller(db.ConnectionString);
+        var tieSecond = _brands.Insert(tieFirstSeller, Profile with { BrandName = "Tie 2" }, new DateTime(2026, 11, 2))!.Value;
+
+        var pending = _brands.ListPending();
+
+        Assert.All(pending, b => Assert.Equal(BrandStatus.Pending, b.Status));
+        var mine = pending.Select(b => b.BrandId).Where(id => id == newest || id == oldest || id == tieLater || id == tieSecond || id == approved);
+        Assert.Equal([oldest, tieLater, tieSecond, newest], mine);
+    }
+
+    [Fact]
+    public void Approve_sets_Approved_clears_the_reason_and_sets_ReviewedAt()
+    {
+        var (seller, id) = NewBrand();
+
+        var changed = _brands.ApplyDecision(id, BrandStatus.Pending, new BrandStatusChange(BrandStatus.Approved, null), Later);
+
+        Assert.True(changed);
+        var brand = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Approved, brand.Status);
+        Assert.Null(brand.StatusReason);
+        Assert.Equal(Later, brand.ReviewedAt);
+        Assert.Equal(Submitted, brand.SubmittedAt);
+    }
+
+    [Fact]
+    public void Reject_stores_the_reason()
+    {
+        var (seller, id) = NewBrand();
+
+        _brands.ApplyDecision(id, BrandStatus.Pending,
+            new BrandStatusChange(BrandStatus.Rejected, "Proof image is unreadable"), Later);
+
+        var brand = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Rejected, brand.Status);
+        Assert.Equal("Proof image is unreadable", brand.StatusReason);
+        Assert.Equal(Later, brand.ReviewedAt);
+    }
+
+    [Fact]
+    public void Decision_on_a_brand_no_longer_in_the_expected_status_changes_nothing()
+    {
+        var (seller, id) = NewBrand();
+        SetStatus(db.ConnectionString, id, BrandStatus.Approved, null);
+        var before = _brands.FindBySeller(seller)!;
+
+        var changed = _brands.ApplyDecision(id, BrandStatus.Pending,
+            new BrandStatusChange(BrandStatus.Rejected, "Too late"), Later);
+
+        Assert.False(changed);
+        var brand = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Approved, brand.Status);
+        Assert.Null(brand.StatusReason);
+        Assert.Equal(before.ReviewedAt, brand.ReviewedAt);
+    }
+
+    [Fact]
+    public void Suspend_and_Reinstate_store_their_reasons_in_turn()
+    {
+        var (seller, id) = NewBrand();
+        _brands.ApplyDecision(id, BrandStatus.Pending, new BrandStatusChange(BrandStatus.Approved, null), Submitted);
+
+        Assert.True(_brands.ApplyDecision(id, BrandStatus.Approved,
+            new BrandStatusChange(BrandStatus.Suspended, "Rebrand report confirmed"), Later));
+        Assert.Equal((BrandStatus.Suspended, "Rebrand report confirmed"),
+            (_brands.FindBySeller(seller)!.Status, _brands.FindBySeller(seller)!.StatusReason));
+
+        Assert.True(_brands.ApplyDecision(id, BrandStatus.Suspended,
+            new BrandStatusChange(BrandStatus.Approved, "Proof re-checked"), Later.AddDays(1)));
+        var brand = _brands.FindBySeller(seller)!;
+        Assert.Equal((BrandStatus.Approved, "Proof re-checked"), (brand.Status, brand.StatusReason));
+        Assert.Equal(Later.AddDays(1), brand.ReviewedAt);
+    }
 }

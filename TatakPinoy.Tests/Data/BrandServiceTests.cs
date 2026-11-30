@@ -201,4 +201,47 @@ public sealed class BrandServiceTests : IDisposable
         Assert.Equal(brand.ProofImagePath, saved.ProofImagePath);
         Assert.Equal(Submitted, saved.SubmittedAt);
     }
+
+    // --- Decide ---
+
+    [Fact]
+    public void Approve_returns_Applied_Approved()
+    {
+        var (seller, brand) = SavedBrand();
+
+        var result = _service.Decide(brand.BrandId, BrandStatus.Pending, BrandDecision.Approve, null, Later);
+
+        Assert.Equal(new BrandDecisionResult.Applied(BrandStatus.Approved), result);
+        var saved = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Approved, saved.Status);
+        Assert.Equal(Later, saved.ReviewedAt);
+    }
+
+    [Fact]
+    public void Reject_stores_the_trimmed_reason()
+    {
+        var (seller, brand) = SavedBrand();
+
+        var result = _service.Decide(brand.BrandId, BrandStatus.Pending, BrandDecision.Reject,
+            "  Proof image is unreadable ", Later);
+
+        Assert.Equal(new BrandDecisionResult.Applied(BrandStatus.Rejected), result);
+        var saved = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Rejected, saved.Status);
+        Assert.Equal("Proof image is unreadable", saved.StatusReason);
+    }
+
+    [Fact]
+    public void Brand_no_longer_Pending_returns_StatusChanged_and_is_unchanged()
+    {
+        var (seller, brand) = SavedBrand();
+        BrandRepositoryTests.SetStatus(_db.ConnectionString, brand.BrandId, BrandStatus.Rejected, "Earlier decision");
+
+        var result = _service.Decide(brand.BrandId, BrandStatus.Pending, BrandDecision.Approve, null, Later);
+
+        Assert.IsType<BrandDecisionResult.StatusChanged>(result);
+        var saved = _brands.FindBySeller(seller)!;
+        Assert.Equal(BrandStatus.Rejected, saved.Status);
+        Assert.Equal("Earlier decision", saved.StatusReason);
+    }
 }
