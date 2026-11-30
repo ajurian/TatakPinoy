@@ -11,6 +11,13 @@ public sealed record CatalogItem(int ProductId, string ProductCode, string Name,
                                  int BrandId, string BrandName, DateTime CreatedAt);
 
 /// <summary>
+/// A listed product as its product page shows it (FR-16), with the brand facts the brand story page
+/// opens with, so that page needs no second query.
+/// </summary>
+public sealed record ProductPage(CatalogItem Item, string Description, string Materials, string BrandProvince,
+                                 string BrandRegion, string BrandStory, string? BrandLogoPath);
+
+/// <summary>
 /// Reads and writes Products with parameterized SQL (ADR-0002, NFR-04). It owns the one definition of a
 /// listed product (SRS Section 5, ADR-0006): <see cref="ListedCondition"/>. Every Buyer-facing query puts
 /// it in its WHERE, so an Unlisted product can never reach a Buyer.
@@ -71,6 +78,37 @@ public sealed class ProductRepository(string connectionString)
         AddPrice(command, "@min", filter.MinPrice);
         AddPrice(command, "@max", filter.MaxPrice);
         return ReadCatalog(command);
+    }
+
+    /// <summary>The brand story page's cards: the brand's listed products, newest first (FR-16).</summary>
+    public IReadOnlyList<CatalogItem> ListListedByBrand(int brandId)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand($"""
+            SELECT {CatalogColumns}
+            FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
+            WHERE {ListedCondition} AND p.BrandId = @brand
+            ORDER BY p.CreatedAt DESC, p.ProductId DESC
+            """, connection);
+        command.Parameters.Add("@brand", SqlDbType.Int).Value = brandId;
+        return ReadCatalog(command);
+    }
+
+    /// <summary>The product page's facts, or null when the product isn't listed (any more).</summary>
+    public ProductPage? FindListed(int productId)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand($"""
+            SELECT {CatalogColumns}, p.Description, p.Materials, b.Province, b.Region, b.Story, b.LogoPath
+            FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
+            WHERE {ListedCondition} AND p.ProductId = @id
+            """, connection);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = productId;
+        using var r = command.ExecuteReader();
+        if (!r.Read())
+            return null;
+        return new ProductPage(ReadCatalogItem(r), r.GetString(12), r.GetString(13), r.GetString(14), r.GetString(15),
+            r.GetString(16), r.IsDBNull(17) ? null : r.GetString(17));
     }
 
     private static IReadOnlyList<CatalogItem> ReadCatalog(SqlCommand command)

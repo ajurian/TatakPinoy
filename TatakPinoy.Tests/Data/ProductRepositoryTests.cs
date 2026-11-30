@@ -372,6 +372,64 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
         Assert.Equal([newest, middleLater, middle, old], Search(token).Select(i => i.ProductId));
     }
 
+    // --- FindListed and ListListedByBrand ---
+
+    [Fact]
+    public void FindListed_returns_the_product_with_its_page_facts_and_brand()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString, brandName: $"{token} Co.", province: "Benguet");
+        var id = NewProduct(db.ConnectionString, brand);
+
+        var page = _products.FindListed(id);
+
+        Assert.NotNull(page);
+        Assert.Equal(new CatalogItem(id, $"TP-{id:D6}", Draft.Name, Draft.Category, Draft.Price, Draft.Stock,
+            Draft.ImagePath, Draft.OriginTag, Draft.MadeIn, brand, $"{token} Co.", Created), page.Item);
+        Assert.Equal((Draft.Description, Draft.Materials), (page.Description, page.Materials));
+        Assert.Equal(("Benguet", "CAR", BrandRepositoryTests.Profile.Story, BrandRepositoryTests.Profile.LogoPath),
+            (page.BrandProvince, page.BrandRegion, page.BrandStory, page.BrandLogoPath));
+    }
+
+    [Theory]
+    [InlineData(BrandStatus.Approved, true, false)]
+    [InlineData(BrandStatus.Approved, false, true)]
+    [InlineData(BrandStatus.Pending, false, false)]
+    [InlineData(BrandStatus.Suspended, false, false)]
+    public void FindListed_returns_null_for_an_Unlisted_product(BrandStatus status, bool hidden, bool suspended)
+    {
+        var brand = NewBrand(db.ConnectionString, status);
+        var id = NewProduct(db.ConnectionString, brand, hidden: hidden, suspended: suspended);
+
+        Assert.Null(_products.FindListed(id));
+    }
+
+    [Fact]
+    public void FindListed_returns_null_for_an_unknown_id() => Assert.Null(_products.FindListed(-1));
+
+    [Fact]
+    public void ListListedByBrand_returns_only_that_brands_listed_products_newest_first()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var other = NewBrand(db.ConnectionString);
+        var older = NewProduct(db.ConnectionString, brand, createdAt: Created);
+        var newer = NewProduct(db.ConnectionString, brand, createdAt: Created.AddDays(1));
+        NewProduct(db.ConnectionString, brand, hidden: true);
+        NewProduct(db.ConnectionString, brand, suspended: true);
+        NewProduct(db.ConnectionString, other);
+
+        Assert.Equal([newer, older], _products.ListListedByBrand(brand).Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void ListListedByBrand_is_empty_for_a_brand_that_isnt_Approved()
+    {
+        var brand = NewBrand(db.ConnectionString, BrandStatus.Suspended);
+        NewProduct(db.ConnectionString, brand);
+
+        Assert.Empty(_products.ListListedByBrand(brand));
+    }
+
     [Fact]
     public void Twenty_searches_over_100_listed_products_each_take_under_a_second()
     {

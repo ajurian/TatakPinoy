@@ -27,6 +27,16 @@ public sealed class BrandRepository(string connectionString)
         return reader.Read() ? Read(reader) : null;
     }
 
+    /// <summary>The Brand with this id, or null. The product page re-checks the brand with it (FR-16).</summary>
+    public Brand? FindById(int brandId)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand($"SELECT {Columns} FROM Brands WHERE BrandId = @id", connection);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = brandId;
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? Read(reader) : null;
+    }
+
     /// <summary>
     /// Inserts a first submission as Pending with SubmittedAt = <paramref name="now"/>. Returns the new
     /// BrandId, or null when the Seller already has a Brand (the unique SellerUserId refused it).

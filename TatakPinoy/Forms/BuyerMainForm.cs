@@ -16,6 +16,7 @@ public partial class BuyerMainForm : MainForm
     private const string AllCategories = "All categories";
     private const string AnyRegion = "Any region";
 
+    private readonly AppConfig _config;
     private readonly ProductRepository _products;
     private readonly ReviewRepository _reviews;
     private readonly ImageStore _images;
@@ -29,6 +30,7 @@ public partial class BuyerMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy", user);
+        _config = config;
         _products = new ProductRepository(config.ConnectionString);
         _reviews = new ReviewRepository(config.ConnectionString);
         _images = new ImageStore(AppContext.BaseDirectory);
@@ -184,9 +186,16 @@ public partial class BuyerMainForm : MainForm
         txtSearch.Focus();
     }
 
+    // US03-S1 → S3. Closing keeps the filters and scroll; Abort means the product left the catalog.
     private void Card_Click(object? sender, EventArgs e)
     {
-        // Change 3 task 5.2 opens ProductDetailForm here.
+        if (sender is not ProductCard { Item: { } item })
+            return;
+        DialogResult result;
+        using (var form = new ProductDetailForm(item.ProductId, _config))
+            result = form.ShowDialog(this);
+        if (result == DialogResult.Abort)
+            ApplyFilters();
     }
 
     private void DisposeCards()

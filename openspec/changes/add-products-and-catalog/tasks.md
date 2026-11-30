@@ -149,13 +149,13 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 5. Product page and brand page (specs: product-catalog, product-reviews)
 
-- [ ] 5.1 Extend `Tests/Data/ProductRepositoryTests` and `BrandRepositoryTests` first:
+- [x] 5.1 Extend `Tests/Data/ProductRepositoryTests` and `BrandRepositoryTests` first:
   - `FindListed` returns the product with its Description, Materials and brand facts, and null for an Unlisted product;
   - `ListListedByBrand` returns only that brand's listed products, newest first;
   - `BrandRepository.FindById` returns the brand, or null for an unknown id.
 
   Then add the three methods and `ProductPage` (design.md §4). Verify the tests pass.
-- [ ] 5.2 Build `Forms/ProductDetailForm` (1100 × 680, US03-S3 without the change 4 parts):
+- [x] 5.2 Build `Forms/ProductDetailForm` (1100 × 680, US03-S3 without the change 4 parts):
   - the title is the product name;
   - the image at 360 × 270, then the name, price, category, `lnkBrand` with the badge, "Origin: " plus `OriginLine`, the materials, the description and `Theme.Stock`;
   - the average from `ProductRatings.Summarize`, then the review blocks newest first from `ReviewRepository.ListForProduct`, with "Earlier review" from `EarlierReviewIds` and an indented "Reply from <brand name>";
@@ -168,7 +168,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - a seeded product with a reply;
   - closing returns to the same filters and scroll position;
   - a product hidden in SSMS after the catalog loaded shows the message and drops from the grid.
-- [ ] 5.3 Build `Forms/BrandStoryForm` (1100 × 680, US03-S4):
+- [x] 5.3 Build `Forms/BrandStoryForm` (1100 × 680, US03-S4):
   - the title is the brand name;
   - the logo at 96, the name with the badge, `Theme.BasedIn`, the story wrapped at 640, and ProductCards from `ListListedByBrand`, or "This brand has no products in the catalog right now.";
   - a card click sets `SelectedProductId` and closes with `OK`, and [Close] closes with `Cancel`.
