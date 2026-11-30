@@ -19,6 +19,10 @@ public partial class FieldLimitsTests
         { "Brands.DtiBnNo", FieldLimits.DtiBnNo },
         { "Brands.BirCorNo", FieldLimits.BirCorNo },
         { "Brands.StatusReason", FieldLimits.StatusReason },
+        { "Products.Name", FieldLimits.ProductName },
+        { "Products.Description", FieldLimits.Description },
+        { "Products.Materials", FieldLimits.Materials },
+        { "Products.MadeIn", FieldLimits.MadeIn },
     };
 
     [Theory]

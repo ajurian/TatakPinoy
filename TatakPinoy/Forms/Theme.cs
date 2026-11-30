@@ -301,4 +301,8 @@ internal static class Theme
     public static string DateTimeText(DateTime t) => DisplayFormat.DateTimeText(t);
     public static string DateText(DateOnly d) => DisplayFormat.DateText(d);
     public static string Rating(decimal? average, int buyers) => DisplayFormat.Rating(average, buyers);
+    public static string Stock(int stock) => DisplayFormat.Stock(stock);
+    public static string Count(int count, string singular, string plural) => DisplayFormat.Count(count, singular, plural);
+    public static string RegionLabel(Rules.Region region) => DisplayFormat.RegionLabel(region);
+    public static string BasedIn(string province, string regionCode) => DisplayFormat.BasedIn(province, regionCode);
 }

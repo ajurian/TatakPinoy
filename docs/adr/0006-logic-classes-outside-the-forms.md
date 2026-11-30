@@ -1,6 +1,6 @@
 # Logic classes outside the forms
 
-The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories (see the 2026-11-30 note).
+The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories. Change 3 added four pure classes for products and the catalog (`ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`) and `ProductService` (see the 2026-11-30 notes).
 
 Each class has a small interface that hides one rule set. Forms read input, call a rule class or a coordinator, and show the result. Tests cross the same interface the forms use (ADR-0005): `TatakPinoy.Tests/Rules/` holds unit tests and `TatakPinoy.Tests/Data/` holds integration tests against `TatakPinoy_Test`.
 
@@ -184,6 +184,33 @@ public static class InputChecks   // each check returns the message to show, or 
 - **Hides:** the Section 10 formats of `docs/ui-guidelines.md` in the invariant culture: `Money` ("₱1,250.00"), `MoneyOrDash`, `DateTimeText` ("2026-12-03 14:05"), `DateText` and `Rating` ("4.5 ★ (12 buyers)", "No reviews yet"). `Theme`'s format helpers call it, and forms call `Theme`.
 - **Tests (`Rules/DisplayFormatTests`):** each format, including money under a `de-DE` culture.
 
+### ProductRules, ProductChecks, ProductRatings and CatalogFilter (change 3)
+
+```csharp
+public static class ProductRules     // Section 5 "Product visibility" and "Origin tags"
+{
+    public static bool IsListed(BrandStatus brand, bool isHidden, bool isSuspended);
+    public static CatalogState StateFor(BrandStatus brand, bool isHidden, bool isSuspended);
+    public static string Label(CatalogState state);
+    public static string? AddProductNote(BrandStatus? brand);
+    public static bool IsPhilippines(string country);
+    public static string OriginLine(OriginTag tag, string madeIn);   // OriginCardFormatter reuses it in change 4
+    public static string Meaning(OriginTag tag);
+}
+public static class ProductChecks  { public static ProductCheck Check(ProductInput input); }
+public static class ProductRatings // the Latest review per buyer (Section 5 "Reviews", FR-24)
+{
+    public static RatingSummary Summarize(IEnumerable<ReviewFact> reviewsOfOneProduct);
+    public static IReadOnlyDictionary<int, RatingSummary> ByProduct(IEnumerable<ReviewFact> reviews);
+    public static IReadOnlySet<int> EarlierReviewIds(IEnumerable<ReviewFact> reviewsOfOneProduct);
+}
+public sealed record CatalogFilter(string Search, string? Category, string? RegionCode,
+                                   IReadOnlySet<OriginTag> OriginTags, decimal MinPrice, decimal MaxPrice);
+```
+
+- **Hides:** the catalog-state labels and `IsListed`, the pure mirror of `ProductRepository.ListedCondition`; every ProductEditForm field check with its message, and the Made-in rule (a province for PH-Made, a country that isn't the Philippines otherwise); the average over each buyer's Latest review, with the `ReviewId` tie-break, and the "Earlier review" set; the catalog filter defaults, the self-correcting price range and the escaped `LIKE` pattern.
+- **Tests (`Rules/ProductRulesTests`, `ProductChecksTests`, `ProductRatingsTests`, `CatalogFilterTests`):** the 16-row catalog-state table, each Philippines spelling, each field message and limit, latest-per-buyer averages and ties, the range adjustment both ways and the wildcard escapes. `Data/ProductRepositoryTests` checks that `IsListed` and the SQL condition agree on all 16 combinations.
+
 ### OrderStatusRules (FR-19, FR-21, FR-22, Order rules)
 
 ```csharp
@@ -265,7 +292,7 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
 
   It does not check stock. The cart already caps quantities (FR-17), and the guarded UPDATE in `CheckoutService` is the real check.
 - **Why it exists:** CheckoutForm calls it on every `cboProvince.SelectedIndexChanged`, and `CheckoutService` calls the same method inside the transaction. The preview and the stored numbers come from one piece of code. A price that changes between the preview and Place Order is stored at the current price (Section 5, step 3). We accept that.
-- **Where `IsListed` comes from:** the one SQL definition of a listed product (`IsHidden = 0 AND IsSuspended = 0 AND Brands.Status = 'Approved'`), owned by `ProductRepository` and reused by the catalog, cart and checkout queries. Change 3 decides whether it is a view or a shared WHERE fragment.
+- **Where `IsListed` comes from:** the one SQL definition of a listed product, the constant `ProductRepository.ListedCondition` (`p.IsHidden = 0 AND p.IsSuspended = 0 AND b.Status = N'Approved'`, with Products aliased `p` and Brands `b`). The catalog, the brand page and the product page put it in their `WHERE`; the cart and checkout queries select it as `CASE WHEN {ListedCondition} THEN 1 ELSE 0 END AS IsListed`. Change 3 chose this shared condition over a view: a view would change `schema.sql`, and the cart and checkout still need the flag as a column.
 - **Tests (`Rules/CheckoutQuoteTests`):**
   - two brands give two orders;
   - with no province, `CanPlace` is false and totals are null;
@@ -354,6 +381,20 @@ public abstract record SignUpResult
 - **Hides:** the sign-up steps (every `InputChecks` check at once, then the duplicate email, the phone normalized, the password hashed, the insert) and login. An unknown email is checked against a dummy hash made once per run, so both login failures cost one PBKDF2 run. A role other than Buyer or Seller throws.
 - **Tests (`Data/AccountServiceTests`):** a valid sign-up stores the normalized phone and a verifiable hash; invalid input returns every error at once; a duplicate email in other case; login ignores case and spaces; a wrong password and an unknown email both return null.
 
+### ProductService (FR-06, FR-10, change 3)
+
+```csharp
+public sealed class ProductService
+{
+    public ProductService(string connectionString, ImageStore images);
+    public ProductSaveResult Add(int brandId, ProductDraft draft, DateTime now);   // Added, BrandNotApproved
+    public ProductSaveResult Edit(Product current, ProductDraft after);           // Saved, StockChanged
+}
+```
+
+- **Hides:** copying a newly chosen product image with `ImageStore`, then one guarded write: the insert only while the Brand is Approved (FR-06), the update only while the stock is still what the form loaded, so a Seller's edit can't undo a sale. A refused or failed write deletes the copy. Hiding and unhiding need no service; `ProductsTab` calls `ProductRepository.SetHidden`.
+- **Tests (`Data/ProductServiceTests`):** the image copy on add, a kept image on edit, `BrandNotApproved` and `StockChanged` leaving no file, and a failing write that deletes the copy.
+
 ### BrandService (FR-05 to FR-09, change 2)
 
 ```csharp
@@ -374,7 +415,7 @@ public sealed class BrandService
 | --- | --- |
 | `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
 | `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
-| Listed-product SQL definition | 3 `add-products-and-catalog` |
+| `ProductRepository.ListedCondition` (the listed-product SQL definition), `ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`, `ProductService` | 3 `add-products-and-catalog` |
 | `OriginCardFormatter` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
 | ReviewForm wiring (the rule class already exists) | 6 `add-reviews` |
@@ -384,6 +425,8 @@ public sealed class BrandService
 On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules` (from change 5) and `ReviewQualityCheck` (from change 6) into change 1. The seed generator needs them to write seeded orders and reviews (NFR-11) that follow the same rules as the app: money, Payment status, the status history and the Review quality check. Their interfaces are unchanged.
 
 On 2026-11-30 the developer added `InputChecks`, `FieldLimits` and `DisplayFormat` to the Rules, the field diff (`BrandField`, `ChangedFields`, `IsVerified`, `DescribeChanges`) to `BrandStatusRules`, and `AccountService` and `BrandService` to the Data classes (change 2 design). They keep field checks, messages, display text and the multi-step account and brand operations out of the forms, so tests cover them. This ADR is amended rather than superseded, so it stays the one map of the logic outside the forms.
+
+Also on 2026-11-30, change 3's design settled the listed-product definition as a shared SQL condition in `ProductRepository` rather than a view, and added `ProductRules`, `ProductChecks`, `ProductRatings` and `CatalogFilter` to the Rules and `ProductService` to the Data classes. The latest-review average stays in a pure class rather than a SQL `ROW_NUMBER()` query, so the card and the product page share one tested rule.
 
 ## Considered Options
 

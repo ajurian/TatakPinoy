@@ -4,15 +4,15 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 1. Shared product rules and doc updates
 
-- [ ] 1.1 Extend `Tests/Rules/DisplayFormatTests` first:
+- [x] 1.1 Extend `Tests/Rules/DisplayFormatTests` first:
   - `Stock(12)` is "12 in stock", `Stock(1)` is "1 in stock" and `Stock(0)` is "Out of stock";
   - `Count(24, "product", "products")` is "24 products" and `Count(1, ...)` is "1 product";
   - `RegionLabel` for CAR is "Cordillera Administrative Region (CAR)";
   - `BasedIn("Benguet", "CAR")` is "Based in Benguet, Cordillera Administrative Region (CAR)".
 
   Then add them to `Rules/DisplayFormat`, with pass-throughs in `Theme` (design.md §5). Verify the tests pass.
-- [ ] 1.2 Extend `Tests/Rules/FieldLimitsTests` first so that `ProductName`, `Description`, `Materials` and `MadeIn` are checked against the Products columns in `schema.sql`. Then add the four constants to `Rules/FieldLimits`. Verify the tests pass.
-- [ ] 1.3 Write `Tests/Rules/ProductRulesTests` first:
+- [x] 1.2 Extend `Tests/Rules/FieldLimitsTests` first so that `ProductName`, `Description`, `Materials` and `MadeIn` are checked against the Products columns in `schema.sql`. Then add the four constants to `Rules/FieldLimits`. Verify the tests pass.
+- [x] 1.3 Write `Tests/Rules/ProductRulesTests` first:
   - `IsListed` and `StateFor` over every Brand status × Hidden × Admin-suspended combination, matching the `product-management` catalog-state table;
   - `Label` for the four states;
   - `AddProductNote` for null, Pending, Rejected, Suspended and Approved (null);
@@ -21,7 +21,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - `Meaning` gives the three Section 5 texts.
 
   Then add `Rules/ProductRules` and `CatalogState` (design.md §5). Verify the tests pass.
-- [ ] 1.4 Update the docs to match design.md §8:
+- [x] 1.4 Update the docs to match design.md §8:
   - ADR-0006: the new Rules and Data classes, the listed-product decision in place of "Change 3 decides…", the build-order row, and a dated 2026-11-30 note;
   - `docs/flows/README.md`: the ProductEditForm row in the NFR-08 table;
   - `docs/flows/US-03-find-genuine-local-products.md`: the build note records the shared-condition decision.

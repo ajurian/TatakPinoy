@@ -49,4 +49,33 @@ public class DisplayFormatTests
     [Fact]
     public void Rating_without_reviews() =>
         Assert.Equal("No reviews yet", DisplayFormat.Rating(null, 0));
+
+    [Fact]
+    public void Rating_rounds_to_one_decimal() =>
+        Assert.Equal("4.3 ★ (3 buyers)", DisplayFormat.Rating(13m / 3m, 3));
+
+    [Theory]
+    [InlineData(12, "12 in stock")]
+    [InlineData(1, "1 in stock")]
+    [InlineData(0, "Out of stock")]
+    [InlineData(1250, "1,250 in stock")]
+    public void Stock_states_the_count_or_Out_of_stock(int stock, string expected) =>
+        Assert.Equal(expected, DisplayFormat.Stock(stock));
+
+    [Theory]
+    [InlineData(24, "24 products")]
+    [InlineData(1, "1 product")]
+    [InlineData(0, "0 products")]
+    public void Count_uses_the_singular_for_one(int count, string expected) =>
+        Assert.Equal(expected, DisplayFormat.Count(count, "product", "products"));
+
+    [Fact]
+    public void RegionLabel_is_name_then_code() =>
+        Assert.Equal("Cordillera Administrative Region (CAR)",
+            DisplayFormat.RegionLabel(Regions.All.Single(r => r.Code == "CAR")));
+
+    [Fact]
+    public void BasedIn_names_the_province_and_region() =>
+        Assert.Equal("Based in Benguet, Cordillera Administrative Region (CAR)",
+            DisplayFormat.BasedIn("Benguet", "CAR"));
 }
