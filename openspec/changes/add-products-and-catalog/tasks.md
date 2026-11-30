@@ -183,7 +183,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 6. Manual checklist (US-01 criterion 2, US-03 and products)
 
-- [ ] 6.1 Rebuild the demo database (`sqlcmd -S localhost -E -C -i database/create-and-seed.sql`), run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these in the app at 125% scaling, noting each step ID's result in this task:
+- [x] 6.1 Rebuild the demo database (`sqlcmd -S localhost -E -C -i database/create-and-seed.sql`), run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these in the app at 125% scaling, noting each step ID's result in this task:
   - **US-01:**
     - US01-S3→S4, criterion 2: a seeded Pending Seller sees [Add Product] disabled with "Waiting for verification";
     - US01-S4 with a Rejected and a Suspended Seller;
@@ -220,7 +220,14 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - **NFR-09:** no timer, animation or pop-up in the new forms. Stock reads "12 in stock" or "Out of stock".
   - **Screens:** the Products tab (Approved, Pending, Admin-suspended row selected), ProductEditForm (every error, the Origin group, prefilled), the catalog (maximized, 1280 × 720 with 3 cards per row, empty state), the product page (reviews, Out of stock) and the brand page were drawn and checked. Nothing was clipped.
 
-  **Still to do by hand:** the walk at 125% scaling (window fit above the taskbar, no clipping, 4 cards per row maximized), the real Open-file dialog for a product image, and Enter or Space on a focused card.
+  **At 125%, 2026-11-30 (DPI 120, 1920 × 1080, working area 1920 × 1020).** The user set the display to 125%. The whole walk above ran again on a rebuilt database: 233 checks passed. Two failed, both on the card width (next list). Three more checks then passed:
+  - **Window fit:** every new window fits the working area. The Products tab was checked at its 1280 × 720 minimum (1250 × 607). ProductEditForm is 1252 × 967, ProductDetailForm and BrandStoryForm 1432 × 967. The catalog was checked maximized and at its minimum size.
+  - **Clipping:** the renders of every screen and state were checked again. Nothing was clipped.
+  - **Real input:** [Browse…] through the real Open-file dialog, with the path typed and Enter pressed, accepted a PNG with its preview and refused the fake "bag.png" with "Choose a PNG or JPG image.", leaving the field unchanged. Real Enter and Space keystrokes on a focused card opened the product page.
+
+  **Finding for the UI review (step 6), not a 6.1 failure:** the maximized catalog shows 3 cards per row at 125%, not the 4 that ui-guidelines Section 9.1 expects. Font autoscaling makes widths about 1.29× rather than 1.25×, so the card is 360 px wide (288 logical, not 280). Four cards with their margins need 1520 px, and the grid has 1452. At an exact 1.25× the guideline's numbers leave only 3 px spare.
+
+  The database was rebuilt from the seed afterwards.
 
 ## Workflow follow-up
 
