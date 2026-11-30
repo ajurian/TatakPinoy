@@ -120,10 +120,7 @@ internal sealed class ProductCard : UserControl
             lblRating.ForeColor = ForeColor;
         lblStock.Visible = item.Stock == 0;
 
-        var stars = rating.Average is { } average
-            ? $"{average.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} stars from " +
-              $"{rating.Buyers} {(rating.Buyers == 1 ? "buyer" : "buyers")}"
-            : "No reviews yet";
+        var stars = DisplayFormat.RatingSpoken(rating.Average, rating.Buyers);
         AccessibleName = $"{item.Name}, {Theme.Money(item.Price)}, {item.BrandName}, Verified Filipino-Owned, " +
                          $"{lblOrigin.Text}, {stars}{(item.Stock == 0 ? ", Out of stock" : "")}";
 

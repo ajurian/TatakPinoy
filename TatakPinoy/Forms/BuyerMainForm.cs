@@ -22,6 +22,7 @@ public partial class BuyerMainForm : MainForm
     private readonly ImageStore _images;
     private readonly Dictionary<int, ProductCard> _cards = [];
     private IReadOnlyDictionary<int, RatingSummary> _ratings = new Dictionary<int, RatingSummary>();
+    private bool _ratingsLoaded;
     private List<int> _shownIds = [];
     private bool _resetting;
     private bool _adjusting;
@@ -79,10 +80,12 @@ public partial class BuyerMainForm : MainForm
         try
         {
             _ratings = ProductRatings.ByProduct(_reviews.ListFacts());
+            _ratingsLoaded = true;
         }
         catch (SqlException)
         {
-            // ApplyFilters will hit the same fault and show the red line.
+            // ApplyFilters shows the red line and retries on the next refresh, so cards never keep
+            // "No reviews yet" while the product page shows the real average.
         }
     }
 
@@ -117,6 +120,8 @@ public partial class BuyerMainForm : MainForm
             return;
         }
         lblStatus.Text = "";
+        if (!_ratingsLoaded)
+            LoadRatings();
 
         var ids = items.Select(i => i.ProductId).ToList();
         var changed = !ids.SequenceEqual(_shownIds);
@@ -189,13 +194,25 @@ public partial class BuyerMainForm : MainForm
     // US03-S1 → S3. Closing keeps the filters and scroll; Abort means the product left the catalog.
     private void Card_Click(object? sender, EventArgs e)
     {
-        if (sender is not ProductCard { Item: { } item })
+        if (sender is not ProductCard { Item: { } item } card)
             return;
-        DialogResult result;
+        var index = flowCards.Controls.IndexOf(card);
+        bool catalogChanged;
         using (var form = new ProductDetailForm(item.ProductId, _config))
-            result = form.ShowDialog(this);
-        if (result == DialogResult.Abort)
-            ApplyFilters();
+            catalogChanged = form.ShowDialog(this) == DialogResult.Abort || form.ProductLeftCatalog;
+        if (!catalogChanged)
+            return;
+
+        var hadFocus = card.ContainsFocus;
+        ApplyFilters();
+        // The refresh may have removed the focused card: focus its neighbour, or the search box.
+        if (hadFocus || !flowCards.ContainsFocus)
+        {
+            if (index >= 0 && index < flowCards.Controls.Count)
+                flowCards.Controls[index].Focus();
+            else
+                txtSearch.Focus();
+        }
     }
 
     private void DisposeCards()

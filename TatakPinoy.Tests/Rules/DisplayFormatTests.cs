@@ -50,6 +50,16 @@ public class DisplayFormatTests
     public void Rating_without_reviews() =>
         Assert.Equal("No reviews yet", DisplayFormat.Rating(null, 0));
 
+    [Theory]
+    [InlineData(4.5, 12, "4.5 stars from 12 buyers")]
+    [InlineData(5.0, 1, "5.0 stars from 1 buyer")]
+    public void RatingSpoken_reads_the_average_and_buyers(double average, int buyers, string expected) =>
+        Assert.Equal(expected, DisplayFormat.RatingSpoken((decimal)average, buyers));
+
+    [Fact]
+    public void RatingSpoken_without_reviews() =>
+        Assert.Equal("No reviews yet", DisplayFormat.RatingSpoken(null, 0));
+
     [Fact]
     public void Rating_rounds_to_one_decimal() =>
         Assert.Equal("4.3 ★ (3 buyers)", DisplayFormat.Rating(13m / 3m, 3));

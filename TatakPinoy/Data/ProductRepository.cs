@@ -11,11 +11,10 @@ public sealed record CatalogItem(int ProductId, string ProductCode, string Name,
                                  int BrandId, string BrandName, DateTime CreatedAt);
 
 /// <summary>
-/// A listed product as its product page shows it (FR-16), with the brand facts the brand story page
-/// opens with, so that page needs no second query.
+/// A listed product as its product page shows it (FR-16). The brand page re-reads the Brand with
+/// BrandRepository.FindById, because it must re-check the brand's status anyway.
 /// </summary>
-public sealed record ProductPage(CatalogItem Item, string Description, string Materials, string BrandProvince,
-                                 string BrandRegion, string BrandStory, string? BrandLogoPath);
+public sealed record ProductPage(CatalogItem Item, string Description, string Materials);
 
 /// <summary>
 /// Reads and writes Products with parameterized SQL (ADR-0002, NFR-04). It owns the one definition of a
@@ -28,7 +27,8 @@ public sealed class ProductRepository(string connectionString)
     /// A product is listed exactly when this holds. Use with Products aliased p and Brands aliased b.
     /// ProductRules.IsListed is its pure mirror; ProductRepositoryTests checks they agree.
     /// </summary>
-    public const string ListedCondition = "p.IsHidden = 0 AND p.IsSuspended = 0 AND b.Status = N'Approved'";
+    public const string ListedCondition =
+        $"p.IsHidden = 0 AND p.IsSuspended = 0 AND b.Status = N'{nameof(BrandStatus.Approved)}'";
 
     private const string Columns = """
         p.ProductId, p.BrandId, p.ProductCode, p.Name, p.Category, p.Price, p.Stock, p.Description, p.ImagePath,
@@ -99,7 +99,7 @@ public sealed class ProductRepository(string connectionString)
     {
         using var connection = Open();
         using var command = new SqlCommand($"""
-            SELECT {CatalogColumns}, p.Description, p.Materials, b.Province, b.Region, b.Story, b.LogoPath
+            SELECT {CatalogColumns}, p.Description, p.Materials
             FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
             WHERE {ListedCondition} AND p.ProductId = @id
             """, connection);
@@ -107,8 +107,7 @@ public sealed class ProductRepository(string connectionString)
         using var r = command.ExecuteReader();
         if (!r.Read())
             return null;
-        return new ProductPage(ReadCatalogItem(r), r.GetString(12), r.GetString(13), r.GetString(14), r.GetString(15),
-            r.GetString(16), r.IsDBNull(17) ? null : r.GetString(17));
+        return new ProductPage(ReadCatalogItem(r), r.GetString(12), r.GetString(13));
     }
 
     private static IReadOnlyList<CatalogItem> ReadCatalog(SqlCommand command)

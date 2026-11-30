@@ -375,7 +375,7 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
     // --- FindListed and ListListedByBrand ---
 
     [Fact]
-    public void FindListed_returns_the_product_with_its_page_facts_and_brand()
+    public void FindListed_returns_the_product_with_its_page_facts()
     {
         var token = Token();
         var brand = NewBrand(db.ConnectionString, brandName: $"{token} Co.", province: "Benguet");
@@ -387,8 +387,6 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
         Assert.Equal(new CatalogItem(id, $"TP-{id:D6}", Draft.Name, Draft.Category, Draft.Price, Draft.Stock,
             Draft.ImagePath, Draft.OriginTag, Draft.MadeIn, brand, $"{token} Co.", Created), page.Item);
         Assert.Equal((Draft.Description, Draft.Materials), (page.Description, page.Materials));
-        Assert.Equal(("Benguet", "CAR", BrandRepositoryTests.Profile.Story, BrandRepositoryTests.Profile.LogoPath),
-            (page.BrandProvince, page.BrandRegion, page.BrandStory, page.BrandLogoPath));
     }
 
     [Theory]

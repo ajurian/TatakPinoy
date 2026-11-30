@@ -55,10 +55,16 @@ public partial class ProductDetailForm : Form
     /// <summary>The product the page shows now; a card on the brand page can switch it.</summary>
     public int ProductId => _productId;
 
+    /// <summary>
+    /// True when a product this page tried to show had left the catalog, so BuyerMainForm refreshes
+    /// even though the page itself stayed open and closed with Cancel.
+    /// </summary>
+    public bool ProductLeftCatalog { get; private set; }
+
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        if (!ShowProduct(_productId))
+        if (!ShowProduct(_productId, reportFault: false))
         {
             // Abort tells BuyerMainForm to refresh the catalog.
             DialogResult = DialogResult.Abort;
@@ -67,9 +73,10 @@ public partial class ProductDetailForm : Form
 
     /// <summary>
     /// Shows the product, or says it left the catalog and returns false. A database fault returns false
-    /// without the message; the catalog's refresh then shows its own red line.
+    /// with "Couldn't refresh the catalog. Try again." when <paramref name="reportFault"/> is set; on
+    /// opening it stays silent, because the catalog's refresh then shows its own red line.
     /// </summary>
-    private bool ShowProduct(int productId)
+    private bool ShowProduct(int productId, bool reportFault)
     {
         ProductPage? page;
         IReadOnlyList<ProductReview> reviews;
@@ -80,10 +87,13 @@ public partial class ProductDetailForm : Form
         }
         catch (SqlException)
         {
+            if (reportFault)
+                ShowMessage(InputChecks.CatalogRefreshFailed);
             return false;
         }
         if (page is null)
         {
+            ProductLeftCatalog = true;
             ShowMessage(InputChecks.ProductNoLongerListed);
             return false;
         }
@@ -227,7 +237,7 @@ public partial class ProductDetailForm : Form
             selected = form.ShowDialog(this) == DialogResult.OK ? form.SelectedProductId : null;
         }
         if (selected is { } id)
-            ShowProduct(id);
+            ShowProduct(id, reportFault: true);
     }
 
     // Before the page is visible (a product that left the catalog), the dialog sits over the catalog.

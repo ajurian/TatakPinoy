@@ -78,7 +78,7 @@ Search SHALL match products whose name or brand name contains the search text, i
 - **THEN** only products whose name or brand name contains "%" show, and with none the empty state shows
 
 ### Requirement: Filters combine in any way
-The filter panel SHALL offer Category ("All categories", then the five Appendix A categories), "Brand from" ("Any region", then the 18 Appendix A regions in order, written "Name (Code)"), "Origin" (PH-Made, PH-Designed and Disclosed Import check boxes) and "Price" (minimum and maximum, ₱0 to ₱100,000 in steps of ₱100). Changing any filter SHALL re-run the catalog at once (FR-14).
+The filter panel SHALL offer Category ("All categories", then the five Appendix A categories), "Brand from" ("Any region", then the 18 Appendix A regions in order, written "Name (Code)"), "Origin" (PH-Made, PH-Designed and Disclosed Import check boxes) and "Price" (minimum and maximum, ₱0 to ₱100,000; the arrows step by ₱100, and a typed amount applies when the Buyer presses Enter or leaves the box). Changing any filter SHALL re-run the catalog at once (FR-14).
 
 #### Scenario: Filter lists
 - **WHEN** the Buyer opens the catalog

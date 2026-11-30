@@ -33,6 +33,16 @@ public static class DisplayFormat
         return $"{value.ToString("0.0", Invariant)} ★ ({buyers.ToString(Invariant)} {noun})";
     }
 
+    /// <summary>The rating as a screen reader says it: "4.5 stars from 12 buyers", or "No reviews yet".</summary>
+    public static string RatingSpoken(decimal? average, int buyers)
+    {
+        if (average is not { } value)
+            return "No reviews yet";
+
+        var noun = buyers == 1 ? "buyer" : "buyers";
+        return $"{value.ToString("0.0", Invariant)} stars from {buyers.ToString(Invariant)} {noun}";
+    }
+
     /// <summary>"12 in stock", "1 in stock", or "Out of stock" at 0 (FR-11). Stated as a fact (NFR-09).</summary>
     public static string Stock(int stock) =>
         stock <= 0 ? "Out of stock" : $"{stock.ToString("#,##0", Invariant)} in stock";

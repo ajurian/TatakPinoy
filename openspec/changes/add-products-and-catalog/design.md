@@ -90,7 +90,7 @@ public sealed record CatalogItem(int ProductId, string ProductCode, string Name,
 
 public IReadOnlyList<CatalogItem> Search(CatalogFilter filter);          // listed only, newest first
 public IReadOnlyList<CatalogItem> ListListedByBrand(int brandId);        // listed only, newest first
-public ProductPage? FindListed(int productId);                          // product + brand facts, or null
+public ProductPage? FindListed(int productId);                          // product facts, or null
 public IReadOnlyList<Product> ListByBrand(int brandId);                 // Seller: every product, newest first
 public int? Insert(int brandId, ProductDraft draft, DateTime now);      // null when the Brand isn't Approved
 public bool Update(int productId, int brandId, int expectedStock, ProductDraft draft);
@@ -99,7 +99,7 @@ public bool SetHidden(int productId, int brandId, bool hidden);         // false
 ```
 
 - **`Search`:** one `SELECT ... FROM Products p JOIN Brands b ON b.BrandId = p.BrandId WHERE {ListedCondition}` plus each filter as `(@x IS NULL OR ...)`. The origin tags go in as three `BIT` parameters, with `(@anyTag = 1 OR (@phMade = 1 AND p.OriginTag = N'PH-Made') OR ...)`. The search is `(p.Name LIKE @pattern OR b.BrandName LIKE @pattern)`. Results come `ORDER BY p.CreatedAt DESC, p.ProductId DESC`. The database's CI collation makes the match ignore case. With about 100 rows no index or `OPTION (RECOMPILE)` is needed. The timing test (§9) guards that.
-- **`FindListed`** returns a `ProductPage` record: the `CatalogItem` fields plus Description, Materials and the brand's Province, Region, Story and LogoPath. The product page and the brand page both open from it, so the brand page needs no second brand query when it opens. It still re-checks the brand (§7).
+- **`FindListed`** returns a `ProductPage` record: the `CatalogItem` plus Description and Materials. The brand page opens from the Brand that `lnkBrand.LinkClicked` reads with `BrandRepository.FindById` for its status re-check (§7), so the product page carries no brand facts it doesn't show (code review, 2026-12-01).
 - **`Insert`** is `INSERT INTO Products (...) OUTPUT INSERTED.ProductId SELECT @name, ... WHERE EXISTS (SELECT 1 FROM Brands WHERE BrandId = @brand AND Status = N'Approved')`. No row means the Brand isn't Approved, and it returns null. `IsHidden` and `IsSuspended` take their defaults (0).
 - **`Update`** writes every `ProductDraft` field `WHERE ProductId = @id AND BrandId = @brand AND Stock = @expectedStock`. It never touches `IsHidden`, `IsSuspended` or `CreatedAt`, so an edit can't relist a product. False means the stock moved, and the service reads `StockOf`.
 - **`SetHidden`** is guarded with `AND IsSuspended = 0`. On false, the tab just reloads, and the row then shows "Suspended by admin" with the button locked. Admin suspension only arrives in change 8, so this is a backstop.
@@ -184,7 +184,7 @@ Control and event names follow SRS Section 8, which doubles as the Event-Driven 
   - [Clear filters] sets every control under a `_resetting` flag, then calls `ApplyFilters()` once.
   - A card's `Click` opens `ProductDetailForm` modally. When it returns `DialogResult.Abort` (the product left the catalog), the catalog refreshes.
 - **ProductCard (UserControl, ui-guidelines Section 9.1):**
-  - `Bind(CatalogItem, RatingSummary)` sets the texts. The image is loaded once as a 248 × 186 thumbnail, and again only when `ImagePath` changes.
+  - `Bind(CatalogItem, RatingSummary)` sets the texts. The image is loaded once as a 232 × 174 thumbnail (the card became 264 wide in the UI review, so 4 fit per row at 125%), and again only when `ImagePath` changes.
   - Cards are cached in a `Dictionary<int, ProductCard>`. A refresh re-binds a cached card only when its row differs, so a Seller's price edit shows up on the next refresh.
   - Children forward `Click`. Enter and Space open the product, and focus draws a 2 px Primary edge. AccessibleName and AccessibleRole follow Section 9.1.
   - BrandStoryForm reuses the control.
