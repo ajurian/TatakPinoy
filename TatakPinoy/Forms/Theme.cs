@@ -184,6 +184,15 @@ internal static class Theme
         g.DefaultCellStyle.SelectionForeColor = Text;
     }
 
+    /// <summary>A grid cell's text in a status color, kept while the row is selected.</summary>
+    public static void TintCell(DataGridViewCell cell, Color fore)
+    {
+        if (!Recolor)
+            return;
+        cell.Style.ForeColor = fore;
+        cell.Style.SelectionForeColor = fore;
+    }
+
     // --- Labels (Section 5) ---
 
     /// <summary>The one title at the top of a form or dialog.</summary>

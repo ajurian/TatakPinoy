@@ -5,7 +5,7 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// The Seller's main form (SRS Section 8). It opens on the Brand tab. Each tab's content is its own
-/// UserControl, so this form only hosts them; later changes fill the placeholder tabs.
+/// UserControl, so this form only hosts them; later changes fill the remaining placeholder tabs.
 /// </summary>
 public partial class SellerMainForm : MainForm
 {
@@ -13,20 +13,24 @@ public partial class SellerMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy — Seller", user);
-        foreach (var soon in new[] { lblProductsSoon, lblOrdersSoon, lblReviewsSoon, lblDashboardSoon })
+        foreach (var soon in new[] { lblOrdersSoon, lblReviewsSoon, lblDashboardSoon })
             Theme.StyleMuted(soon);
         brandTab.Initialize(user.UserId, config);
+        productsTab.Initialize(user.UserId, config);
     }
 
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
         brandTab.LoadBrand();
+        productsTab.LoadProducts();
     }
 
     private void tabControl_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (tabControl.SelectedTab == tabBrand)
             brandTab.LoadBrand();
+        else if (tabControl.SelectedTab == tabProducts)
+            productsTab.LoadProducts();
     }
 }

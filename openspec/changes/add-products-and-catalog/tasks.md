@@ -30,7 +30,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 2. Seller slice: add, edit, hide (spec: product-management)
 
-- [ ] 2.1 Write `Tests/Rules/ProductChecksTests` first, with every message asserted as an exact-text constant:
+- [x] 2.1 Write `Tests/Rules/ProductChecksTests` first, with every message asserted as an exact-text constant:
   - each blank or missing field's message in the spec table;
   - "Enter a price above ₱0.00." at price 0;
   - "Use at most N characters." one over each limit (100, 2000, 200, 60);
@@ -41,7 +41,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - trimmed values in the draft.
 
   Then add `Rules/ProductChecks`, `ProductField`, `ProductInput`, `ProductDraft` and `ProductCheck`, and the product messages in `Rules/InputChecks.Products.cs`. That includes the stale-stock message method, "Your brand isn't approved right now, so the product wasn't added.", "The product couldn't be saved. Nothing was changed.", the hide, unhide and load messages, and "Suspended by admin — only the admin can change this.". Verify the tests pass.
-- [ ] 2.2 Write `Tests/Data/ProductRepositoryTests` (seller side) first, in the "Database" collection, with a fresh Seller and Brand per test:
+- [x] 2.2 Write `Tests/Data/ProductRepositoryTests` (seller side) first, in the "Database" collection, with a fresh Seller and Brand per test:
   - `Insert` for an Approved Brand returns an id whose stored row holds every draft field, `IsHidden` and `IsSuspended` 0, the passed `CreatedAt` and a "TP-" Product code;
   - `Insert` for a Pending, Rejected or Suspended Brand returns null and adds no row;
   - `ListByBrand` returns only that Brand's products, newest first;
@@ -51,7 +51,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - `SetHidden` sets and clears the flag, and returns false for an Admin-suspended product.
 
   Then add `Data/ProductRepository` with those methods and `ListedCondition` (design.md §1, §4). Verify the tests pass.
-- [ ] 2.3 Write `Tests/Data/ProductServiceTests` first, with an `ImageStore` on a temp folder and a temp source image:
+- [x] 2.3 Write `Tests/Data/ProductServiceTests` first, with an `ImageStore` on a temp folder and a temp source image:
   - `Add` copies the image into `Images/products`, stores the relative path and returns `Added`;
   - `Add` for a Pending Brand returns `BrandNotApproved` and leaves no new file;
   - `Edit` with an unchanged image keeps the stored path and copies nothing, and with a new image stores the new copy's path;
@@ -59,7 +59,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - a write that throws (a 101-character name past the form's check) rethrows, deletes the copy and leaves the row unchanged.
 
   Then add `Data/ProductService` (design.md §6). Verify the tests pass.
-- [ ] 2.4 Build `Forms/ProductsTab` (UserControl) and host it on SellerMainForm in place of `lblProductsSoon`:
+- [x] 2.4 Build `Forms/ProductsTab` (UserControl) and host it on SellerMainForm in place of `lblProductsSoon`:
   - it loads on open, on `tabControl.SelectedIndexChanged` to Products, and after ProductEditForm closes;
   - the grid has Code · Name · Category · Price · Stock · Origin tag · Catalog, with "Out of stock" at 0, "Suspended by admin" in Error and "Hidden" and "Not in catalog" in TextMuted;
   - [Add Product] is primary, with its note from `AddProductNote` set through `Theme.ShowDisabledReason`;
@@ -68,7 +68,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - the empty text "You haven't added any products yet.", the status line, and the load-failure message.
 
   Verify by hand with the seeded Sellers: an Approved Brand with a Hidden and an Admin-suspended product, and a Pending, a Rejected and a Suspended Brand. Every label, note and button state must match the spec. Hide and unhide must update the row and the status line.
-- [ ] 2.5 Build `Forms/ProductEditForm` (960 × 680, AutoScroll):
+- [x] 2.5 Build `Forms/ProductEditForm` (960 × 680, AutoScroll):
   - a "Product" group and an "Origin" group in the three-column grid;
   - the category and Origin tag dropdowns;
   - the price `NumericUpDown` at 0–100,000 with 2 decimals and a thousands separator, and the stock at 0–10,000;
