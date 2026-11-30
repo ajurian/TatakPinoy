@@ -26,6 +26,7 @@ partial class SellerMainForm
     {
         tabControl = new TabControl();
         tabBrand = new TabPage();
+        brandTab = new BrandTab();
         tabProducts = new TabPage();
         lblProductsSoon = new Label();
         tabOrders = new TabPage();
@@ -58,11 +59,18 @@ partial class SellerMainForm
         //
         // tabBrand
         //
+        tabBrand.Controls.Add(brandTab);
         tabBrand.Name = "tabBrand";
         tabBrand.Padding = new Padding(24);
         tabBrand.TabIndex = 0;
         tabBrand.Text = "Brand";
         tabBrand.UseVisualStyleBackColor = true;
+        //
+        // brandTab
+        //
+        brandTab.Dock = DockStyle.Fill;
+        brandTab.Name = "brandTab";
+        brandTab.TabIndex = 0;
         //
         // tabProducts
         //
@@ -161,6 +169,7 @@ partial class SellerMainForm
 
     private TabControl tabControl;
     private TabPage tabBrand;
+    private BrandTab brandTab;
     private TabPage tabProducts;
     private Label lblProductsSoon;
     private TabPage tabOrders;

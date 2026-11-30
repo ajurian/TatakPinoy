@@ -45,12 +45,12 @@ public sealed class UserRepository(string connectionString)
             OUTPUT INSERTED.UserId
             VALUES (@fullName, @email, @hash, @salt, @phone, @role, @createdAt)
             """, connection);
-        command.Parameters.Add("@fullName", SqlDbType.NVarChar, FieldLimits.FullName).Value = fullName;
+        command.Parameters.Add("@fullName", SqlDbType.NVarChar).Value = fullName;
         AddEmail(command, email);
         command.Parameters.Add("@hash", SqlDbType.VarBinary, 32).Value = password.Hash;
         command.Parameters.Add("@salt", SqlDbType.VarBinary, 16).Value = password.Salt;
-        command.Parameters.Add("@phone", SqlDbType.NVarChar, 20).Value = phone;
-        command.Parameters.Add("@role", SqlDbType.NVarChar, 10).Value = role.ToString();
+        command.Parameters.Add("@phone", SqlDbType.NVarChar).Value = phone;
+        command.Parameters.Add("@role", SqlDbType.NVarChar).Value = role.ToString();
         command.Parameters.Add("@createdAt", SqlDbType.DateTime2).Value = createdAt;
 
         try
@@ -71,7 +71,7 @@ public sealed class UserRepository(string connectionString)
     }
 
     private static void AddEmail(SqlCommand command, string email) =>
-        command.Parameters.Add("@email", SqlDbType.NVarChar, FieldLimits.Email).Value = email.Trim();
+        command.Parameters.Add("@email", SqlDbType.NVarChar).Value = email.Trim();
 
     private static User Read(SqlDataReader r) => new()
     {

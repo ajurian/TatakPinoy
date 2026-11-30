@@ -9,20 +9,24 @@ namespace TatakPinoy.Forms;
 /// </summary>
 public partial class SellerMainForm : MainForm
 {
-    private readonly User _user;
-    private readonly AppConfig _config;
-
     public SellerMainForm(User user, AppConfig config)
     {
         InitializeComponent();
-        _user = user;
-        _config = config;
         ShowHeader("Tatak Pinoy — Seller", user);
         foreach (var soon in new[] { lblProductsSoon, lblOrdersSoon, lblReviewsSoon, lblDashboardSoon })
             Theme.StyleMuted(soon);
+        brandTab.Initialize(user.UserId, config);
+    }
+
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        brandTab.LoadBrand();
     }
 
     private void tabControl_SelectedIndexChanged(object? sender, EventArgs e)
     {
+        if (tabControl.SelectedTab == tabBrand)
+            brandTab.LoadBrand();
     }
 }

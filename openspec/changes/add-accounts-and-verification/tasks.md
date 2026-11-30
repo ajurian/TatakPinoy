@@ -72,7 +72,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
 ## 3. Brand profile slice: submit, resubmit, re-verify (spec: brand-verification)
 
-- [ ] 3.1 Write `Tests/Rules/BrandStatusRulesTests` first:
+- [x] 3.1 Write `Tests/Rules/BrandStatusRulesTests` first:
   - every row of the ADR-0006 save table, including a new brand (`Save(null, null, after)`) and Suspended with a Verified field changed (throws);
   - a theory over the seven Verified fields making an Approved brand Pending, and a theory showing story and logo keep Approved and Suspended;
   - `ChangedFields`: trimmed values count as unchanged, a new image path counts as changed, and the order follows the enum;
@@ -84,7 +84,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - `Decide` clears the reason on Approve, trims it otherwise, and throws on a blank reason or a refused decision.
 
   Then add `Rules/BrandStatusRules` and its records (ADR-0006 plus design.md §2). Verify the tests pass.
-- [ ] 3.2 Extend `Tests/Rules/InputChecksTests` with the brand-verification constants, each asserted against the spec's exact text:
+- [x] 3.2 Extend `Tests/Rules/InputChecksTests` with the brand-verification constants, each asserted against the spec's exact text:
   - the eight blank-field messages;
   - "Choose a PNG or JPG image.";
   - "Use at most 30 characters." for a 31-character DTI no.;
@@ -92,7 +92,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - "Your brand couldn't be saved. Nothing was changed.".
 
   Then add them to `InputChecks`. Verify the tests pass.
-- [ ] 3.3 Write `Tests/Data/BrandRepositoryTests` (seller side) first, inserting a fresh Seller per test:
+- [x] 3.3 Write `Tests/Data/BrandRepositoryTests` (seller side) first, inserting a fresh Seller per test:
   - `Insert` stores Pending, `SubmittedAt` equal to the passed time, and Region "CAR" for Benguet and "NIR" for Negros Occidental;
   - a second `Insert` for the same Seller returns null;
   - `FindBySeller` returns the brand, or null for a Seller with none;
@@ -101,7 +101,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - `Update` with an `expected` status that no longer matches returns false and changes nothing.
 
   Then add `Data/BrandRepository` with those three methods. Verify the tests pass.
-- [ ] 3.4 Write `Tests/Data/BrandServiceTests` (Save) first, with an `ImageStore` on a temp folder and temp source images:
+- [x] 3.4 Write `Tests/Data/BrandServiceTests` (Save) first, with an `ImageStore` on a temp folder and temp source images:
   - a new brand copies the proof, owner-ID and logo into `Images/proofs`, `ids` and `logos`, stores their relative paths and returns `Saved(Pending)`;
   - an unchanged image keeps its stored path and copies nothing;
   - a story-only edit of an Approved brand returns `Saved(Approved)` without touching `SubmittedAt`;
@@ -111,7 +111,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - a write that throws (a 101-character brand name past the form's check) rethrows, deletes the copies and leaves the row unchanged.
 
   Then add `Data/BrandService.Save` (design.md §6). Verify the tests pass.
-- [ ] 3.5 Build the Brand tab as a `Forms/BrandTab` UserControl on SellerMainForm. It loads `FindBySeller` on open, on `tabControl.SelectedIndexChanged` to Brand and after BrandProfileForm closes. It shows the five views of the brand-verification spec:
+- [x] 3.5 Build the Brand tab as a `Forms/BrandTab` UserControl on SellerMainForm. It loads `FindBySeller` on open, on `tabControl.SelectedIndexChanged` to Brand and after BrandProfileForm closes. It shows the five views of the brand-verification spec:
   - no brand: the empty state with [Set up my brand];
   - Pending: the time and text, with [Edit brand];
   - Rejected: "Reason from the admin: …", with [Edit and resubmit];
@@ -119,7 +119,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
   - Suspended: the reason and the text, with [Edit story or logo].
 
   Each has the read-only summary, with "Uploaded — only the admin can view it" for the owner ID. Verify by hand with the seeded Sellers of each status that every view matches the spec text.
-- [ ] 3.6 Build `Forms/BrandProfileForm` (US01-S2):
+- [x] 3.6 Build `Forms/BrandProfileForm` (US01-S2):
   - "Brand" and "Ownership proof" group boxes, the province dropdown of `Regions.Provinces` A to Z, and the read-only "Region: <code>";
   - the image pickers with previews (`btnBrowseProof`, `btnBrowseId`, logo [Browse…]), with `InputChecks.ChooseImage` when a file won't load;
   - the owner-ID label, the "\*" legend, and the Rejected banner;

@@ -24,6 +24,23 @@ public static partial class InputChecks
     public const string EnterPassword = "Enter your password.";
     public const string WrongLogin = "Wrong email or password.";
 
+    // --- Brand profile (brand-verification spec) ---
+    public const string EnterBrandName = "Enter the brand name.";
+    public const string EnterOwnerName = "Enter the owner's name.";
+    public const string PickProvince = "Pick a province.";
+    public const string WriteStory = "Write your brand's story.";
+    public const string EnterDtiBnNo = "Enter the DTI business name no.";
+    public const string EnterBirCorNo = "Enter the BIR COR no.";
+    public const string ChooseProof = "Choose a proof image.";
+    public const string ChooseOwnerId = "Choose a sample owner-ID image.";
+    public const string ChooseImage = "Choose a PNG or JPG image.";
+    public const string BrandStatusChanged = "Your brand's status changed while you were editing. Nothing was saved.";
+    public const string BrandSaveFailed = "Your brand couldn't be saved. Nothing was changed.";
+
+    // --- Admin decisions (brand-verification spec) ---
+    public const string EnterRejectReason = "Enter a reason for rejecting this brand.";
+    public const string NoLongerPending = "This brand is no longer Pending. The list has been refreshed.";
+
     /// <summary>"Use at most N characters."</summary>
     public static string TooLong(int maxLength) => $"Use at most {maxLength} characters.";
 

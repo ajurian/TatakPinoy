@@ -31,6 +31,45 @@ public class InputChecksTests
         Assert.Equal("Wrong email or password.", InputChecks.WrongLogin);
     }
 
+    // --- Messages: the brand-verification spec's exact text ---
+
+    [Fact]
+    public void Brand_field_messages_match_the_spec()
+    {
+        Assert.Equal("Enter the brand name.", InputChecks.EnterBrandName);
+        Assert.Equal("Enter the owner's name.", InputChecks.EnterOwnerName);
+        Assert.Equal("Pick a province.", InputChecks.PickProvince);
+        Assert.Equal("Write your brand's story.", InputChecks.WriteStory);
+        Assert.Equal("Enter the DTI business name no.", InputChecks.EnterDtiBnNo);
+        Assert.Equal("Enter the BIR COR no.", InputChecks.EnterBirCorNo);
+        Assert.Equal("Choose a proof image.", InputChecks.ChooseProof);
+        Assert.Equal("Choose a sample owner-ID image.", InputChecks.ChooseOwnerId);
+    }
+
+    [Fact]
+    public void Unreadable_image_message_matches_the_spec() =>
+        Assert.Equal("Choose a PNG or JPG image.", InputChecks.ChooseImage);
+
+    [Fact]
+    public void DTI_no_of_31_characters_is_too_long() =>
+        Assert.Equal("Use at most 30 characters.",
+            InputChecks.Text(new string('1', 31), FieldLimits.DtiBnNo, InputChecks.EnterDtiBnNo));
+
+    [Fact]
+    public void Brand_save_outcome_messages_match_the_spec()
+    {
+        Assert.Equal("Your brand's status changed while you were editing. Nothing was saved.",
+            InputChecks.BrandStatusChanged);
+        Assert.Equal("Your brand couldn't be saved. Nothing was changed.", InputChecks.BrandSaveFailed);
+    }
+
+    [Fact]
+    public void Admin_decision_messages_match_the_spec()
+    {
+        Assert.Equal("Enter a reason for rejecting this brand.", InputChecks.EnterRejectReason);
+        Assert.Equal("This brand is no longer Pending. The list has been refreshed.", InputChecks.NoLongerPending);
+    }
+
     // --- Text ---
 
     [Theory]
