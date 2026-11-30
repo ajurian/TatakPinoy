@@ -160,7 +160,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
 ## 5. Manual checklist (US-01, US-02 and accounts)
 
-- [ ] 5.1 Rebuild the demo database (`sqlcmd -S localhost -E -C -i database/create-and-seed.sql`), run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these in the app at 125% scaling, noting each step ID's result in this task:
+- [x] 5.1 Rebuild the demo database (`sqlcmd -S localhost -E -C -i database/create-and-seed.sql`), run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these in the app at 125% scaling, noting each step ID's result in this task:
   - **Accounts:** sign up as a Buyer and as a Seller, a duplicate email, a wrong password and an unknown email (both about equally slow), logging out from each main form, and the close box exits.
   - **US-01** (`docs/flows/US-01-verify-my-brand.md`):
     - US01-E1→S1;
@@ -205,7 +205,7 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
   The cause of the earlier BrandProfileForm overflow was also measured: WinForms scales heights about 1.35 times at 125%, not 1.25. `docs/ui-guidelines.md` now caps window heights at 680, so the full-size image dialog went from 700 to 680.
 
-  **Still to do by hand before ticking:** real clicks and the real Open-file dialog at 125%.
+  **By hand at 125%, 2026-11-30:** the user edited a brand with real clicks and picked an image through [Browse…] and the real Open-file dialog. It worked.
 
 ## Workflow follow-up
 
