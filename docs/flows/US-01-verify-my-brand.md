@@ -9,7 +9,7 @@
 **SRS:** FR-05, FR-06, FR-08, FR-09; Section 5 "Brand verification states"; US-01; Section 8 SellerMainForm, BrandProfileForm.
 **Assumptions:**
 - Required fields: every Verified field (brand name, owner name, province, DTI no., BIR COR no., proof image, owner-ID image) plus the story. The logo is optional.
-- The DTI no. and BIR COR no. only need to be non-blank, with at most 50 characters each. They have no format check, because real lookup is out of scope (Section 10).
+- The DTI no. and BIR COR no. only need to be non-blank, with at most 30 characters each (the `NVARCHAR(30)` columns). They have no format check, because real lookup is out of scope (Section 10).
 - While the brand isn't Approved, Add Product is disabled but existing products can still be edited. They stay out of the catalog until the brand is Approved.
 
 ## Flow diagram

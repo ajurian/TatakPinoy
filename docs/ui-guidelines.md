@@ -54,6 +54,7 @@ All shared colors, fonts, sizes and display formats live in one static class, **
 
 - No form has a color literal (`Color.FromArgb`, `Color.Red`, `ColorTranslator`) or a `new Font(...)`. Use `Theme` instead.
 - No form formats money, dates or ratings itself. Use `Theme`'s format helpers.
+- `Theme`'s format helpers call `Rules/DisplayFormat`, a pure class with unit tests that the seed generator and the origin card can also use without WinForms. Forms still call `Theme`, never `DisplayFormat` directly.
 - The Designer may keep its default colors. The form's constructor calls the `Theme` helpers after `InitializeComponent()`.
 
 ```csharp
@@ -114,7 +115,7 @@ internal static class Theme
     public static BadgeLabel CreateBadge();             // "✔ Verified Filipino-Owned"
     public static void StyleBrandStatus(BadgeLabel pill, BrandStatus status);
 
-    // Display formats (Section 10)
+    // Display formats (Section 10), each calling Rules/DisplayFormat
     public static string Money(decimal amount);         // "₱1,250.00"
     public static string MoneyOrDash(decimal? amount);  // "—" while unknown (Checkout before a province)
     public static string DateTimeText(DateTime t);      // "2026-12-03 14:05"

@@ -1,6 +1,6 @@
 # Logic classes outside the forms
 
-The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`.
+The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories (see the 2026-11-30 note).
 
 Each class has a small interface that hides one rule set. Forms read input, call a rule class or a coordinator, and show the result. Tests cross the same interface the forms use (ADR-0005): `TatakPinoy.Tests/Rules/` holds unit tests and `TatakPinoy.Tests/Data/` holds integration tests against `TatakPinoy_Test`.
 
@@ -27,7 +27,7 @@ public static class PasswordHasher
 
 - **Hides:** PBKDF2 through `Rfc2898DeriveBytes.Pbkdf2` with SHA-256 and **600,000 iterations** (OWASP's current figure), a 16-byte salt from `RandomNumberGenerator`, a 32-byte hash, UTF-8 encoding, and a constant-time comparison (`CryptographicOperations.FixedTimeEquals`).
 - **Storage:** `Users.PasswordHash VARBINARY(32)` and `Users.Salt VARBINARY(16)`. The iteration count is not stored, so changing it invalidates every hash; rebuild the database from the seed script.
-- **Callers:** sign-up and login (through `UserRepository`), and the seed generator, which hashes the shared demo password with a fresh salt per account (NFR-02).
+- **Callers:** sign-up and login (through `AccountService`), and the seed generator, which hashes the shared demo password with a fresh salt per account (NFR-02).
 - **Tests (`Rules/PasswordHasherTests`):** the right password verifies; a wrong one doesn't; two hashes of the same password differ; the hash and salt lengths are 32 and 16. Each hash takes about 0.2–0.3 s, so keep these tests few.
 
 ### ReviewQualityCheck (FR-25, US-05)
@@ -119,7 +119,14 @@ public static class BrandStatusRules
     public static bool Allows(BrandStatus current, BrandDecision decision);
     public static bool RequiresReason(BrandDecision decision);
     public static BrandStatusChange Decide(BrandStatus current, BrandDecision decision, string? reason);
+
+    // Added in change 2 (2026-11-30): the field diff behind Save and the re-verification dialog.
+    public static IReadOnlyList<BrandField> ChangedFields(BrandProfile before, BrandProfile after);
+    public static bool IsVerified(BrandField field);
+    public static string DescribeChanges(IEnumerable<BrandField> fields);
 }
+
+public enum BrandField { BrandName, OwnerName, Province, Story, Logo, DtiBnNo, BirCorNo, ProofImage, OwnerIdImage }
 ```
 
 - **Hides:** which fields are Verified fields, and what a Seller's save does to the Brand status:
@@ -137,13 +144,45 @@ public static class BrandStatusRules
   When `IsSubmission` is true, `BrandRepository` sets `SubmittedAt` to now and clears `StatusReason`.
 - **Field comparison:** fields are compared after trimming. Image fields are compared by their stored relative path, so choosing any new image counts as a change.
 - **Region:** not part of the profile. The repository derives it from the province (Section 9).
+- **Field diff (change 2):** `ChangedFields` lists the changed fields in enum order, comparing trimmed text and image paths. `Save` uses it, so the Verified-field rule is written once, and `BrandService` uses it to skip the write when an Approved or Suspended brand has no changes. `IsVerified` is true for the seven Verified fields. `DescribeChanges` gives the re-verification dialog its lowercase list ("province and proof image"; "brand name, province and proof image").
+- **`Decide`** returns the new status and the reason to store: null for Approve, the trimmed reason otherwise.
 - **Admin decisions:** Approve takes Pending to Approved and clears the reason. Reject takes Pending to Rejected. Suspend takes Approved to Suspended. Reinstate takes Suspended to Approved. Reject, Suspend and Reinstate require a non-blank reason. `RequiresReason` lets the form show that error beside the field (US-02). `Decide` throws on a decision `Allows` refuses or on a missing reason.
 - **Tests (`Rules/BrandStatusRulesTests`):**
   - every row of the save table;
   - a theory over the seven Verified fields;
   - story and logo edits keep Approved;
   - every status-and-decision pair checked against `Allows`;
-  - a blank reason throws for the three decisions that require one.
+  - a blank reason throws for the three decisions that require one;
+  - `ChangedFields`, `IsVerified` and `DescribeChanges` (change 2).
+
+### InputChecks and FieldLimits (NFR-06, change 2)
+
+```csharp
+public static class FieldLimits   // equal to the NVARCHAR sizes in schema.sql
+{
+    public const int FullName = 100, Email = 254, BrandName = 100, OwnerName = 100, Story = 2000,
+                     DtiBnNo = 30, BirCorNo = 30, StatusReason = 500, PasswordMin = 8, PasswordMax = 128;
+}
+
+public static class InputChecks   // each check returns the message to show, or null when the value is fine
+{
+    // Every field message in the specs is a public const: EnterFullName, EnterBrandName, WrongLogin, …
+    public static string? Text(string? value, int maxLength, string whenBlank);
+    public static string? Email(string? value);
+    public static string? Password(string? value);
+    public static string? PasswordConfirm(string? password, string? confirm);
+    public static string? Phone(string? value);
+    public static string? NormalizePhone(string? value);   // "09XXXXXXXXX" or null
+}
+```
+
+- **Hides:** every field check and its exact message, so forms only show what comes back. Text is trimmed before checking. The email must match `^[^@\s]+@[^@\s]+\.[^@\s]+$` and fit 254 characters. A phone loses its spaces and dashes, then must be `09` plus 9 digits or `+639` plus 9 digits, which is rewritten to `09…`.
+- **Tests (`Rules/InputChecksTests`, `Rules/FieldLimitsTests`):** each message's exact spec text, each limit's edge, the phone forms, and every text limit against its `schema.sql` column.
+
+### DisplayFormat (change 2)
+
+- **Hides:** the Section 10 formats of `docs/ui-guidelines.md` in the invariant culture: `Money` ("₱1,250.00"), `MoneyOrDash`, `DateTimeText` ("2026-12-03 14:05"), `DateText` and `Rating` ("4.5 ★ (12 buyers)", "No reviews yet"). `Theme`'s format helpers call it, and forms call `Theme`.
+- **Tests (`Rules/DisplayFormatTests`):** each format, including money under a `de-DE` culture.
 
 ### OrderStatusRules (FR-19, FR-21, FR-22, Order rules)
 
@@ -295,12 +334,46 @@ public abstract record OrderChangeResult
   - Cancel after Packed returns `NotAllowed` and changes nothing;
   - a status changed underneath the call returns `NotAllowed`.
 
+### AccountService (FR-01 to FR-03, change 2)
+
+```csharp
+public sealed class AccountService
+{
+    public AccountService(string connectionString);
+    public User? LogIn(string email, string password);
+    public SignUpResult SignUp(SignUpInput input, DateTime now);
+}
+
+public abstract record SignUpResult
+{
+    public sealed record Created(int UserId) : SignUpResult;
+    public sealed record Invalid(IReadOnlyDictionary<SignUpField, string> Errors) : SignUpResult;
+}
+```
+
+- **Hides:** the sign-up steps (every `InputChecks` check at once, then the duplicate email, the phone normalized, the password hashed, the insert) and login. An unknown email is checked against a dummy hash made once per run, so both login failures cost one PBKDF2 run. A role other than Buyer or Seller throws.
+- **Tests (`Data/AccountServiceTests`):** a valid sign-up stores the normalized phone and a verifiable hash; invalid input returns every error at once; a duplicate email in other case; login ignores case and spaces; a wrong password and an unknown email both return null.
+
+### BrandService (FR-05 to FR-09, change 2)
+
+```csharp
+public sealed class BrandService
+{
+    public BrandService(string connectionString, ImageStore images);
+    public BrandSaveResult Save(int sellerUserId, Brand? current, BrandProfile after, DateTime now);
+    public BrandDecisionResult Decide(int brandId, BrandStatus expected, BrandDecision decision, string? reason, DateTime now);
+}
+```
+
+- **Hides:** a Seller's save: `BrandStatusRules.Save`, skipping an unchanged Approved or Suspended brand, copying newly chosen images with `ImageStore`, then one guarded insert or update. A stale form returns `StatusChanged`, and every failure deletes the copies it made. The Admin's decision: `BrandStatusRules.Decide`, then an update guarded on the expected status. Change 8 reuses `Decide` for Suspend and Reinstate.
+- **Tests (`Data/BrandServiceTests`):** image copies and kept paths, the story-only edit, the no-change save, a stale status, a duplicate first submission, a failed write that leaves no files, and each decision.
+
 ## Build order
 
 | Class | Change |
 | --- | --- |
 | `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
-| `BrandStatusRules` (all decisions; Suspend and Reinstate get their UI in change 8) | 2 `add-accounts-and-verification` |
+| `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
 | Listed-product SQL definition | 3 `add-products-and-catalog` |
 | `OriginCardFormatter` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
@@ -309,6 +382,8 @@ public abstract record OrderChangeResult
 | `CheckoutQuote` switched from `FlatFee` to `FeeFor` | 8 `add-marketplace-extras` |
 
 On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules` (from change 5) and `ReviewQualityCheck` (from change 6) into change 1. The seed generator needs them to write seeded orders and reviews (NFR-11) that follow the same rules as the app: money, Payment status, the status history and the Review quality check. Their interfaces are unchanged.
+
+On 2026-11-30 the developer added `InputChecks`, `FieldLimits` and `DisplayFormat` to the Rules, the field diff (`BrandField`, `ChangedFields`, `IsVerified`, `DescribeChanges`) to `BrandStatusRules`, and `AccountService` and `BrandService` to the Data classes (change 2 design). They keep field checks, messages, display text and the multi-step account and brand operations out of the forms, so tests cover them. This ADR is amended rather than superseded, so it stays the one map of the logic outside the forms.
 
 ## Considered Options
 

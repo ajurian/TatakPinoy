@@ -4,17 +4,17 @@ Rule classes, repositories and services are built test-first (`mattpocock-skills
 
 ## 1. Shared UI foundation and doc updates
 
-- [ ] 1.1 Add the ui-guidelines Section 2 properties to `TatakPinoy/TatakPinoy.csproj`: `ApplicationHighDpiMode` PerMonitorV2, `ApplicationVisualStyles` true, `ApplicationUseCompatibleTextRendering` false, `ApplicationDefaultFont` "Segoe UI, 10pt". Verify `dotnet build TatakPinoy.slnx` succeeds and the placeholder LoginForm's text renders in Segoe UI 10 pt.
-- [ ] 1.2 Write `Tests/Rules/DisplayFormatTests` first:
+- [x] 1.1 Add the ui-guidelines Section 2 properties to `TatakPinoy/TatakPinoy.csproj`: `ApplicationHighDpiMode` PerMonitorV2, `ApplicationVisualStyles` true, `ApplicationUseCompatibleTextRendering` false, `ApplicationDefaultFont` "Segoe UI, 10pt". Verify `dotnet build TatakPinoy.slnx` succeeds and the placeholder LoginForm's text renders in Segoe UI 10 pt.
+- [x] 1.2 Write `Tests/Rules/DisplayFormatTests` first:
   - `Money(1250m)` is "₱1,250.00", and the same under a `de-DE` current culture;
   - `MoneyOrDash(null)` is "—";
   - `DateTimeText` is "2026-12-03 14:05" and `DateText` is "2026-12-03";
   - `Rating(4.5m, 12)` is "4.5 ★ (12 buyers)", `Rating(5m, 1)` is "5.0 ★ (1 buyer)", and `Rating(null, 0)` is "No reviews yet".
 
   Then add `Rules/DisplayFormat` (design.md §4). Verify the tests pass.
-- [ ] 1.3 Add `Forms/Theme.cs` whole, as ui-guidelines Section 3 gives it: colors, fonts, sizes, the style helpers (`StylePrimary`, `StyleSecondary`, `StyleHeader`, `StyleHeaderButton`, `StyleLink`, `StyleGrid`, `ShowFieldError`, `ShowStatus`, `ShowDisabledReason`, `CreateBadge`, `StyleBrandStatus`), and format helpers that call `DisplayFormat`. The helpers return without recoloring under High Contrast. Add `Forms/BadgeLabel.cs` (Section 4.3 pills: "✔ Verified Filipino-Owned", "Pending verification", "Rejected", "Suspended"). Verify the build succeeds, and that `grep -nE "Color\.(FromArgb|[A-Z][a-z]+)|ColorTranslator|new Font\(" TatakPinoy/Forms --include=*.cs` hits only `Theme.cs`, `BadgeLabel.cs` and Designer files.
-- [ ] 1.4 Add `Forms/ImageFiles.TryLoad(fullPath)`, which returns a copied `Bitmap` or null without locking the file. Add `Forms/Dialogs.ShowImage(owner, fullPath, caption)`: Zoom inside 900 × 700, the caption, [Close], and Esc closes; a missing file shows "Image file not found". Verify by hand from a temporary call that a seeded proof image opens and a missing path shows the text.
-- [ ] 1.5 Update the docs to match design.md:
+- [x] 1.3 Add `Forms/Theme.cs` whole, as ui-guidelines Section 3 gives it: colors, fonts, sizes, the style helpers (`StylePrimary`, `StyleSecondary`, `StyleHeader`, `StyleHeaderButton`, `StyleLink`, `StyleGrid`, `ShowFieldError`, `ShowStatus`, `ShowDisabledReason`, `CreateBadge`, `StyleBrandStatus`), and format helpers that call `DisplayFormat`. The helpers return without recoloring under High Contrast. Add `Forms/BadgeLabel.cs` (Section 4.3 pills: "✔ Verified Filipino-Owned", "Pending verification", "Rejected", "Suspended"). Verify the build succeeds, and that `grep -nE "Color\.(FromArgb|[A-Z][a-z]+)|ColorTranslator|new Font\(" TatakPinoy/Forms --include=*.cs` hits only `Theme.cs`, `BadgeLabel.cs` and Designer files.
+- [x] 1.4 Add `Forms/ImageFiles.TryLoad(fullPath)`, which returns a copied `Bitmap` or null without locking the file. Add `Forms/Dialogs.ShowImage(owner, fullPath, caption)`: Zoom inside 900 × 700, the caption, [Close], and Esc closes; a missing file shows "Image file not found". Verify by hand from a temporary call that a seeded proof image opens and a missing path shows the text.
+- [x] 1.5 Update the docs to match design.md:
   - `docs/flows/US-01-verify-my-brand.md` assumptions: the DTI no. and BIR COR no. allow at most 30 characters, not 50;
   - `docs/adr/0006-logic-classes-outside-the-forms.md`: the additions listed in design.md §9, with a dated 2026-11-30 note;
   - `docs/ui-guidelines.md` Section 3: Theme's format helpers call `Rules/DisplayFormat`.
