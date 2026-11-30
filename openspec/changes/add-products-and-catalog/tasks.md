@@ -91,7 +91,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 3. Ratings and review data (spec: product-reviews)
 
-- [ ] 3.1 Write `Tests/Rules/ProductRatingsTests` first:
+- [x] 3.1 Write `Tests/Rules/ProductRatingsTests` first:
   - two buyers rating 4 and 5 give 4.5 and 2 buyers;
   - a buyer's newer review replaces their older one (2 then 5, plus another buyer's 4, gives 4.5 and 2 buyers);
   - the Delivery rating is ignored;
@@ -102,7 +102,7 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - `EarlierReviewIds` holds exactly the non-latest reviews.
 
   Then add `Rules/ProductRatings`, `ReviewFact` and `RatingSummary` (design.md §2). Verify the tests pass.
-- [ ] 3.2 Write `Tests/Data/ReviewRepositoryTests` first, inserting a buyer, a Completed order with items and reviews per test:
+- [x] 3.2 Write `Tests/Data/ReviewRepositoryTests` first, inserting a buyer, a Completed order with items and reviews per test:
   - `ListFacts` returns each review's five fields;
   - `ListForProduct` returns only that product's reviews, newest first, with both ratings, the text, the date and the Seller reply, and no email or phone column.
 
