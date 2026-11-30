@@ -1,0 +1,205 @@
+using TatakPinoy.Rules;
+
+namespace TatakPinoy.Tests.Rules;
+
+/// <summary>
+/// Every field check and its exact message from the user-accounts and brand-verification specs.
+/// Expected texts are copied from the specs, never from InputChecks itself.
+/// </summary>
+public class InputChecksTests
+{
+    // --- Messages: the user-accounts spec's exact text ---
+
+    [Fact]
+    public void Account_messages_match_the_spec()
+    {
+        Assert.Equal("Enter your full name.", InputChecks.EnterFullName);
+        Assert.Equal("Enter your email.", InputChecks.EnterEmail);
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.EmailFormat);
+        Assert.Equal("An account with this email already exists.", InputChecks.EmailTaken);
+        Assert.Equal("Use at least 8 characters.", InputChecks.PasswordTooShort);
+        Assert.Equal("The passwords don't match.", InputChecks.PasswordsDiffer);
+        Assert.Equal("Enter your mobile number.", InputChecks.EnterPhone);
+        Assert.Equal("Enter a mobile number like 0917 123 4567.", InputChecks.PhoneFormat);
+        Assert.Equal("Account created. Log in to continue.", InputChecks.AccountCreated);
+    }
+
+    [Fact]
+    public void Login_messages_match_the_spec()
+    {
+        Assert.Equal("Enter your password.", InputChecks.EnterPassword);
+        Assert.Equal("Wrong email or password.", InputChecks.WrongLogin);
+    }
+
+    // --- Messages: the brand-verification spec's exact text ---
+
+    [Fact]
+    public void Brand_field_messages_match_the_spec()
+    {
+        Assert.Equal("Enter the brand name.", InputChecks.EnterBrandName);
+        Assert.Equal("Enter the owner's name.", InputChecks.EnterOwnerName);
+        Assert.Equal("Pick a province.", InputChecks.PickProvince);
+        Assert.Equal("Write your brand's story.", InputChecks.WriteStory);
+        Assert.Equal("Enter the DTI business name no.", InputChecks.EnterDtiBnNo);
+        Assert.Equal("Enter the BIR COR no.", InputChecks.EnterBirCorNo);
+        Assert.Equal("Choose a proof image.", InputChecks.ChooseProof);
+        Assert.Equal("Choose a sample owner-ID image.", InputChecks.ChooseOwnerId);
+    }
+
+    [Fact]
+    public void Unreadable_image_message_matches_the_spec() =>
+        Assert.Equal("Choose a PNG or JPG image.", InputChecks.ChooseImage);
+
+    [Fact]
+    public void DTI_no_of_31_characters_is_too_long() =>
+        Assert.Equal("Use at most 30 characters.",
+            InputChecks.Text(new string('1', 31), FieldLimits.DtiBnNo, InputChecks.EnterDtiBnNo));
+
+    [Fact]
+    public void Brand_save_outcome_messages_match_the_spec()
+    {
+        Assert.Equal("Your brand's status changed while you were editing. Nothing was saved.",
+            InputChecks.BrandStatusChanged);
+        Assert.Equal("Your brand couldn't be saved. Nothing was changed.", InputChecks.BrandSaveFailed);
+    }
+
+    [Fact]
+    public void Database_failure_messages_match_the_specs()
+    {
+        Assert.Equal("Couldn't log in. Try again.", InputChecks.LogInFailed);
+        Assert.Equal("Couldn't create your account. Try again.", InputChecks.SignUpFailed);
+        Assert.Equal("Couldn't load your brand. Select the Brand tab again to retry.", InputChecks.BrandLoadFailed);
+        Assert.Equal("Couldn't load the Pending brands. Select the Pending brands tab again to retry.",
+            InputChecks.PendingLoadFailed);
+    }
+
+    [Fact]
+    public void Decision_outcomes_name_the_brand()
+    {
+        Assert.Equal("Habi & Co. approved.", InputChecks.Decided(BrandDecision.Approve, "Habi & Co."));
+        Assert.Equal("Habi & Co. rejected.", InputChecks.Decided(BrandDecision.Reject, "Habi & Co."));
+        Assert.Equal("Couldn't approve Habi & Co. Try again.", InputChecks.DecisionFailed(BrandDecision.Approve, "Habi & Co."));
+        Assert.Equal("Couldn't reject Habi & Co. Try again.", InputChecks.DecisionFailed(BrandDecision.Reject, "Habi & Co."));
+        Assert.Equal("Couldn't approve Kalinaw. Try again.", InputChecks.DecisionFailed(BrandDecision.Approve, "Kalinaw"));
+    }
+
+    [Fact]
+    public void Admin_decision_messages_match_the_spec()
+    {
+        Assert.Equal("Enter a reason for rejecting this brand.", InputChecks.EnterRejectReason);
+        Assert.Equal("This brand is no longer Pending. The list has been refreshed.", InputChecks.NoLongerPending);
+    }
+
+    // --- Text ---
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Text_blank_or_spaces_only_gives_the_blank_message(string? value) =>
+        Assert.Equal("Enter your full name.", InputChecks.Text(value, 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_exactly_at_the_limit_passes() =>
+        Assert.Null(InputChecks.Text(new string('a', 100), 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_one_over_the_limit_names_the_limit() =>
+        Assert.Equal("Use at most 100 characters.",
+            InputChecks.Text(new string('a', 101), 100, InputChecks.EnterFullName));
+
+    [Fact]
+    public void Text_is_measured_after_trimming() =>
+        Assert.Null(InputChecks.Text("  " + new string('a', 100) + "  ", 100, InputChecks.EnterFullName));
+
+    // --- Email ---
+
+    [Theory]
+    [InlineData("ana.cruz@")]
+    [InlineData("ana cruz@x.com")]
+    [InlineData("ana.cruz@example")]
+    [InlineData("Ana <ana@x.com>")]
+    public void Email_in_a_bad_format_fails(string value) =>
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.Email(value));
+
+    [Theory]
+    [InlineData("ana.cruz@example.com")]
+    [InlineData("  ana.cruz@example.com  ")]
+    public void Email_in_a_good_format_passes(string value) =>
+        Assert.Null(InputChecks.Email(value));
+
+    [Fact]
+    public void Email_blank_asks_for_one() =>
+        Assert.Equal("Enter your email.", InputChecks.Email("  "));
+
+    [Fact]
+    public void Email_of_254_characters_passes_and_255_fails()
+    {
+        string Of(int length) => new string('a', length - "@example.com".Length) + "@example.com";
+
+        Assert.Null(InputChecks.Email(Of(254)));
+        Assert.Equal("Enter an email like ana@example.com.", InputChecks.Email(Of(255)));
+    }
+
+    // --- Password ---
+
+    [Fact]
+    public void Password_of_7_characters_is_too_short_and_8_passes()
+    {
+        Assert.Equal("Use at least 8 characters.", InputChecks.Password("Demo12!"));
+        Assert.Null(InputChecks.Password("Demo123!"));
+    }
+
+    [Fact]
+    public void Blank_password_is_too_short() =>
+        Assert.Equal("Use at least 8 characters.", InputChecks.Password(""));
+
+    [Fact]
+    public void Password_of_128_characters_passes_and_129_fails()
+    {
+        Assert.Null(InputChecks.Password(new string('a', 128)));
+        Assert.Equal("Use at most 128 characters.", InputChecks.Password(new string('a', 129)));
+    }
+
+    [Fact]
+    public void Password_is_not_trimmed() =>
+        Assert.Null(InputChecks.Password("  Demo1  "));
+
+    [Fact]
+    public void Different_confirmation_does_not_match() =>
+        Assert.Equal("The passwords don't match.", InputChecks.PasswordConfirm("Demo123!", "Demo123?"));
+
+    [Fact]
+    public void Same_confirmation_matches() =>
+        Assert.Null(InputChecks.PasswordConfirm("Demo123!", "Demo123!"));
+
+    // --- Phone ---
+
+    [Theory]
+    [InlineData("0917 123 4567")]
+    [InlineData("+63-917-123-4567")]
+    [InlineData("09171234567")]
+    [InlineData(" +639171234567 ")]
+    public void Mobile_numbers_normalize_to_09_and_nine_digits(string value)
+    {
+        Assert.Equal("09171234567", InputChecks.NormalizePhone(value));
+        Assert.Null(InputChecks.Phone(value));
+    }
+
+    [Theory]
+    [InlineData("(02) 8123 4567")]
+    [InlineData("0917123456")]
+    [InlineData("091712345678")]
+    [InlineData("+63 2 8123 4567")]
+    [InlineData("09１７１２３４５６７")] // full-width digits, as an IME types them
+    [InlineData("09171234567\n")]
+    public void Other_numbers_are_refused(string value)
+    {
+        Assert.Null(InputChecks.NormalizePhone(value));
+        Assert.Equal("Enter a mobile number like 0917 123 4567.", InputChecks.Phone(value));
+    }
+
+    [Fact]
+    public void Blank_phone_asks_for_one() =>
+        Assert.Equal("Enter your mobile number.", InputChecks.Phone(" "));
+}
