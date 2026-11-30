@@ -39,9 +39,10 @@ public sealed class BrandRepository(string connectionString)
                                 BirCorNo, ProofImagePath, OwnerIdImagePath, Status, StatusReason, SubmittedAt)
             OUTPUT INSERTED.BrandId
             VALUES (@seller, @brandName, @ownerName, @province, @region, @story, @logo, @dti,
-                    @bir, @proof, @ownerId, N'Pending', NULL, @now)
+                    @bir, @proof, @ownerId, @pending, NULL, @now)
             """, connection);
         command.Parameters.Add("@seller", SqlDbType.Int).Value = sellerUserId;
+        command.Parameters.Add("@pending", SqlDbType.NVarChar).Value = BrandStatus.Pending.ToString();
         AddProfile(command, profile);
         command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
 
@@ -68,11 +69,12 @@ public sealed class BrandRepository(string connectionString)
             SET BrandName = @brandName, OwnerName = @ownerName, Province = @province, Region = @region,
                 Story = @story, LogoPath = @logo, DtiBnNo = @dti, BirCorNo = @bir,
                 ProofImagePath = @proof, OwnerIdImagePath = @ownerId
-                {(save.IsSubmission ? ", Status = N'Pending', SubmittedAt = @now, StatusReason = NULL" : "")}
+                {(save.IsSubmission ? ", Status = @pending, SubmittedAt = @now, StatusReason = NULL" : "")}
             WHERE BrandId = @id AND Status = @expected
             """, connection);
         command.Parameters.Add("@id", SqlDbType.Int).Value = brandId;
         command.Parameters.Add("@expected", SqlDbType.NVarChar).Value = expected.ToString();
+        command.Parameters.Add("@pending", SqlDbType.NVarChar).Value = BrandStatus.Pending.ToString();
         AddProfile(command, profile);
         command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
         return command.ExecuteNonQuery() == 1;
@@ -83,7 +85,8 @@ public sealed class BrandRepository(string connectionString)
     {
         using var connection = Open();
         using var command = new SqlCommand(
-            $"SELECT {Columns} FROM Brands WHERE Status = N'Pending' ORDER BY SubmittedAt, BrandId", connection);
+            $"SELECT {Columns} FROM Brands WHERE Status = @pending ORDER BY SubmittedAt, BrandId", connection);
+        command.Parameters.Add("@pending", SqlDbType.NVarChar).Value = BrandStatus.Pending.ToString();
         using var reader = command.ExecuteReader();
         var brands = new List<Brand>();
         while (reader.Read())

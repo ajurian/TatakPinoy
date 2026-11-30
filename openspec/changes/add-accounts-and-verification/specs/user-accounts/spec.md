@@ -33,7 +33,7 @@ When Seller is selected, the sign-up form SHALL show the note "After you sign up
 - **THEN** the Seller note is hidden
 
 ### Requirement: Sign-up fields are checked before saving
-Sign-up SHALL trim every field except the passwords and check them when [Sign up] is clicked. The email SHALL also be checked when the user leaves the email field. Each failure SHALL show its message beside the field, keep everything typed, move focus to the first failing field and save nothing (NFR-06).
+Sign-up SHALL trim every field except the passwords and check them when [Sign up] is clicked. A non-blank email SHALL also be checked when the user leaves the email field; a blank one is reported only by [Sign up], so passing through the field shows no error before anything is typed. Each failure SHALL show its message beside the field, keep everything typed, move focus to the first failing field and save nothing (NFR-06).
 
 #### Scenario: Each rule has its message
 - **WHEN** a field breaks one of these rules on [Sign up]
@@ -59,6 +59,10 @@ Sign-up SHALL trim every field except the passwords and check them when [Sign up
 #### Scenario: Bad email format on leaving the field
 - **WHEN** someone types "ana.cruz@" in the email field and moves to the next field
 - **THEN** "Enter an email like ana@example.com." shows beside the email
+
+#### Scenario: Blank email on leaving the field
+- **WHEN** someone tabs through the empty email field
+- **THEN** no error shows beside the email until [Sign up] is clicked
 
 #### Scenario: Email already used
 - **GIVEN** an account exists for "ana.cruz@example.com"
@@ -92,6 +96,18 @@ Sign-up SHALL accept a Philippine mobile number written as "09" plus 9 digits or
 #### Scenario: Landline refused
 - **WHEN** the phone is "(02) 8123 4567"
 - **THEN** "Enter a mobile number like 0917 123 4567." shows beside the phone
+
+#### Scenario: Full-width digits refused
+- **WHEN** the phone is "09" followed by nine full-width digits, as an IME types them
+- **THEN** "Enter a mobile number like 0917 123 4567." shows beside the phone
+
+### Requirement: A database failure during sign-up or login keeps the entries
+If the database can't be reached when [Sign up] or [Log in] is clicked, the form SHALL show a red status line and keep every entry, so trying again is one click (ui-guidelines Section 11.3). Sign-up SHALL show "Couldn't create your account. Try again." and create nothing. Login SHALL show "Couldn't log in. Try again." and open no main form.
+
+#### Scenario: Database down at login
+- **GIVEN** SQL Server stops after the app started
+- **WHEN** someone clicks [Log in] with an email and password
+- **THEN** "Couldn't log in. Try again." shows in red, both fields keep their text and the login form stays open
 
 ### Requirement: Passwords are stored only as hashes
 Sign-up SHALL store the password only as its PBKDF2 hash and salt (FR-03, NFR-04). No table or file SHALL hold the plain password. Account rows SHALL be written with parameterized SQL only.

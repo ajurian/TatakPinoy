@@ -37,6 +37,7 @@ public partial class BrandProfileForm : Form
         Theme.StyleSurface(this);
         Theme.StyleTitle(lblTitle);
         Theme.StyleTinted(lblRejected, Theme.Error, Theme.ErrorTint);
+        lblRejected.UseMnemonic = false; // the admin's reason may contain "&"
         Theme.StyleHelp(lblOwnerNameHelp);
         Theme.StyleMuted(lblLegend);
         lblOwnerIdDemo.Font = Theme.BodyBold;

@@ -87,6 +87,7 @@ partial class PendingBrandsTab
         lblStatus.Name = "lblStatus";
         lblStatus.Size = new Size(1000, 28);
         lblStatus.TextAlign = ContentAlignment.MiddleLeft;
+        lblStatus.UseMnemonic = false;
         //
         // lblEmpty
         //

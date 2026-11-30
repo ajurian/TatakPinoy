@@ -63,6 +63,7 @@ partial class BrandTab
         lblProofImage = new Label();
         lblOwnerIdImageCaption = new Label();
         lblOwnerIdImage = new Label();
+        lblStatus = new Label();
         layoutEmpty.SuspendLayout();
         layoutBrand.SuspendLayout();
         flowStatus.SuspendLayout();
@@ -454,12 +455,23 @@ partial class BrandTab
         lblOwnerIdImage.MaximumSize = new Size(640, 0);
         lblOwnerIdImage.Name = "lblOwnerIdImage";
         //
+        // lblStatus
+        //
+        lblStatus.AutoSize = false;
+        lblStatus.Dock = DockStyle.Top;
+        lblStatus.Margin = new Padding(0);
+        lblStatus.Name = "lblStatus";
+        lblStatus.Size = new Size(1000, 28);
+        lblStatus.TextAlign = ContentAlignment.MiddleLeft;
+        lblStatus.Visible = false;
+        //
         // BrandTab
         //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         Controls.Add(layoutBrand);
         Controls.Add(layoutEmpty);
+        Controls.Add(lblStatus);
         Name = "BrandTab";
         Size = new Size(1000, 640);
         layoutEmpty.ResumeLayout(false);
@@ -525,4 +537,5 @@ partial class BrandTab
     private Label lblProofImage;
     private Label lblOwnerIdImageCaption;
     private Label lblOwnerIdImage;
+    private Label lblStatus;
 }

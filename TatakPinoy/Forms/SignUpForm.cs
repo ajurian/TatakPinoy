@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
 using TatakPinoy.Rules;
@@ -33,6 +34,7 @@ public partial class SignUpForm : Form
         Theme.StyleSecondary(btnCancel);
         foreach (var (field, error) in _fields.Values)
             Theme.ShowFieldError(error, field, null);
+        lblStatus.Text = "";
         ActiveControl = txtFullName;
     }
 
@@ -70,9 +72,16 @@ public partial class SignUpForm : Form
         btnSignUp.Enabled = false;
         UseWaitCursor = true;
         Cursor.Current = Cursors.WaitCursor;
+        lblStatus.Text = "";
         try
         {
             result = _accounts.SignUp(input, DateTime.Now);
+        }
+        catch (SqlException)
+        {
+            // Every entry stays, so trying again is one click.
+            Theme.ShowStatus(lblStatus, InputChecks.SignUpFailed, failed: true);
+            return;
         }
         finally
         {

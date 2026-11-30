@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
 using TatakPinoy.Rules;
@@ -47,13 +48,27 @@ public partial class PendingBrandsTab : UserControl
         _service = new BrandService(config.ConnectionString, _images);
     }
 
-    /// <summary>Reloads the Pending list and selects the oldest brand (US02-D1).</summary>
-    public void LoadPending()
+    /// <summary>
+    /// Reloads the Pending list and selects the oldest brand (US02-D1). Returns false, with the red
+    /// status line, when the database couldn't be read.
+    /// </summary>
+    public bool LoadPending()
     {
         if (_brands is null)
-            return;
+            return false;
 
-        var pending = _brands.ListPending();
+        IReadOnlyList<Brand> pending;
+        try
+        {
+            pending = _brands.ListPending();
+        }
+        catch (SqlException)
+        {
+            // The list keeps its last rows; the red line says so.
+            Theme.ShowStatus(lblStatus, InputChecks.PendingLoadFailed, failed: true);
+            return false;
+        }
+        lblStatus.Text = "";
         dgvPending.SelectionChanged -= dgvPending_SelectionChanged;
         dgvPending.Rows.Clear();
         foreach (var brand in pending)
@@ -72,6 +87,7 @@ public partial class PendingBrandsTab : UserControl
             dgvPending.Rows[0].Selected = true;
         }
         ShowDetail(pending.Count > 0 ? pending[0] : null);
+        return true;
     }
 
     private void dgvPending_SelectionChanged(object? sender, EventArgs e) =>
@@ -112,7 +128,7 @@ public partial class PendingBrandsTab : UserControl
         Dialogs.ShowImage(FindForm()!, _images!.Resolve(_selected!.OwnerIdImagePath), "Owner-ID image");
 
     // US02-P1: any text in the reason box is ignored.
-    private void btnApprove_Click(object? sender, EventArgs e) => Decide(BrandDecision.Approve, null, "approved");
+    private void btnApprove_Click(object? sender, EventArgs e) => Decide(BrandDecision.Approve, null);
 
     // US02-D2: a blank reason shows its error beside the box and changes nothing.
     private void btnReject_Click(object? sender, EventArgs e)
@@ -123,16 +139,27 @@ public partial class PendingBrandsTab : UserControl
             txtReason.Focus();
             return;
         }
-        Decide(BrandDecision.Reject, txtReason.Text, "rejected");
+        Decide(BrandDecision.Reject, txtReason.Text);
     }
 
-    private void Decide(BrandDecision decision, string? reason, string pastTense)
+    private void Decide(BrandDecision decision, string? reason)
     {
         if (_selected is null)
             return;
 
         var brand = _selected;
-        var result = _service!.Decide(brand.BrandId, BrandStatus.Pending, decision, reason, DateTime.Now);
+        BrandDecisionResult result;
+        try
+        {
+            result = _service!.Decide(brand.BrandId, BrandStatus.Pending, decision, reason, DateTime.Now);
+        }
+        catch (SqlException)
+        {
+            // Nothing was stored: the brand stays selected with the reason kept.
+            Theme.ShowStatus(lblStatus, InputChecks.DecisionFailed(decision, brand.BrandName), failed: true);
+            return;
+        }
+
         if (result is BrandDecisionResult.StatusChanged)
         {
             lblStatus.Text = "";
@@ -147,7 +174,10 @@ public partial class PendingBrandsTab : UserControl
             return;
         }
 
-        LoadPending();
-        Theme.ShowStatus(lblStatus, $"{brand.BrandName} {pastTense}.", failed: false);
+        var decided = InputChecks.Decided(decision, brand.BrandName);
+        if (LoadPending())
+            Theme.ShowStatus(lblStatus, decided, failed: false);
+        else
+            Theme.ShowStatus(lblStatus, $"{decided} {InputChecks.PendingLoadFailed}", failed: true);
     }
 }

@@ -55,6 +55,7 @@ public class MainForm : Form
         lblUserName.AutoSize = true;
         lblUserName.Anchor = AnchorStyles.Right;
         lblUserName.Name = "lblUserName";
+        lblUserName.UseMnemonic = false; // a name like "Santos & Sons" keeps its "&"
         lblUserName.Margin = new Padding(Theme.Space2, 0, Theme.Space2, 0);
 
         // RightToLeft: the first control added sits rightmost, so [Log out] is the corner.

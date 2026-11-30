@@ -181,6 +181,16 @@ The Brand tab SHALL reload the Seller's Brand when SellerMainForm opens, when th
 - **WHEN** the Brand tab loads
 - **THEN** it shows "✔ Verified Filipino-Owned", its approval time and [Edit brand]
 
+#### Scenario: An ampersand shows as typed
+- **GIVEN** a Brand named "Habi & Co." rejected with the reason "Proof & ID unreadable"
+- **WHEN** the Brand tab loads
+- **THEN** both show with their "&", not as an underlined letter
+
+#### Scenario: Database unreachable on load
+- **GIVEN** the database stops responding after the Seller logged in
+- **WHEN** the Brand tab reloads
+- **THEN** a red line says "Couldn't load your brand. Select the Brand tab again to retry." and whatever the tab showed before stays
+
 ### Requirement: The owner-ID image is visible only to the Admin
 After the owner-ID image is saved, the Seller SHALL never see it again. The Brand tab summary and the brand profile form SHALL show "Uploaded — only the admin can view it" in its place (NFR-05). Only the Admin's Pending brands tab SHALL display it.
 
@@ -274,6 +284,14 @@ Approve and Reject SHALL change the Brand only if it is still Pending at the mom
 - **GIVEN** the Admin's list shows a Brand that is no longer Pending in the database
 - **WHEN** the Admin clicks Approve
 - **THEN** that message shows, the Brand is unchanged and the list reloads
+
+### Requirement: A database failure on the Pending brands tab keeps the Admin's place
+If the Pending list can't be read, the tab SHALL keep its last rows and show "Couldn't load the Pending brands. Select the Pending brands tab again to retry." in red. If a decision can't be stored, the Brand SHALL stay selected with the reason kept, and the status line SHALL say "Couldn't approve <brand name>. Try again." or "Couldn't reject <brand name>. Try again." in red (ui-guidelines Section 11.3).
+
+#### Scenario: Database unreachable on approve
+- **GIVEN** a Pending Brand "Kalinaw" is selected and the database stops responding
+- **WHEN** the Admin clicks [Approve Kalinaw]
+- **THEN** "Couldn't approve Kalinaw. Try again." shows in red, the Brand stays selected and nothing changes
 
 ### Requirement: Brand status changes follow the Section 5 rules
 Only these Brand status changes SHALL be allowed (SRS Section 5): a Seller's Submission takes a new, Pending or Rejected Brand, or an Approved Brand with a changed Verified field, to Pending. The Admin takes Pending to Approved or Rejected, Approved to Suspended and Suspended to Approved. Rejecting, suspending and reinstating SHALL each require a reason. Approving SHALL clear the reason.

@@ -64,6 +64,26 @@ public class InputChecksTests
     }
 
     [Fact]
+    public void Database_failure_messages_match_the_specs()
+    {
+        Assert.Equal("Couldn't log in. Try again.", InputChecks.LogInFailed);
+        Assert.Equal("Couldn't create your account. Try again.", InputChecks.SignUpFailed);
+        Assert.Equal("Couldn't load your brand. Select the Brand tab again to retry.", InputChecks.BrandLoadFailed);
+        Assert.Equal("Couldn't load the Pending brands. Select the Pending brands tab again to retry.",
+            InputChecks.PendingLoadFailed);
+    }
+
+    [Fact]
+    public void Decision_outcomes_name_the_brand()
+    {
+        Assert.Equal("Habi & Co. approved.", InputChecks.Decided(BrandDecision.Approve, "Habi & Co."));
+        Assert.Equal("Habi & Co. rejected.", InputChecks.Decided(BrandDecision.Reject, "Habi & Co."));
+        Assert.Equal("Couldn't approve Habi & Co. Try again.", InputChecks.DecisionFailed(BrandDecision.Approve, "Habi & Co."));
+        Assert.Equal("Couldn't reject Habi & Co. Try again.", InputChecks.DecisionFailed(BrandDecision.Reject, "Habi & Co."));
+        Assert.Equal("Couldn't approve Kalinaw. Try again.", InputChecks.DecisionFailed(BrandDecision.Approve, "Kalinaw"));
+    }
+
+    [Fact]
     public void Admin_decision_messages_match_the_spec()
     {
         Assert.Equal("Enter a reason for rejecting this brand.", InputChecks.EnterRejectReason);
@@ -171,6 +191,8 @@ public class InputChecksTests
     [InlineData("0917123456")]
     [InlineData("091712345678")]
     [InlineData("+63 2 8123 4567")]
+    [InlineData("09１７１２３４５６７")] // full-width digits, as an IME types them
+    [InlineData("09171234567\n")]
     public void Other_numbers_are_refused(string value)
     {
         Assert.Null(InputChecks.NormalizePhone(value));

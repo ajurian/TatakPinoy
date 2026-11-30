@@ -41,6 +41,22 @@ public static partial class InputChecks
     public const string EnterRejectReason = "Enter a reason for rejecting this brand.";
     public const string NoLongerPending = "This brand is no longer Pending. The list has been refreshed.";
 
+    // --- Database failures that leave the user on the same screen (ui-guidelines Section 11.3) ---
+    public const string LogInFailed = "Couldn't log in. Try again.";
+    public const string SignUpFailed = "Couldn't create your account. Try again.";
+    public const string BrandLoadFailed = "Couldn't load your brand. Select the Brand tab again to retry.";
+    public const string PendingLoadFailed =
+        "Couldn't load the Pending brands. Select the Pending brands tab again to retry.";
+
+    /// <summary>"Habi Co. approved." or "Habi Co. rejected.": the status line after a decision.</summary>
+    public static string Decided(BrandDecision decision, string brandName) =>
+        $"{brandName} {(decision == BrandDecision.Approve ? "approved" : "rejected")}.";
+
+    /// <summary>"Couldn't approve Habi Co. Try again." when the decision couldn't be stored.</summary>
+    public static string DecisionFailed(BrandDecision decision, string brandName) =>
+        $"Couldn't {(decision == BrandDecision.Approve ? "approve" : "reject")} " +
+        $"{(brandName.EndsWith('.') ? brandName : brandName + ".")} Try again.";
+
     /// <summary>"Use at most N characters."</summary>
     public static string TooLong(int maxLength) => $"Use at most {maxLength} characters.";
 
@@ -105,9 +121,10 @@ public static partial class InputChecks
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
     private static partial Regex EmailPattern();
 
-    [GeneratedRegex(@"^09\d{9}$")]
+    // [0-9], not \d: \d also matches full-width and other Unicode digits. \z, not $: $ allows a trailing \n.
+    [GeneratedRegex(@"^09[0-9]{9}\z")]
     private static partial Regex LocalMobile();
 
-    [GeneratedRegex(@"^\+639\d{9}$")]
+    [GeneratedRegex(@"^\+639[0-9]{9}\z")]
     private static partial Regex InternationalMobile();
 }

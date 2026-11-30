@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
 using TatakPinoy.Rules;
@@ -22,6 +23,7 @@ public partial class BrandTab : UserControl
     private BrandService? _service;
     private ImageStore? _images;
     private Brand? _brand;
+    private bool _loaded;
 
     public BrandTab()
     {
@@ -43,6 +45,9 @@ public partial class BrandTab : UserControl
                      lblStoryCaption, lblDtiBnNoCaption, lblBirCorNoCaption, lblProofImageCaption, lblOwnerIdImageCaption,
                  })
             Theme.StyleMuted(caption);
+        // These show what the Seller and the admin typed: a "&" there is text, not a mnemonic.
+        foreach (var label in new[] { lblReason, lblBrandName, lblOwnerName, lblProvince, lblStory, lblDtiBnNo, lblBirCorNo })
+            label.UseMnemonic = false;
     }
 
     /// <summary>Connects the tab to the logged-in Seller. SellerMainForm calls it once.</summary>
@@ -59,7 +64,21 @@ public partial class BrandTab : UserControl
     {
         if (_brands is null)
             return;
-        _brand = _brands.FindBySeller(_sellerUserId);
+        try
+        {
+            _brand = _brands.FindBySeller(_sellerUserId);
+        }
+        catch (SqlException)
+        {
+            // Keep whatever the tab showed; a first load that fails shows only the red line.
+            lblStatus.Visible = true;
+            Theme.ShowStatus(lblStatus, InputChecks.BrandLoadFailed, failed: true);
+            if (!_loaded)
+                layoutEmpty.Visible = layoutBrand.Visible = false;
+            return;
+        }
+        _loaded = true;
+        lblStatus.Visible = false;
         ShowBrand(_brand);
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
 using TatakPinoy.Rules;
@@ -82,6 +83,12 @@ public partial class LoginForm : Form
         try
         {
             user = _accounts.LogIn(txtEmail.Text, txtPassword.Text);
+        }
+        catch (SqlException)
+        {
+            // Both entries stay, so trying again is one click.
+            Theme.ShowStatus(lblStatus, InputChecks.LogInFailed, failed: true);
+            return;
         }
         finally
         {

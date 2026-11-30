@@ -46,6 +46,7 @@ partial class SignUpForm
         rdoBuyer = new RadioButton();
         rdoSeller = new RadioButton();
         lblSellerNote = new Label();
+        lblStatus = new Label();
         flowFooter = new FlowLayoutPanel();
         btnSignUp = new Button();
         btnCancel = new Button();
@@ -79,7 +80,9 @@ partial class SignUpForm
         layoutFields.Controls.Add(lblRole, 0, 6);
         layoutFields.Controls.Add(flowRole, 1, 6);
         layoutFields.Controls.Add(lblSellerNote, 1, 7);
+        layoutFields.Controls.Add(lblStatus, 1, 8);
         layoutFields.SetColumnSpan(lblTitle, 3);
+        layoutFields.SetColumnSpan(lblStatus, 2);
         layoutFields.Dock = DockStyle.Fill;
         layoutFields.Name = "layoutFields";
         layoutFields.Padding = new Padding(16, 16, 16, 0);
@@ -301,6 +304,14 @@ partial class SignUpForm
         lblSellerNote.Text = "After you sign up, log in and set up your brand. Buyers see your products only after the admin verifies it. One account runs one brand.";
         lblSellerNote.Visible = false;
         //
+        // lblStatus
+        //
+        lblStatus.AutoSize = true;
+        lblStatus.Margin = new Padding(0, 8, 8, 4);
+        lblStatus.MaximumSize = new Size(640, 0);
+        lblStatus.Name = "lblStatus";
+        lblStatus.TabIndex = 19;
+        //
         // flowFooter
         //
         flowFooter.AutoSize = true;
@@ -381,6 +392,7 @@ partial class SignUpForm
     private RadioButton rdoBuyer;
     private RadioButton rdoSeller;
     private Label lblSellerNote;
+    private Label lblStatus;
     private FlowLayoutPanel flowFooter;
     private Button btnSignUp;
     private Button btnCancel;
