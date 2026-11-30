@@ -147,6 +147,13 @@ A blank email SHALL show "Enter your email." and a blank password "Enter your pa
 - **WHEN** [Log in] is clicked with both fields blank
 - **THEN** "Enter your email." shows beside the email and "Enter your password." beside the password
 
+### Requirement: Both login failures take equally long
+Login SHALL run the password check even when no account has the email, so refusing an unknown email takes about as long as refusing a wrong password. How long login takes SHALL NOT reveal which emails have accounts (NFR-04).
+
+#### Scenario: Unknown email still runs the password check
+- **WHEN** someone logs in with "nobody@example.com"
+- **THEN** a full password hash is computed before "Wrong email or password." shows, the same as for a wrong password
+
 ### Requirement: Every main form can log out
 BuyerMainForm, SellerMainForm and AdminMainForm SHALL each have [Log out] at the top-right of their header (FR-04). It SHALL close the main form, discard any unsaved entries and show the login form with its fields and messages cleared.
 

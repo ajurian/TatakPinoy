@@ -197,6 +197,20 @@ If copying an image or writing the Brand fails, the form SHALL show "Your brand 
 - **WHEN** the Seller submits
 - **THEN** that message shows, the form stays open with the entries kept, and the Brand is unchanged
 
+### Requirement: A save from an out-of-date form changes nothing
+A Seller's save SHALL apply only if the Brand status is still the one the form loaded, and a first submission only if the Seller still has no Brand. Otherwise it SHALL change nothing, keep no copied images, show "Your brand's status changed while you were editing. Nothing was saved.", close the form and reload the Brand tab.
+
+#### Scenario: Admin decided while the Seller was editing
+- **GIVEN** the Seller opened [Edit brand] on a Pending Brand
+- **AND** the Admin approved it meanwhile, in another copy of the app
+- **WHEN** the Seller clicks [Submit for verification]
+- **THEN** that message shows, the Brand stays Approved and the Brand tab shows the badge
+
+#### Scenario: First submission sent twice
+- **GIVEN** the same new Seller has the set-up form open in two copies of the app
+- **WHEN** they submit in one copy and then in the other
+- **THEN** the second shows that message, and the Seller still has exactly one Brand
+
 ### Requirement: The Admin sees Pending brands oldest first
 AdminMainForm SHALL open on the Pending brands tab. It SHALL list every Pending Brand by brand name, owner name, province and submission time (yyyy-MM-dd HH:mm), oldest submission first, with the first row selected. With none Pending, it SHALL show "No brands are waiting for verification."
 

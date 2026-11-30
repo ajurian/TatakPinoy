@@ -11,7 +11,17 @@ The app so far is a database, a seed and rule classes behind an empty LoginForm:
 - **Brand profile (FR-05, FR-09).** On SellerMainForm's Brand tab, the Seller sees their Brand status (no brand, Pending, Rejected, Approved or Suspended) and opens BrandProfileForm. There they submit, resubmit or edit the brand: brand name, owner name, province (the region is filled in from it), story, optional logo, DTI no., BIR COR no., proof image and sample owner-ID image. Images are copied into the app's Images folder (NFR-12). Editing a Verified field of an Approved brand asks for confirmation and sends the brand back to Pending. While Suspended, only the story and logo can be edited.
 - **Admin decision (FR-06, FR-07).** AdminMainForm's Pending brands tab lists Pending brands, oldest first, with the proof and owner-ID images (full size on request). The Admin approves, or rejects with a required reason. Both updates are guarded on `Status = 'Pending'`.
 - **Badge (FR-08).** A shared "✔ Verified Filipino-Owned" badge control shows exactly when a brand is Approved. In this change it appears on the Seller's Brand tab. Change 3 puts it on product cards, the product page and the brand page.
-- **New logic and data classes:** `BrandStatusRules` (ADR-0006) and a small `InputChecks` rule class for field checks (required and length, email, PH mobile phone, password), both unit tested. `UserRepository` and `BrandRepository` with integration tests.
+- **New logic and data classes, so the forms stay thin:**
+  - rule classes, unit tested:
+    - `BrandStatusRules` (ADR-0006, plus `ChangedFields`, `IsVerified` and `DescribeChanges` for the re-verification dialog);
+    - `InputChecks` and `FieldLimits` for every field check and its exact message;
+    - `DisplayFormat` for money, date and rating text;
+  - `UserRepository` and `BrandRepository`;
+  - `AccountService` (sign up; log in, including a dummy hash for unknown emails so both login failures take equally long);
+  - `BrandService` (save the profile with its images; the Admin's decisions).
+
+  The repositories and services get integration tests.
+- **Stale forms change nothing.** A Seller's save applies only if the Brand status is still what the form loaded, and the Admin's decisions only if the brand is still Pending.
 - **Shared UI foundation:** the `Theme` class, `BadgeLabel`, `Dialogs.ShowImage` and the csproj font and DPI settings from `docs/ui-guidelines.md` Section 2, which every later form uses.
 - **Main-form shells:** BuyerMainForm (header with the user's name and [Log out]; the catalog comes in change 3), SellerMainForm (Brand tab built; Products, Orders, Reviews and Dashboard tabs are placeholders) and AdminMainForm (Pending brands tab built; Reports and Summary are placeholders).
 
@@ -39,10 +49,16 @@ None. `password-hashing`, `image-storage` and `philippine-regions` are reused as
 ## Impact
 
 - **New code in `TatakPinoy`:**
-  - `Rules/BrandStatusRules.cs` and its records, plus `Rules/InputChecks.cs`;
-  - `Data/UserRepository.cs` and `Data/BrandRepository.cs`;
-  - in `Forms/`: `Theme`, `BadgeLabel`, `Dialogs`, `SignUpForm`, `BuyerMainForm`, `SellerMainForm`, `BrandProfileForm` and `AdminMainForm`, and LoginForm rebuilt from its placeholder.
+  - in `Rules/`: `BrandStatusRules` and its records, `InputChecks`, `FieldLimits` and `DisplayFormat`;
+  - in `Data/`: `UserRepository`, `BrandRepository`, `AccountService` and `BrandService`;
+  - in `Forms/`: `Theme`, `BadgeLabel`, `ImageFiles`, `Dialogs`, `SignUpForm`, `BuyerMainForm`, `SellerMainForm`, `BrandTab`, `BrandProfileForm`, `AdminMainForm` and `PendingBrandsTab`, and LoginForm rebuilt from its placeholder.
 - **Changed:** `TatakPinoy.csproj` gains the UI settings from ui-guidelines Section 2 (`ApplicationDefaultFont` Segoe UI 10 pt, PerMonitorV2). `Program.cs` keeps the startup checks and runs LoginForm as the app's lifetime form.
-- **Tests:** `Tests/Rules/BrandStatusRulesTests`, `Tests/Rules/InputChecksTests`, `Tests/Data/UserRepositoryTests` and `Tests/Data/BrandRepositoryTests` against `TatakPinoy_Test`.
+- **Tests:**
+  - unit tests: `Tests/Rules/BrandStatusRulesTests`, `InputChecksTests`, `FieldLimitsTests` and `DisplayFormatTests`;
+  - integration tests against `TatakPinoy_Test`: `Tests/Data/UserRepositoryTests`, `BrandRepositoryTests`, `AccountServiceTests` and `BrandServiceTests`.
+- **Docs:**
+  - ADR-0006 gains the new rule and service interfaces and its build-order table is updated, with a dated note;
+  - `docs/ui-guidelines.md` Section 3 notes that Theme's format helpers call `DisplayFormat`;
+  - the US-01 flow's DTI and BIR COR limit is corrected (below).
 - **Database:** no schema change. One mismatch to note: US01-S2 allows 50 characters for the DTI and BIR COR numbers, but the schema's columns are `NVARCHAR(30)`. This change uses 30 and fixes the flow text.
 - **No new packages.**
