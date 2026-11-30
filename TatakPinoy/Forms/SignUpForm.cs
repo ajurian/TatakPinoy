@@ -17,7 +17,6 @@ public partial class SignUpForm : Form
     public SignUpForm(AccountService accounts)
     {
         InitializeComponent();
-        ScreenFit.Attach(this); // layoutFields scrolls when the screen is smaller than the form
         _accounts = accounts;
         _fields = new()
         {

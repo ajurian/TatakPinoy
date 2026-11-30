@@ -71,7 +71,6 @@ public class MainForm : Form
         Theme.StyleHeader(pnlHeader, lblAppName);
         Theme.StyleHeaderName(lblUserName);
         Theme.StyleHeaderButton(btnLogOut);
-        ScreenFit.Attach(this); // the 1280 × 720 minimum is wider than a portrait screen at 125%
         ResumeLayout(false);
     }
 

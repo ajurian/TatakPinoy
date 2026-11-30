@@ -18,7 +18,6 @@ public partial class LoginForm : Form
     public LoginForm(AppConfig config)
     {
         InitializeComponent();
-        ScreenFit.Attach(this);
         _config = config;
         _accounts = new AccountService(config.ConnectionString);
 

@@ -29,7 +29,6 @@ public partial class BrandProfileForm : Form
     public BrandProfileForm(int sellerUserId, Brand? current, BrandService service, ImageStore images)
     {
         InitializeComponent();
-        ScreenFit.Attach(this); // pnlContent scrolls when the screen is shorter than the form
         _sellerUserId = sellerUserId;
         _current = current;
         _service = service;
