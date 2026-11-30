@@ -81,8 +81,8 @@ partial class BuyerMainForm
         pnlMain.Controls.Add(flowSearch);
         pnlMain.Dock = DockStyle.Fill;
         pnlMain.Name = "pnlMain";
-        pnlMain.Padding = new Padding(24, 0, 0, 0);
-        pnlMain.TabIndex = 0;
+        pnlMain.Padding = new Padding(16, 0, 0, 0);
+        pnlMain.TabIndex = 1;
         //
         // pnlGrid
         //
@@ -98,7 +98,6 @@ partial class BuyerMainForm
         flowCards.AutoScroll = true;
         flowCards.Dock = DockStyle.Fill;
         flowCards.Name = "flowCards";
-        flowCards.Padding = new Padding(8);
         flowCards.TabIndex = 0;
         //
         // layoutEmpty
@@ -139,6 +138,7 @@ partial class BuyerMainForm
         lblStatus.Dock = DockStyle.Top;
         lblStatus.Margin = new Padding(0);
         lblStatus.Name = "lblStatus";
+        lblStatus.Padding = new Padding(8, 0, 0, 0);
         lblStatus.Size = new Size(900, 28);
         lblStatus.TextAlign = ContentAlignment.MiddleLeft;
         //
@@ -149,6 +149,7 @@ partial class BuyerMainForm
         flowSearch.Controls.Add(lblCount);
         flowSearch.Dock = DockStyle.Top;
         flowSearch.Name = "flowSearch";
+        flowSearch.Padding = new Padding(8, 0, 0, 0);
         flowSearch.TabIndex = 0;
         flowSearch.WrapContents = false;
         //
@@ -176,7 +177,7 @@ partial class BuyerMainForm
         pnlFilters.Name = "pnlFilters";
         pnlFilters.Padding = new Padding(16);
         pnlFilters.Size = new Size(260, 600);
-        pnlFilters.TabIndex = 1;
+        pnlFilters.TabIndex = 0;
         //
         // flowFilters
         //

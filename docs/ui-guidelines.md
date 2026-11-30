@@ -100,7 +100,7 @@ internal static class Theme
     public const int ButtonHeight = 32, ButtonMinWidth = 96, HeaderHeight = 56;
     public const int FieldWidth = 360, ShortFieldWidth = 120, LabelColumn = 160, ErrorColumn = 280;
     public const int GridRowHeight = 32, GridHeaderHeight = 36;
-    public const int CardWidth = 280, CardHeight = 400, QrSize = 240;
+    public const int CardWidth = 264, CardHeight = 400, QrSize = 240;
 
     // Helpers (Sections 7 to 9)
     public static void StylePrimary(Button b);          // filled blue, hover/pressed/disabled/focus states
@@ -243,7 +243,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | TabControl tabs | `Padding = new Point(16, 6)`, so each tab is a comfortable target |
 | PictureBox | `SizeMode = Zoom` (except the QR, Section 9.3). `BackColor = Page`, so an empty slot is visible |
 
-**Targets.** Nothing clickable is smaller than 24 × 24 px, and buttons are 32 px tall. A ProductCard is clickable over its whole 280 × 400 area, not only its name *(Fitts: a bigger target closer to the eye is faster to hit)*.
+**Targets.** Nothing clickable is smaller than 24 × 24 px, and buttons are 32 px tall. A ProductCard is clickable over its whole 264 × 400 area, not only its name *(Fitts: a bigger target closer to the eye is faster to hit)*.
 
 ### 6.3 Window sizes
 
@@ -364,9 +364,9 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 
 ### 9.1 ProductCard (UserControl)
 
-- **Size:** 280 × 400, Surface, a 1 px Border edge, padding 16, `Cursor = Hand`.
+- **Size:** 264 × 400, Surface, a 1 px Border edge, padding 16, `Cursor = Hand`.
 - **Contents, top to bottom:**
-  - the image, 248 × 186 (4:3, Zoom);
+  - the image, 232 × 174 (4:3, Zoom);
   - the name in BodyBold, at most 2 lines, `AutoEllipsis`;
   - the price `Theme.Money` in Heading;
   - the brand name;
@@ -376,7 +376,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
   - "Out of stock" in SmallBold TextMuted when the stock is 0 (FR-11).
 - **Selection and focus:** on hover or keyboard focus the edge becomes a 2 px Primary edge. `TabStop = true`. Enter and Space open the product, and so does a click anywhere: every child control's `Click` forwards to the card's.
 - **AccessibleRole** `PushButton`, AccessibleName "Inabel Throw, ₱1,250.00, Habi Co., Verified Filipino-Owned, PH-Made, 4.5 stars from 12 buyers".
-- **In grids:** cards sit in a `FlowLayoutPanel` with `AutoScroll`, BackColor Page and 16 px gaps. At the demo's maximized size that is **4 per row**, and 3 at the 1280 minimum width. All cards are the same size *(Similarity)*.
+- **In grids:** cards sit in a `FlowLayoutPanel` with `AutoScroll`, BackColor Page and 16 px gaps (each card's margin is 8; the panel itself has no padding). At the demo's maximized size at 125% that is **4 per row**, and 3 at the 1280 minimum width. The card was 280 wide until change 3 measured that WinForms scales widths about 1.29× at 125%, not 1.25×, which left room for only 3. All cards are the same size *(Similarity)*.
 
 ### 9.2 Catalog layout (BuyerMainForm, US03-S1)
 
@@ -384,7 +384,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 - **Above the grid:** `txtSearch`, 480 wide, focused on load, then the result count ("24 products", or "1 product") in TextMuted.
 - **Filters refresh with no debounce, spinner or Apply button** (NFR-03, US03-P1):
   - Every filter event calls one `ApplyFilters()`. It runs one query, then shows cached cards in the returned order: `SuspendLayout`, `Controls.Clear()` without disposing, `Controls.AddRange(cards)`, `ResumeLayout`.
-  - Create each ProductCard once, keep it in a `Dictionary<int, ProductCard>`, and load each image once as a 248 × 186 thumbnail. Building 100 cards and decoding 100 images on every keystroke would break the 1 second limit.
+  - Create each ProductCard once, keep it in a `Dictionary<int, ProductCard>`, and load each image once as a 232 × 174 thumbnail. Building 100 cards and decoding 100 images on every keystroke would break the 1 second limit.
   - Focus stays in the control being used. A refresh never moves focus. Scroll goes back to the top only when the results change.
   - **Budget:** under 400 ms per refresh, measured with a `Stopwatch` in a Debug build and 100 products. The hard limit is 1 second *(Doherty: below about 400 ms the app feels like it's keeping up; above it, users wait and lose their thread)*.
 
@@ -410,7 +410,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 
 | Image | Size |
 | --- | --- |
-| Card image | 248 × 186 |
+| Card image | 232 × 174 |
 | Product page image | 360 × 270 |
 | Brand logo | 96 × 96 on BrandStoryForm and the Brand tab |
 | Proof and owner-ID previews | 240 × 180 each, side by side |

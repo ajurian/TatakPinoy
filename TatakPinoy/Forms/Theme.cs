@@ -48,7 +48,7 @@ internal static class Theme
     public const int ButtonHeight = 32, ButtonMinWidth = 96, HeaderHeight = 56;
     public const int FieldWidth = 360, ShortFieldWidth = 120, LabelColumn = 160, ErrorColumn = 280;
     public const int GridRowHeight = 32, GridHeaderHeight = 36;
-    public const int CardWidth = 280, CardHeight = 400, QrSize = 240;
+    public const int CardWidth = 264, CardHeight = 400, QrSize = 240;
 
     /// <summary>False under Windows High Contrast: then no helper changes a color.</summary>
     private static bool Recolor => !SystemInformation.HighContrast;

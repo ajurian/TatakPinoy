@@ -160,6 +160,7 @@ partial class ProductsTab
         // colPrice
         //
         colPrice.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+        colPrice.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         colPrice.FillWeight = 70F;
         colPrice.HeaderText = "Price";
         colPrice.Name = "colPrice";
@@ -167,6 +168,8 @@ partial class ProductsTab
         //
         // colStock
         //
+        colStock.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+        colStock.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
         colStock.FillWeight = 70F;
         colStock.HeaderText = "Stock";
         colStock.Name = "colStock";

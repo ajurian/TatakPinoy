@@ -102,6 +102,7 @@ public partial class BrandStoryForm : Form
     {
         var width = pnlContent.ClientSize.Width - pnlContent.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
         flowCards.MaximumSize = new Size(Math.Max(width, 1), 0);
+        flowCards.MinimumSize = new Size(Math.Max(width, 1), 0); // the grey band spans the page
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

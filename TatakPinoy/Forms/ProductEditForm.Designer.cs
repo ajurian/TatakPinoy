@@ -539,7 +539,7 @@ partial class ProductEditForm
         //
         btnSave.Margin = new Padding(8, 0, 0, 0);
         btnSave.Name = "btnSave";
-        btnSave.TabIndex = 0;
+        btnSave.TabIndex = 1;
         btnSave.Text = "Save product";
         btnSave.Click += btnSave_Click;
         //
@@ -548,7 +548,7 @@ partial class ProductEditForm
         btnCancel.DialogResult = DialogResult.Cancel;
         btnCancel.Margin = new Padding(0);
         btnCancel.Name = "btnCancel";
-        btnCancel.TabIndex = 1;
+        btnCancel.TabIndex = 0;
         btnCancel.Text = "Cancel";
         //
         // ProductEditForm

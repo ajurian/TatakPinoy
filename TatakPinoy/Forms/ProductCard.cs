@@ -6,13 +6,13 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// One catalog card (docs/ui-guidelines.md Section 9.1, FR-12): image, name, price, brand, badge, Origin
-/// tag, rating and "Out of stock". The whole 280 × 400 card is one click target; Enter and Space open it
+/// tag, rating and "Out of stock". The whole 264 × 400 card is one click target; Enter and Space open it
 /// too. BuyerMainForm and BrandStoryForm create each card once and re-bind it, so a refresh decodes no
 /// images (NFR-03).
 /// </summary>
 internal sealed class ProductCard : UserControl
 {
-    private const int ImageWidth = 248, ImageHeight = 186;
+    private const int ImageWidth = 232, ImageHeight = 174;
 
     private readonly ImageStore _images;
     private readonly PictureBox picImage = new();
@@ -194,6 +194,13 @@ internal sealed class ProductCard : UserControl
         Invalidate();
     }
 
+    // A mouse user doesn't see the focus edge; a keyboard user does (standard Windows focus cues).
+    protected override void OnChangeUICues(UICuesEventArgs e)
+    {
+        base.OnChangeUICues(e);
+        Invalidate();
+    }
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
@@ -218,7 +225,7 @@ internal sealed class ProductCard : UserControl
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        var strong = _hover || Focused;
+        var strong = _hover || (Focused && ShowFocusCues);
         var width = LogicalToDeviceUnits(strong ? 2 : 1);
         var color = SystemInformation.HighContrast
             ? (strong ? SystemColors.Highlight : SystemColors.WindowFrame)

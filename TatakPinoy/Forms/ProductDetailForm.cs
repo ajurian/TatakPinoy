@@ -135,25 +135,27 @@ public partial class ProductDetailForm : Form
 
     private Control ReviewBlock(ProductReview review, bool isEarlier, string brandName)
     {
+        // Built after the form scaled, so every size here goes through LogicalToDeviceUnits.
+        int D(int logical) => LogicalToDeviceUnits(logical);
         var block = new FlowLayoutPanel
         {
             AutoSize = true,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
-            Margin = new Padding(0, 0, 0, Theme.Space3),
+            Margin = new Padding(0, 0, 0, D(Theme.Space3)),
         };
 
         var ratings = new Label
         {
             AutoSize = true,
-            Margin = new Padding(0, 0, 0, Theme.Space1),
+            Margin = new Padding(0, 0, 0, D(Theme.Space1)),
             Font = Theme.BodyBold,
             Text = $"Product rating {review.ProductRating} ★ · Delivery rating {review.DeliveryRating} ★",
         };
         var date = new Label
         {
             AutoSize = true,
-            Margin = new Padding(0, 0, 0, Theme.Space1),
+            Margin = new Padding(0, 0, 0, D(Theme.Space1)),
             Text = Theme.DateText(DateOnly.FromDateTime(review.CreatedAt)),
         };
         Theme.StyleMuted(date);
@@ -161,14 +163,14 @@ public partial class ProductDetailForm : Form
         block.Controls.Add(date);
         if (isEarlier)
         {
-            var label = new Label { AutoSize = true, Margin = new Padding(0, 0, 0, Theme.Space1), Text = "Earlier review" };
+            var label = new Label { AutoSize = true, Margin = new Padding(0, 0, 0, D(Theme.Space1)), Text = "Earlier review" };
             Theme.StyleHelp(label);
             block.Controls.Add(label);
         }
         block.Controls.Add(new Label
         {
             AutoSize = true,
-            MaximumSize = new Size(ReviewWidth, 0),
+            MaximumSize = new Size(D(ReviewWidth), 0),
             Margin = Padding.Empty,
             UseMnemonic = false,
             Text = review.Text,
@@ -180,15 +182,15 @@ public partial class ProductDetailForm : Form
             {
                 AutoSize = true,
                 Font = Theme.BodyBold,
-                Margin = new Padding(Theme.Space4, Theme.Space2, 0, Theme.Space1),
+                Margin = new Padding(D(Theme.Space4), D(Theme.Space2), 0, D(Theme.Space1)),
                 UseMnemonic = false,
                 Text = $"Reply from {brandName}",
             };
             var replyText = new Label
             {
                 AutoSize = true,
-                MaximumSize = new Size(ReviewWidth - Theme.Space4, 0),
-                Margin = new Padding(Theme.Space4, 0, 0, 0),
+                MaximumSize = new Size(D(ReviewWidth - Theme.Space4), 0),
+                Margin = new Padding(D(Theme.Space4), 0, 0, 0),
                 UseMnemonic = false,
                 Text = reply,
             };
@@ -237,6 +239,25 @@ public partial class ProductDetailForm : Form
             Buttons = { TaskDialogButton.Close },
             AllowCancel = true,
         });
+
+    // The review list has no tab stops, so PageUp, PageDown, Home and End scroll the page (Section 12).
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        var y = -pnlContent.AutoScrollPosition.Y;
+        var page = pnlContent.ClientSize.Height * 9 / 10;
+        int? target = keyData switch
+        {
+            Keys.PageDown => y + page,
+            Keys.PageUp => y - page,
+            Keys.End or (Keys.Control | Keys.End) => pnlContent.DisplayRectangle.Height,
+            Keys.Home or (Keys.Control | Keys.Home) => 0,
+            _ => null,
+        };
+        if (target is not { } to)
+            return base.ProcessCmdKey(ref msg, keyData);
+        pnlContent.AutoScrollPosition = new Point(0, Math.Max(0, to));
+        return true;
+    }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {

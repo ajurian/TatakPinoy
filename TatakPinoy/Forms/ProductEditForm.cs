@@ -235,6 +235,14 @@ public partial class ProductEditForm : Form
             AllowCancel = true,
         });
 
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // WinForms over-scales a NumericUpDown's margins at 125% (4 becomes 16), which doubles the Price
+        // and Stock rows. Give them the margins their scaled neighbours got.
+        numPrice.Margin = numStock.Margin = txtName.Margin;
+    }
+
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         ImageFiles.Replace(picImage, null);
