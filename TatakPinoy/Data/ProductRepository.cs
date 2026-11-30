@@ -5,6 +5,11 @@ using TatakPinoy.Rules;
 
 namespace TatakPinoy.Data;
 
+/// <summary>A listed product as a catalog card shows it (FR-12), with its brand's name.</summary>
+public sealed record CatalogItem(int ProductId, string ProductCode, string Name, string Category, decimal Price,
+                                 int Stock, string ImagePath, OriginTag OriginTag, string MadeIn,
+                                 int BrandId, string BrandName, DateTime CreatedAt);
+
 /// <summary>
 /// Reads and writes Products with parameterized SQL (ADR-0002, NFR-04). It owns the one definition of a
 /// listed product (SRS Section 5, ADR-0006): <see cref="ListedCondition"/>. Every Buyer-facing query puts
@@ -22,6 +27,64 @@ public sealed class ProductRepository(string connectionString)
         p.ProductId, p.BrandId, p.ProductCode, p.Name, p.Category, p.Price, p.Stock, p.Description, p.ImagePath,
         p.Materials, p.OriginTag, p.MadeIn, p.IsHidden, p.IsSuspended, p.CreatedAt
         """;
+
+    private const string CatalogColumns = """
+        p.ProductId, p.ProductCode, p.Name, p.Category, p.Price, p.Stock, p.ImagePath, p.OriginTag, p.MadeIn,
+        p.BrandId, b.BrandName, p.CreatedAt
+        """;
+
+    // --- Buyer side: listed products only ---
+
+    /// <summary>
+    /// The catalog query (FR-12 to FR-14, US03-P1): listed products matching every filter, newest first.
+    /// The search matches the product or brand name (the database collation ignores case); the tags
+    /// combine with OR and the filter groups with AND.
+    /// </summary>
+    public IReadOnlyList<CatalogItem> Search(CatalogFilter filter)
+    {
+        var search = filter.Search.Trim();
+        using var connection = Open();
+        using var command = new SqlCommand($"""
+            SELECT {CatalogColumns}
+            FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
+            WHERE {ListedCondition}
+              AND (@pattern IS NULL OR p.Name LIKE @pattern OR b.BrandName LIKE @pattern)
+              AND (@category IS NULL OR p.Category = @category)
+              AND (@region IS NULL OR b.Region = @region)
+              AND (@anyTag = 1 OR (@phMade = 1 AND p.OriginTag = @phMadeText)
+                               OR (@phDesigned = 1 AND p.OriginTag = @phDesignedText)
+                               OR (@import = 1 AND p.OriginTag = @importText))
+              AND p.Price BETWEEN @min AND @max
+            ORDER BY p.CreatedAt DESC, p.ProductId DESC
+            """, connection);
+        command.Parameters.Add("@pattern", SqlDbType.NVarChar).Value =
+            search.Length == 0 ? DBNull.Value : CatalogFilter.LikePattern(search);
+        command.Parameters.Add("@category", SqlDbType.NVarChar).Value = (object?)filter.Category ?? DBNull.Value;
+        command.Parameters.Add("@region", SqlDbType.NVarChar).Value = (object?)filter.RegionCode ?? DBNull.Value;
+        command.Parameters.Add("@anyTag", SqlDbType.Bit).Value = filter.OriginTags.Count == 0;
+        command.Parameters.Add("@phMade", SqlDbType.Bit).Value = filter.OriginTags.Contains(OriginTag.PhMade);
+        command.Parameters.Add("@phDesigned", SqlDbType.Bit).Value = filter.OriginTags.Contains(OriginTag.PhDesigned);
+        command.Parameters.Add("@import", SqlDbType.Bit).Value = filter.OriginTags.Contains(OriginTag.DisclosedImport);
+        command.Parameters.Add("@phMadeText", SqlDbType.NVarChar).Value = OriginTagText.PhMade;
+        command.Parameters.Add("@phDesignedText", SqlDbType.NVarChar).Value = OriginTagText.PhDesigned;
+        command.Parameters.Add("@importText", SqlDbType.NVarChar).Value = OriginTagText.DisclosedImport;
+        AddPrice(command, "@min", filter.MinPrice);
+        AddPrice(command, "@max", filter.MaxPrice);
+        return ReadCatalog(command);
+    }
+
+    private static IReadOnlyList<CatalogItem> ReadCatalog(SqlCommand command)
+    {
+        using var reader = command.ExecuteReader();
+        var items = new List<CatalogItem>();
+        while (reader.Read())
+            items.Add(ReadCatalogItem(reader));
+        return items;
+    }
+
+    private static CatalogItem ReadCatalogItem(SqlDataReader r) => new(
+        r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetDecimal(4), r.GetInt32(5), r.GetString(6),
+        OriginTagText.Parse(r.GetString(7)), r.GetString(8), r.GetInt32(9), r.GetString(10), r.GetDateTime(11));
 
     // --- Seller side ---
 
@@ -123,16 +186,21 @@ public sealed class ProductRepository(string connectionString)
     {
         command.Parameters.Add("@name", SqlDbType.NVarChar).Value = d.Name;
         command.Parameters.Add("@category", SqlDbType.NVarChar).Value = d.Category;
-        var price = command.Parameters.Add("@price", SqlDbType.Decimal);
-        price.Precision = 10;
-        price.Scale = 2;
-        price.Value = d.Price;
+        AddPrice(command, "@price", d.Price);
         command.Parameters.Add("@stock", SqlDbType.Int).Value = d.Stock;
         command.Parameters.Add("@description", SqlDbType.NVarChar).Value = d.Description;
         command.Parameters.Add("@image", SqlDbType.NVarChar).Value = d.ImagePath;
         command.Parameters.Add("@materials", SqlDbType.NVarChar).Value = d.Materials;
         command.Parameters.Add("@tag", SqlDbType.NVarChar).Value = OriginTagText.ToText(d.OriginTag);
         command.Parameters.Add("@madeIn", SqlDbType.NVarChar).Value = d.MadeIn;
+    }
+
+    private static void AddPrice(SqlCommand command, string name, decimal value)
+    {
+        var price = command.Parameters.Add(name, SqlDbType.Decimal);
+        price.Precision = 10;
+        price.Scale = 2;
+        price.Value = value;
     }
 
     private static Product ReadProduct(SqlDataReader r) => new()

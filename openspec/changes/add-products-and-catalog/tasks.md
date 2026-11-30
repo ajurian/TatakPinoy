@@ -110,13 +110,13 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
 
 ## 4. Catalog slice: search and filters (spec: product-catalog)
 
-- [ ] 4.1 Write `Tests/Rules/CatalogFilterTests` first:
+- [x] 4.1 Write `Tests/Rules/CatalogFilterTests` first:
   - `Default` is an empty search, no category or region, no tags, and ₱0 to ₱100,000;
   - `AdjustRange` raises the maximum when the minimum passes it, lowers the minimum when the maximum drops below it, and leaves a valid range alone;
   - `LikePattern("  Habi ")` is "%Habi%", and `%`, `_` and `[` come back as `[%]`, `[_]` and `[[]`.
 
   Then add `Rules/CatalogFilter` (design.md §3). Verify the tests pass.
-- [ ] 4.2 Extend `Tests/Data/ProductRepositoryTests` first with `Search`:
+- [x] 4.2 Extend `Tests/Data/ProductRepositoryTests` first with `Search`:
   - the 16-combination agreement test: exactly the products `ProductRules.IsListed` accepts are returned;
   - an Out of stock listed product is returned;
   - each filter alone (category, region on the Brand region not the Made-in place, each Origin tag, the inclusive price bounds);
@@ -126,14 +126,14 @@ Rule classes, repositories and the service are built test-first (`mattpocock-ski
   - the timing test: 100 listed products, and 20 `Search` calls with varied filters, each under 1 second.
 
   Scope each assertion to the test's own brand names or unique search text, so rows from other tests don't interfere. Then add `Search`. Verify the tests pass.
-- [ ] 4.3 Build `Forms/ProductCard` (ui-guidelines Section 9.1):
+- [x] 4.3 Build `Forms/ProductCard` (ui-guidelines Section 9.1):
   - 280 × 400, with the image thumbnail at 248 × 186 loaded once, the name, price, brand, badge, Origin tag, `Theme.Rating` and "Out of stock";
   - "Image file not found" for a missing file;
   - `Bind(CatalogItem, RatingSummary)`, re-binding only when the row changed;
   - `Click` forwarded from every child, Enter and Space, the 2 px Primary focus and hover edge, and the AccessibleName and AccessibleRole.
 
   Verify with the next task.
-- [ ] 4.4 Build the catalog on `BuyerMainForm`, replacing `lblCatalogSoon` (ui-guidelines Section 9.2, US03-S1 and S2):
+- [x] 4.4 Build the catalog on `BuyerMainForm`, replacing `lblCatalogSoon` (ui-guidelines Section 9.2, US03-S1 and S2):
   - the filter panel with "All categories", "Any region" and the `RegionLabel` entries, the three Origin boxes, the price range and [Clear filters];
   - `txtSearch` focused on load with its placeholder, the result count, the status line, the card `FlowLayoutPanel` and the empty state with [Clear filters] as primary;
   - every Section 8 event calls `ApplyFilters()`, with the card cache, `AdjustRange` under `_adjusting`, [Clear filters] under `_resetting`, and the Debug `Stopwatch` line;

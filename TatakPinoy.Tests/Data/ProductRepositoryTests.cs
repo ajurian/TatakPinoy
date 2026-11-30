@@ -165,4 +165,244 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
         Assert.False(_products.SetHidden(id, other, true));
         Assert.False(Stored(brand, id).IsHidden);
     }
+
+    // --- Buyer side: Search ---
+
+    /// <summary>Text no other test's rows contain, so a search for it sees only this test's products.</summary>
+    private static string Token() => "zq" + Guid.NewGuid().ToString("N")[..10];
+
+    private IReadOnlyList<CatalogItem> Search(string token, Func<CatalogFilter, CatalogFilter>? change = null) =>
+        _products.Search((change ?? (f => f))(CatalogFilter.Default with { Search = token }));
+
+    private static ProductDraft Named(string name) => Draft with { Name = name };
+
+    [Fact]
+    public void Search_returns_exactly_the_products_IsListed_accepts()
+    {
+        var token = Token();
+        var expected = new HashSet<int>();
+        var all = new HashSet<int>();
+        foreach (var status in Enum.GetValues<BrandStatus>())
+        {
+            var brand = NewBrand(db.ConnectionString, status);
+            foreach (var hidden in new[] { false, true })
+            foreach (var suspended in new[] { false, true })
+            {
+                var id = NewProduct(db.ConnectionString, brand, Named($"{token} {status} {hidden} {suspended}"),
+                    hidden: hidden, suspended: suspended);
+                all.Add(id);
+                if (ProductRules.IsListed(status, hidden, suspended))
+                    expected.Add(id);
+            }
+        }
+
+        var found = Search(token).Select(i => i.ProductId).ToHashSet();
+
+        Assert.Equal(16, all.Count);
+        Assert.Single(expected);
+        Assert.Equal(expected, found);
+    }
+
+    [Fact]
+    public void Search_by_exact_name_never_finds_an_Unlisted_product()
+    {
+        var token = Token();
+        var approved = NewBrand(db.ConnectionString);
+        var suspendedBrand = NewBrand(db.ConnectionString, BrandStatus.Suspended);
+        NewProduct(db.ConnectionString, approved, Named($"{token} hidden"), hidden: true);
+        NewProduct(db.ConnectionString, approved, Named($"{token} suspended"), suspended: true);
+        NewProduct(db.ConnectionString, suspendedBrand, Named($"{token} brand"));
+
+        Assert.Empty(Search($"{token} hidden"));
+        Assert.Empty(Search($"{token} suspended"));
+        Assert.Empty(Search($"{token} brand"));
+    }
+
+    [Fact]
+    public void Search_returns_every_CatalogItem_field()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString, brandName: $"{token} Co.");
+        var id = NewProduct(db.ConnectionString, brand, Draft with { Stock = 0 });
+
+        var item = Assert.Single(Search(token));
+
+        Assert.Equal(new CatalogItem(id, $"TP-{id:D6}", Draft.Name, Draft.Category, Draft.Price, 0, Draft.ImagePath,
+            Draft.OriginTag, Draft.MadeIn, brand, $"{token} Co.", Created), item);
+    }
+
+    [Fact]
+    public void Search_matches_the_brand_name_too()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString, brandName: $"Habi {token}");
+        var id = NewProduct(db.ConnectionString, brand, Named("Abaca Tote"));
+
+        Assert.Equal([id], Search(token).Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Search_ignores_case_and_surrounding_spaces()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var id = NewProduct(db.ConnectionString, brand, Named($"Inabel {token} Throw"));
+
+        Assert.Equal([id], Search($"  {token.ToUpperInvariant()} ").Select(i => i.ProductId));
+        Assert.Equal([id], Search($"inabel {token}").Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Wildcard_characters_match_themselves()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var percent = NewProduct(db.ConnectionString, brand, Named($"{token} 100% abaca"));
+        NewProduct(db.ConnectionString, brand, Named($"{token} 100 abaca"));
+        var underscore = NewProduct(db.ConnectionString, brand, Named($"{token} a_b"));
+        NewProduct(db.ConnectionString, brand, Named($"{token} axb"));
+        var bracket = NewProduct(db.ConnectionString, brand, Named($"{token} [x]"));
+
+        Assert.Equal([percent], Search($"{token} 100%").Select(i => i.ProductId));
+        Assert.Equal([underscore], Search($"{token} a_b").Select(i => i.ProductId));
+        Assert.Equal([bracket], Search($"{token} [x]").Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Out_of_stock_listed_products_are_returned()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var id = NewProduct(db.ConnectionString, brand, Named(token) with { Stock = 0 });
+
+        Assert.Equal(0, Assert.Single(Search(token), i => i.ProductId == id).Stock);
+    }
+
+    [Fact]
+    public void Category_filter()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var bag = NewProduct(db.ConnectionString, brand, Named(token) with { Category = "Bags & Accessories" });
+        NewProduct(db.ConnectionString, brand, Named(token) with { Category = "Fashion" });
+
+        Assert.Equal([bag], Search(token, f => f with { Category = "Bags & Accessories" }).Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Region_filter_uses_the_Brand_region_not_the_Made_in_place()
+    {
+        var token = Token();
+        var benguet = NewBrand(db.ConnectionString, province: "Benguet");
+        var ilocos = NewBrand(db.ConnectionString, province: "Ilocos Norte");
+        var fromCar = NewProduct(db.ConnectionString, benguet, Named(token) with { MadeIn = "Ilocos Norte" });
+        var fromI = NewProduct(db.ConnectionString, ilocos, Named(token) with { MadeIn = "Benguet" });
+
+        Assert.Equal([fromCar], Search(token, f => f with { RegionCode = "CAR" }).Select(i => i.ProductId));
+        Assert.Equal([fromI], Search(token, f => f with { RegionCode = "I" }).Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Each_Origin_tag_alone_and_combined_with_OR()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var made = NewProduct(db.ConnectionString, brand, Named(token) with { OriginTag = OriginTag.PhMade });
+        var designed = NewProduct(db.ConnectionString, brand,
+            Named(token) with { OriginTag = OriginTag.PhDesigned, MadeIn = "Vietnam" });
+        var import = NewProduct(db.ConnectionString, brand,
+            Named(token) with { OriginTag = OriginTag.DisclosedImport, MadeIn = "China" });
+
+        int[] Tags(params OriginTag[] tags) =>
+            Search(token, f => f with { OriginTags = tags.ToHashSet() }).Select(i => i.ProductId).Order().ToArray();
+
+        Assert.Equal([made], Tags(OriginTag.PhMade));
+        Assert.Equal([designed], Tags(OriginTag.PhDesigned));
+        Assert.Equal([import], Tags(OriginTag.DisclosedImport));
+        Assert.Equal(new[] { designed, import }.Order(), Tags(OriginTag.PhDesigned, OriginTag.DisclosedImport));
+        Assert.Equal(new[] { made, designed, import }.Order(), Tags());
+    }
+
+    [Fact]
+    public void Price_bounds_are_inclusive()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var ids = new Dictionary<decimal, int>();
+        foreach (var price in new[] { 799m, 800m, 1250m, 1300m, 1350m })
+            ids[price] = NewProduct(db.ConnectionString, brand, Named(token) with { Price = price });
+
+        var found = Search(token, f => f with { MinPrice = 800m, MaxPrice = 1300m }).Select(i => i.ProductId).ToHashSet();
+
+        Assert.Equal(new[] { ids[800m], ids[1250m], ids[1300m] }.ToHashSet(), found);
+    }
+
+    [Fact]
+    public void Filter_groups_combine_with_AND()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var match = NewProduct(db.ConnectionString, brand,
+            Named($"{token} tote") with { Category = "Bags & Accessories", OriginTag = OriginTag.PhMade });
+        NewProduct(db.ConnectionString, brand,
+            Named($"{token} tote") with { Category = "Fashion", OriginTag = OriginTag.PhMade });
+        NewProduct(db.ConnectionString, brand,
+            Named($"{token} tote") with { Category = "Bags & Accessories", OriginTag = OriginTag.PhDesigned, MadeIn = "Vietnam" });
+        NewProduct(db.ConnectionString, brand,
+            Named($"{token} pouch") with { Category = "Bags & Accessories", OriginTag = OriginTag.PhMade });
+
+        var found = Search($"{token} tote", f => f with
+        {
+            Category = "Bags & Accessories", OriginTags = new HashSet<OriginTag> { OriginTag.PhMade },
+        });
+
+        Assert.Equal([match], found.Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Search_returns_newest_first()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString);
+        var old = NewProduct(db.ConnectionString, brand, Named(token), createdAt: Created);
+        var newest = NewProduct(db.ConnectionString, brand, Named(token), createdAt: Created.AddDays(2));
+        var middle = NewProduct(db.ConnectionString, brand, Named(token), createdAt: Created.AddDays(1));
+        var middleLater = NewProduct(db.ConnectionString, brand, Named(token), createdAt: Created.AddDays(1));
+
+        Assert.Equal([newest, middleLater, middle, old], Search(token).Select(i => i.ProductId));
+    }
+
+    [Fact]
+    public void Twenty_searches_over_100_listed_products_each_take_under_a_second()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString, province: "Benguet");
+        for (var i = 0; i < 100; i++)
+        {
+            NewProduct(db.ConnectionString, brand, Named($"{token} item {i}") with
+            {
+                Category = Categories.All[i % 5], Price = 100m + i * 50m,
+                OriginTag = (OriginTag)(i % 3), MadeIn = i % 3 == 0 ? "Benguet" : "Vietnam",
+            }, createdAt: Created.AddMinutes(i));
+        }
+        _products.Search(CatalogFilter.Default); // warm up the connection pool and plan cache
+
+        var filters = Enumerable.Range(0, 20).Select(i => CatalogFilter.Default with
+        {
+            Search = i % 4 == 0 ? "" : token[..Math.Min(token.Length, 2 + i % 10)],
+            Category = i % 3 == 0 ? null : Categories.All[i % 5],
+            RegionCode = i % 2 == 0 ? null : "CAR",
+            OriginTags = i % 5 == 0 ? new HashSet<OriginTag>() : new HashSet<OriginTag> { (OriginTag)(i % 3) },
+            MinPrice = i * 100m,
+            MaxPrice = i % 2 == 0 ? CatalogFilter.PriceCeiling : 5000m,
+        });
+
+        foreach (var filter in filters)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            _products.Search(filter);
+            Assert.True(watch.ElapsedMilliseconds < 1000, $"{watch.ElapsedMilliseconds} ms for {filter}");
+        }
+        Assert.Equal(100, Search(token).Count);
+    }
 }
