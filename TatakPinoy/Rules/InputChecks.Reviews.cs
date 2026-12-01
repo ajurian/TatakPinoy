@@ -24,6 +24,8 @@ public static partial class InputChecks
     public const string ProductRatingHelp = "How good is the product itself?";
     public const string DeliveryRatingLabel = "Delivery rating";
     public const string DeliveryRatingHelp = "Delivery and packaging. This doesn't change the product's rating.";
+    /// <summary>The review box's label: a placeholder never replaces one (ui-guidelines Section 8).</summary>
+    public const string ReviewTextLabel = "Your review";
     public const string ReviewPlaceholder = "What's the fit, material or quality like?";
 
     /// <summary>"23 characters (40 minimum)", or "1 character (40 minimum)": the live count of the trimmed text.</summary>

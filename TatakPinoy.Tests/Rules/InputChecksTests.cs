@@ -383,6 +383,7 @@ public class InputChecksTests
         Assert.Equal("How good is the product itself?", InputChecks.ProductRatingHelp);
         Assert.Equal("Delivery rating", InputChecks.DeliveryRatingLabel);
         Assert.Equal("Delivery and packaging. This doesn't change the product's rating.", InputChecks.DeliveryRatingHelp);
+        Assert.Equal("Your review", InputChecks.ReviewTextLabel);
         Assert.Equal("What's the fit, material or quality like?", InputChecks.ReviewPlaceholder);
         Assert.Equal("Ready to post.", InputChecks.ReadyToPost);
         Assert.Equal("Reviews are public and can't be edited or deleted after posting.", InputChecks.ReviewPermanent);

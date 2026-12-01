@@ -53,7 +53,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - Right three times from unrated gives 3;
   - Delete clears it, and clicking the chosen star clears it;
   - Narrator reads "Product rating, 3 of 5 stars".
-- [ ] 4.2 Build `Forms/ReviewForm` (720 × 640, FixedDialog, design.md §7) per US05-S4:
+- [x] 4.2 Build `Forms/ReviewForm` (720 × 640, FixedDialog, design.md §7) per US05-S4:
   - the title, image and "From order …" line;
   - the two ratings with their help lines;
   - `txtReview` with its placeholder, `MaxLength` and live count;
@@ -61,7 +61,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - [Cancel] [Submit] as `CancelButton` and `AcceptButton`.
 
   One `ValidateReview()` handles `Load`, `txtReview.TextChanged` and both `ValueChanged` events. The discard question lives in `FormClosing`. [Submit] calls `ReviewRepository.Post` and sets `Outcome`. Verify with `dotnet build TatakPinoy.slnx`. The form is checked by hand in 4.4.
-- [ ] 4.3 Add the "Review" button column to `MyOrdersForm`'s items grid, filled through `ReviewRules.CellFor` (design.md §6). `CellContentClick` on a button cell opens ReviewForm, then the form handles its `Outcome`: it refreshes the detail with the selection kept, shows the status line, and sets `ReviewPosted`. In `BuyerMainForm.ShowMyOrders`, call `LoadRatings()` and then `ApplyFilters()` when `ReviewPosted` is set. Verify with `dotnet build TatakPinoy.slnx`.
+- [x] 4.3 Add the "Review" button column to `MyOrdersForm`'s items grid, filled through `ReviewRules.CellFor` (design.md §6). `CellContentClick` on a button cell opens ReviewForm, then the form handles its `Outcome`: it refreshes the detail with the selection kept, shows the status line, and sets `ReviewPosted`. In `BuyerMainForm.ShowMyOrders`, call `LoadRatings()` and then `ApplyFilters()` when `ReviewPosted` is set. Verify with `dotnet build TatakPinoy.slnx`.
 - [ ] 4.4 Verify by hand, on the rebuilt demo database at 125%, every `review-posting` scenario and the `order-tracking` items scenario:
   - no [Review] on Placed, Packed, Shipped, Delivered or Cancelled orders. [Confirm received] then shows [Review] on each item;
   - "Reviewed" on a seeded reviewed item, and [Review] on the same product from a second order;
