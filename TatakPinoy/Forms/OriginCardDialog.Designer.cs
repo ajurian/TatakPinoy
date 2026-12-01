@@ -34,21 +34,19 @@ partial class OriginCardDialog
         //
         // layoutMain
         //
-        layoutMain.AutoSize = true;
-        layoutMain.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layoutMain.ColumnCount = 1;
-        layoutMain.ColumnStyles.Add(new ColumnStyle());
+        layoutMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         layoutMain.Controls.Add(lblTitle, 0, 0);
         layoutMain.Controls.Add(lblCard, 0, 1);
         layoutMain.Controls.Add(lblNote, 0, 2);
         layoutMain.Controls.Add(btnClose, 0, 3);
-        layoutMain.Location = new Point(24, 24);
+        layoutMain.Dock = DockStyle.Fill;
         layoutMain.Margin = new Padding(0);
         layoutMain.Name = "layoutMain";
         layoutMain.RowCount = 4;
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
-        layoutMain.RowStyles.Add(new RowStyle());
+        layoutMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.TabIndex = 0;
         //
@@ -64,7 +62,7 @@ partial class OriginCardDialog
         lblCard.AccessibleName = "Origin card text";
         lblCard.AutoSize = true;
         lblCard.Margin = new Padding(0, 0, 0, 16);
-        lblCard.MaximumSize = new Size(640, 0);
+        lblCard.MaximumSize = new Size(512, 0);
         lblCard.Name = "lblCard";
         lblCard.UseMnemonic = false;
         //
@@ -72,12 +70,12 @@ partial class OriginCardDialog
         //
         lblNote.AutoSize = true;
         lblNote.Margin = new Padding(0, 0, 0, 16);
-        lblNote.MaximumSize = new Size(520, 0);
+        lblNote.MaximumSize = new Size(512, 0);
         lblNote.Name = "lblNote";
         //
         // btnClose
         //
-        btnClose.Anchor = AnchorStyles.Right;
+        btnClose.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
         btnClose.DialogResult = DialogResult.Cancel;
         btnClose.Margin = new Padding(0);
         btnClose.Name = "btnClose";
@@ -89,10 +87,8 @@ partial class OriginCardDialog
         AcceptButton = btnClose;
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
-        AutoSize = true;
-        AutoSizeMode = AutoSizeMode.GrowAndShrink;
         CancelButton = btnClose;
-        ClientSize = new Size(480, 320);
+        ClientSize = new Size(560, 480);
         Controls.Add(layoutMain);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;

@@ -117,7 +117,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
 
 ## 4. CartForm (spec: shopping-cart)
 
-- [ ] 4.1 Build `Forms/CartForm` (960 × 600, sizable, title "Your cart", design.md §9):
+- [x] 4.1 Build `Forms/CartForm` (960 × 600, sizable, title "Your cart", design.md §9):
   - `dgvCart` with Product · Brand · Unit price · Quantity · Note · Line total, rows from `CartRules.Summarize`, Unavailable rows styled with read-only "Unavailable" and "—", and the Note column in red;
   - the quantity error line, "Items: …", "Shipping: calculated at checkout", the red blocked note and the status line;
   - [Remove] and [Continue shopping] (`CancelButton`);
@@ -138,7 +138,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - the note's three sentences and the note clearing;
   - [Continue shopping] keeping the catalog's filters and scroll;
   - typing a quantity then clicking [Remove], pressing Esc, or closing the window.
-- [ ] 4.2 Update `docs/flows/US-04-check-out.md`:
+- [x] 4.2 Update `docs/flows/US-04-check-out.md`:
   - a note that [Checkout] and the "Checkout disabled" part of US04-S4 land in change 5;
   - the Note column in US04-S2's sketch;
   - the "Remove items that are out of stock: …" sentence in US04-S4.

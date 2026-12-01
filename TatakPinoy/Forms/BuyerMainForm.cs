@@ -36,6 +36,7 @@ public partial class BuyerMainForm : MainForm
         InitializeComponent();
         ShowHeader("Tatak Pinoy", user);
         AddHeaderButton(btnCart);
+        btnCart.Click += btnCart_Click;
         _user = user;
         _config = config;
         _products = new ProductRepository(config.ConnectionString);
@@ -177,6 +178,17 @@ public partial class BuyerMainForm : MainForm
         layoutEmpty.Visible = items.Count == 0;
         flowCards.Visible = items.Count > 0;
         Debug.WriteLine($"ApplyFilters: {items.Count} products in {watch.ElapsedMilliseconds} ms");
+    }
+
+    // US04-E1: one click from the catalog. The catalog behind keeps its filters, results and scroll.
+    private void btnCart_Click(object? sender, EventArgs e)
+    {
+        using (var form = new CartForm(_user, _config))
+        {
+            form.CartChanged += (_, _) => RefreshCartCount();
+            form.ShowDialog(this);
+        }
+        RefreshCartCount();
     }
 
     // --- Filter events (SRS Section 8) ---

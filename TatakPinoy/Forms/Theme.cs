@@ -193,6 +193,16 @@ internal static class Theme
         cell.Style.SelectionForeColor = fore;
     }
 
+    /// <summary>A grid row for something no longer available: UnavailableRow fill and TextMuted text (US04-S4).</summary>
+    public static void StyleUnavailableRow(DataGridViewRow row)
+    {
+        if (!Recolor)
+            return;
+        row.DefaultCellStyle.BackColor = UnavailableRow;
+        row.DefaultCellStyle.ForeColor = TextMuted;
+        row.DefaultCellStyle.SelectionForeColor = TextMuted;
+    }
+
     // --- Labels (Section 5) ---
 
     /// <summary>The one title at the top of a form or dialog.</summary>
