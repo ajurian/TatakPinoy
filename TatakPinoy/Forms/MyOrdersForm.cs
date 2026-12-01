@@ -197,6 +197,13 @@ public partial class MyOrdersForm : Form
             || dgvItems.Rows[e.RowIndex].Tag is not OrderLine line || Selected is not { } order)
             return;
 
+        // Rebuilding the items grid inside its own click or key event is unsafe, so the form opens once it returns.
+        BeginInvoke(() => Review(order, line));
+    }
+
+    // US05-S4 → P3: the ReviewForm, then the item's new Review cell and the outcome on the status line.
+    private void Review(OrderListItem order, OrderLine line)
+    {
         lblStatus.Text = "";
         ReviewOutcome outcome;
         using (var form = new ReviewForm(_buyer, _config, order, line))

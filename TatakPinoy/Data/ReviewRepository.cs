@@ -77,6 +77,7 @@ public sealed class ReviewRepository(string connectionString)
     /// </summary>
     public PostReviewResult Post(ReviewDraft draft, DateTime now)
     {
+        ArgumentNullException.ThrowIfNull(draft.Text);
         var text = draft.Text.Trim();
         var check = ReviewQualityCheck.Evaluate(draft.ProductRating, draft.DeliveryRating, text);
         if (!check.Passed)

@@ -13,7 +13,8 @@ public static class ReviewQualityCheck
     public const string StretchedHint = "Avoid stretched words like 'gandaaaaa'.";
     public const string TellOthersHint = "Tell others about the fit, material or quality.";
 
-    private const int MinLength = 40;
+    /// <summary>Check 2's minimum trimmed length; ReviewForm's live count names it too.</summary>
+    public const int MinLength = 40;
     private const int MaxLetterRun = 4;
     private const int MinRemainingLettersOrDigits = 20;
 

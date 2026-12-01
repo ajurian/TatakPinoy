@@ -98,6 +98,14 @@ public class ReviewRulesTests
     }
 
     [Fact]
+    public void Ticked_still_keeps_the_review_just_replied_to_in_its_place()
+    {
+        var reviews = new[] { Review(3, null), Review(2, "Salamat!"), Review(1, null) };
+
+        Assert.Equal([3, 2, 1], ReviewRules.Filter(reviews, onlyUnanswered: true, keepId: 2).Select(r => r.ReviewId));
+    }
+
+    [Fact]
     public void Ticked_over_an_all_replied_list_is_empty()
     {
         var reviews = new[] { Review(2, "Salamat!"), Review(1, "Thank you!") };

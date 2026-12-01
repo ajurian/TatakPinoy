@@ -114,6 +114,11 @@ When the Seller's Brand has no reviews, or the Seller has no Brand yet, the Revi
 - **WHEN** the Seller opens the Reviews tab
 - **THEN** the review has [Reply] but no edit or delete option, and after posting a reply it shows under the review and [Reply] is disabled
 
+#### Scenario: Reply posted while the filter is ticked
+- **GIVEN** "Only reviews without a reply" is ticked
+- **WHEN** the Seller posts a reply to the selected review
+- **THEN** that review stays listed and selected with its reply under it and [Reply] disabled, until the filter is next changed
+
 #### Scenario: Reply on the product page (US05-X2)
 - **GIVEN** Habi Co. posted a reply to a review of the Inabel Throw
 - **WHEN** a Buyer opens the Inabel Throw's product page

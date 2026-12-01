@@ -48,9 +48,13 @@ public static class ReviewRules
     /// <summary>[Reply] is enabled only while the review has no reply (FR-26).</summary>
     public static bool CanReply(BrandReview review) => review.SellerReply is null;
 
-    /// <summary>The reviews to list, in their given order; only those without a reply when the filter is ticked.</summary>
-    public static IReadOnlyList<BrandReview> Filter(IEnumerable<BrandReview> reviews, bool onlyUnanswered) =>
-        reviews.Where(r => !onlyUnanswered || r.SellerReply is null).ToList();
+    /// <summary>
+    /// The reviews to list, in their given order; only those without a reply when the filter is ticked. The review
+    /// <paramref name="keepId"/> stays in its place even with a reply, so a reply just posted under the ticked filter
+    /// still shows under its review (review-replies spec).
+    /// </summary>
+    public static IReadOnlyList<BrandReview> Filter(IEnumerable<BrandReview> reviews, bool onlyUnanswered, int? keepId = null) =>
+        reviews.Where(r => !onlyUnanswered || r.SellerReply is null || r.ReviewId == keepId).ToList();
 
     /// <summary>The text up to its first line break, trimmed: the grid's Text column.</summary>
     public static string FirstLine(string text)

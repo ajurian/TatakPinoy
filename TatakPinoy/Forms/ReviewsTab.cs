@@ -22,6 +22,8 @@ public partial class ReviewsTab : UserControl
     private ReviewRepository? _reviews;
     private Brand? _brand;
     private IReadOnlyList<BrandReview> _all = [];
+    private bool _replying;
+    private int? _justReplied; // stays listed under the ticked filter until the filter changes
 
     public ReviewsTab()
     {
@@ -62,7 +64,7 @@ public partial class ReviewsTab : UserControl
         _reviews = new ReviewRepository(config.ConnectionString);
     }
 
-    private bool Replying => layoutReplyBox.Visible;
+    private bool Replying => _replying;
 
     private BrandReview? Selected =>
         dgvReviews.SelectedRows.Count == 1 ? dgvReviews.SelectedRows[0].Tag as BrandReview : null;
@@ -100,7 +102,7 @@ public partial class ReviewsTab : UserControl
     // The loaded reviews through the filter, re-selecting keepId or the top row. Ticking the box needs no query.
     private void ShowList(int? keepId)
     {
-        var reviews = ReviewRules.Filter(_all, chkUnanswered.Checked);
+        var reviews = ReviewRules.Filter(_all, chkUnanswered.Checked, _justReplied);
         dgvReviews.SelectionChanged -= dgvReviews_SelectionChanged;
         dgvReviews.Rows.Clear();
         foreach (var review in reviews)
@@ -129,7 +131,11 @@ public partial class ReviewsTab : UserControl
 
     private static string Stars(int rating) => $"{rating} ★";
 
-    private void chkUnanswered_CheckedChanged(object? sender, EventArgs e) => ShowList(Selected?.ReviewId);
+    private void chkUnanswered_CheckedChanged(object? sender, EventArgs e)
+    {
+        _justReplied = null;
+        ShowList(Selected?.ReviewId);
+    }
 
     private void dgvReviews_SelectionChanged(object? sender, EventArgs e) => ShowDetail(Selected);
 
@@ -192,6 +198,7 @@ public partial class ReviewsTab : UserControl
             txtReply.Clear();
             Theme.ShowFieldError(lblReplyError, txtReply, null);
         }
+        _replying = replying;
         layoutReplyBox.Visible = replying;
         flowReply.Visible = !replying;
         dgvReviews.Enabled = !replying;
@@ -255,6 +262,7 @@ public partial class ReviewsTab : UserControl
 
         // Either way the review now has a reply: close the box and show it; a reload failure is the more urgent message.
         SetReplying(false);
+        _justReplied = review.ReviewId;
         if (LoadReviews())
             Theme.ShowStatus(lblStatus, result == ReplyResult.Replied ? InputChecks.ReplyPosted : InputChecks.ReviewAlreadyHasReply,
                 failed: result != ReplyResult.Replied);

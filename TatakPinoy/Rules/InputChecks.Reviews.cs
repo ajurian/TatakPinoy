@@ -6,8 +6,6 @@ namespace TatakPinoy.Rules;
 /// </summary>
 public static partial class InputChecks
 {
-    private const int ReviewMinLength = 40;
-
     // --- My Orders' Review column (FR-23) ---
     public const string ReviewButton = "Review";
     public const string Reviewed = "Reviewed";
@@ -30,7 +28,7 @@ public static partial class InputChecks
 
     /// <summary>"23 characters (40 minimum)", or "1 character (40 minimum)": the live count of the trimmed text.</summary>
     public static string ReviewLength(int trimmedLength) =>
-        $"{trimmedLength} {(trimmedLength == 1 ? "character" : "characters")} ({ReviewMinLength} minimum)";
+        $"{trimmedLength} {(trimmedLength == 1 ? "character" : "characters")} ({ReviewQualityCheck.MinLength} minimum)";
 
     public const string ReadyToPost = "Ready to post.";
     public const string ReviewPermanent = "Reviews are public and can't be edited or deleted after posting.";

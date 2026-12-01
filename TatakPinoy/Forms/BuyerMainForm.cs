@@ -106,7 +106,7 @@ public partial class BuyerMainForm : MainForm
 
     /// <summary>
     /// Card ratings, read once per session (design §2): reviews don't change while a Buyer browses.
-    /// ShowMyOrders reads them again after the Buyer posts a review there.
+    /// After the Buyer posts a review in My Orders, ShowMyOrders marks them stale so ApplyFilters reads them again.
     /// </summary>
     private void LoadRatings()
     {
@@ -218,8 +218,9 @@ public partial class BuyerMainForm : MainForm
             stockReturned = form.StockReturned;
             reviewPosted = form.ReviewPosted;
         }
+        // ApplyFilters re-reads the ratings, and keeps retrying on each refresh if that read fails.
         if (reviewPosted)
-            LoadRatings();
+            _ratingsLoaded = false;
         if (stockReturned || reviewPosted)
             ApplyFilters();
     }

@@ -327,15 +327,19 @@ public sealed class ReviewRepositoryTests(DatabaseFixture db)
         Assert.Throws<InvalidOperationException>(() => _reviews.Reply(int.MaxValue, brand, "Salamat!", Dec1));
     }
 
+    public static TheoryData<string> RefusedReplies() => new()
+    {
+        "   ",                  // blank after trimming
+        new string('a', 501),   // one more than FieldLimits.SellerReply
+    };
+
     [Theory]
-    [InlineData("   ")]
-    [InlineData(null)]
-    public void Reply_throws_before_any_update_for_a_blank_or_too_long_reply(string? reply)
+    [MemberData(nameof(RefusedReplies))]
+    public void Reply_throws_before_any_update_for_a_blank_or_too_long_reply(string reply)
     {
         var (brand, _, review) = ReviewedProduct();
-        var text = reply ?? new string('a', 501);
 
-        Assert.Throws<ArgumentException>(() => _reviews.Reply(review, brand, text, Dec1));
+        Assert.Throws<ArgumentException>(() => _reviews.Reply(review, brand, reply, Dec1));
         Assert.Equal((null, null), StoredReply(review));
     }
 }
