@@ -149,11 +149,11 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 6. My Orders (spec: order-tracking, shopping-cart)
 
-- [ ] 6.1 Add `btnMyOrders` ("My Orders") to BuyerMainForm with `AddHeaderButton`, called after `btnCart` and before `InitializeComponent()` (design.md §10). Verify by hand at 125%:
+- [x] 6.1 Add `btnMyOrders` ("My Orders") to BuyerMainForm with `AddHeaderButton`, called after `btnCart` and before `InitializeComponent()` (design.md §10). Verify by hand at 125%:
   - the header reads Name · [Cart (n)] · [My Orders] · [Log out];
   - [My Orders] is the same height as [Log out];
   - the cart button's accessible name is "Cart, 1 item" for one item.
-- [ ] 6.2 Build `Forms/MyOrdersForm` (1200 × 680, sizable, title "My Orders", design.md §9):
+- [x] 6.2 Build `Forms/MyOrdersForm` (1200 × 680, sizable, title "My Orders", design.md §9):
   - `dgvOrders` with Order # · Brand · Placed · Status · Payment · Order total, the given order or the top row selected;
   - the detail with "Ship to", the money, `dgvItems` and `dgvHistory` (oldest first);
   - [Cancel order] and [Confirm received], set by `OrderStatusRules.Allows`, hidden for Completed and Cancelled, with `lblOrderNote`;
@@ -164,7 +164,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - [Close] as `CancelButton`.
 
   Wire `btnMyOrders.Click` to open it, calling `ApplyFilters()` afterwards when `StockReturned`. Wire `btnCart.Click` so that, after CartForm closes with `PlacedOrders`, it refreshes the count, calls `ApplyFilters()` and opens `MyOrdersForm` on the first new order (US04-X1). Verify by building.
-- [ ] 6.3 Verify by hand at 125% every `order-tracking` Buyer scenario and the Checkout landing:
+- [x] 6.3 Verify by hand at 125% every `order-tracking` Buyer scenario and the Checkout landing:
   - after a COD Checkout of two brands, [View my orders] (and closing "Orders placed" with Esc) lands on My Orders. The two new orders are at the top as Placed and Unpaid, the first is selected, its history shows "Placed" with the date and time, and the header reads [Cart (0)];
   - a product sold out by Checkout shows "Out of stock" on its card;
   - another Buyer sees only their own orders;

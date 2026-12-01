@@ -10,7 +10,7 @@ namespace TatakPinoy.Forms;
 /// The Buyer's main form: the catalog (US03-S1, S2; FR-12 to FR-14). Every filter event calls one
 /// ApplyFilters(), which runs one query and shows cached cards in the returned order (ui-guidelines
 /// Section 9.2, NFR-03). The header's [Cart (n)] shows the cart's total quantity and opens the cart
-/// (ui-guidelines Section 7.1). Change 5 adds [My Orders].
+/// (ui-guidelines Section 7.1). [My Orders] opens the Buyer's orders (US05-E1); a Checkout lands there (US04-X1).
 /// </summary>
 public partial class BuyerMainForm : MainForm
 {
@@ -22,6 +22,7 @@ public partial class BuyerMainForm : MainForm
     private readonly ProductRepository _products;
     private readonly CartItemRepository _cart;
     private readonly Button btnCart = new() { Name = "btnCart", Text = "Cart", AccessibleName = "Cart" };
+    private readonly Button btnMyOrders = new() { Name = "btnMyOrders", Text = "My Orders" };
     private readonly ReviewRepository _reviews;
     private readonly ImageStore _images;
     private readonly Dictionary<int, ProductCard> _cards = [];
@@ -33,9 +34,12 @@ public partial class BuyerMainForm : MainForm
 
     public BuyerMainForm(User user, AppConfig config)
     {
-        // Before InitializeComponent, so the form's autoscale sizes [Cart (n)] exactly like [Log out].
+        // Before InitializeComponent, so the form's autoscale sizes both exactly like [Log out]. Each lands just left
+        // of [Log out]: Name · [Cart (n)] · [My Orders] · [Log out].
         AddHeaderButton(btnCart);
+        AddHeaderButton(btnMyOrders);
         btnCart.Click += btnCart_Click;
+        btnMyOrders.Click += btnMyOrders_Click;
         InitializeComponent();
         ShowHeader("Tatak Pinoy", user);
         _user = user;
@@ -181,15 +185,39 @@ public partial class BuyerMainForm : MainForm
         Debug.WriteLine($"ApplyFilters: {items.Count} products in {watch.ElapsedMilliseconds} ms");
     }
 
-    // US04-E1: one click from the catalog. The catalog behind keeps its filters, results and scroll.
+    // US04-E1: one click from the catalog. The catalog behind keeps its filters, results and scroll. After a
+    // Checkout (US04-X1) the stock has dropped, so the catalog refreshes, and My Orders opens on the first new Order
+    // once the cart and Checkout have closed.
     private void btnCart_Click(object? sender, EventArgs e)
     {
+        PlaceOrderResult.Placed? placed;
         using (var form = new CartForm(_user, _config))
         {
             form.CartChanged += (_, _) => RefreshCartCount();
             form.ShowDialog(this);
+            placed = form.PlacedOrders;
         }
         RefreshCartCount();
+        if (placed is null)
+            return;
+        ApplyFilters();
+        ShowMyOrders(placed.Orders[0].OrderId);
+    }
+
+    // US05-E1: one click from the catalog.
+    private void btnMyOrders_Click(object? sender, EventArgs e) => ShowMyOrders(null);
+
+    // A cancel there returned stock, so the catalog refreshes, keeping its filters.
+    private void ShowMyOrders(int? selectOrderId)
+    {
+        bool stockReturned;
+        using (var form = new MyOrdersForm(_user, _config, selectOrderId))
+        {
+            form.ShowDialog(this);
+            stockReturned = form.StockReturned;
+        }
+        if (stockReturned)
+            ApplyFilters();
     }
 
     // --- Filter events (SRS Section 8) ---

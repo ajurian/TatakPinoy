@@ -274,6 +274,7 @@ flowchart TD
 - US05-D1, S2, P1: `OrderStatusRules.Allows` (buttons) and `OrderStatusService.Change(ConfirmReceived)`.
 - US05-P2, P3: `ReviewQualityCheck.Evaluate`. US05-P3, P4: `ReviewRepository`.
 - US05-X1: the average query shared with the catalog (US03-P1).
+- US05-D1, S2, P1 (change 5, `add-checkout-and-orders`): `MyOrdersForm` builds US05-E1 to US05-P1. `Change` takes the status the row showed as `expected`, so a stale row returns `NotAllowed` and the status line reads "This order is now <status>.". The items grid has no Review column, and US05-S3 to US05-X1 and Part B don't exist yet: change 6 adds the per-row [Review] for Completed orders, ReviewForm and the Seller's Reviews tab.
 
 ## Open questions
 
