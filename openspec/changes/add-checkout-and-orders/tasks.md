@@ -201,7 +201,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 8. Manual checklist (US-04, US-05 E1 to P1, the Seller's orders)
 
-- [ ] 8.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% scaling, noting each step ID's result in this task. An end-to-end harness in the session scratchpad may drive the real forms, as change 4's did:
+- [x] 8.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% scaling, noting each step ID's result in this task. An end-to-end harness in the session scratchpad may drive the real forms, as change 4's did:
   - reflection for private controls;
   - `PostMessage` for Enter and Esc;
   - UI Automation for `TaskDialog` text and accessible names;
@@ -240,6 +240,48 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - **UI at 125%:** CheckoutForm, MyOrdersForm and the Orders tab fit above the taskbar with nothing clipped, the Orders area scrolls, and the cart footer's long note wraps without pushing [Checkout] off its row.
 
   Fix any failure before ticking (`mattpocock-skills:diagnosing-bugs`). Rebuild the database afterwards, so the demo data is clean.
+
+  **Results (2026-12-01):** the demo database was rebuilt, then the build had 0 warnings and `dotnet test` passed 785 of 785. One scratchpad harness run at 125% (DPI 120, working area 1920 × 1020) drove the real forms and passed 109 of 109 checks, with no unhandled exceptions. The database was rebuilt before each section and after the run. No app fixes were needed: the run's only failures were the harness's own reads (a card's stock is shown by `lblStock.Visible`, and a cart only sees a SQL change after it reloads).
+  - **US-04:**
+    - criterion 1, E1→X1: pass. Two brands made two orders, the stock dropped, [Cart (0)] showed, and My Orders listed both on top as Placed and Unpaid with the first selected.
+    - criterion 2, D5→O1→X1: pass. GCash showed "Pay ₱1,469.50 to Tatak Pinoy for 2 orders.", and both orders were then Paid. Card was Paid too.
+    - criterion 3, D2→S3: pass. 5 against 3 was refused with "Only 3 left of Cacao Body Scrub.", and the database was unchanged.
+    - criterion 4, S5: pass. Totals showed "—", and [Place Order] was disabled with "Pick a delivery province first.".
+    - flat shipping: pass. Every Order got ₱60.00.
+    - D3→S4: pass. Unavailable and over-stock lines disabled [Checkout] with the red note. A product hidden after the cart opened kept the Buyer in the cart.
+    - O1: pass. [Cancel] and Esc saved nothing and kept every entry.
+    - D6→O3: pass. "Only 3 of … are left." led to [Back to cart] and "Only 3 left". At 0 the dialog read "… is out of stock. …". A Suspended brand gave the Blocked dialog with "No payment was taken.".
+    - D4: pass. The error showed and cleared as the Buyer typed.
+    - D1→S1: pass. The empty state showed with no [Checkout].
+    - double click on [Place Order]: pass. Real mouse messages placed one Checkout: two Orders and two history rows.
+    - SQL fault: pass. The failure dialog showed and every entry was kept.
+  - **US-05:**
+    - E1→S1: pass. My Orders opened in 1 click with the newest order selected, and Esc closed it.
+    - D1→S2: pass. The items grid has no Review column.
+    - S2→P1→S3: pass. Order 17 became Completed with a "Completed" history row, and the buttons were hidden.
+    - P1 `NotAllowed`: pass. "This order is now Completed." showed in red, and no history row was added.
+    - empty state: pass. A new Buyer saw "You haven't placed any orders yet.", and [Browse products] closed the window.
+  - **Seller:** pass.
+    - Mark as Packed, then Shipped, then Delivered took COD order 27 to Delivered and Paid.
+    - That worked even though its brand, Lakbay Shades, is Suspended.
+    - "Next status" was disabled with the right note at Delivered, Completed and Cancelled.
+    - Only the brand's own orders showed. They had the buyer's name and address, and no Buyer email or phone appeared in any label, grid cell or accessible name.
+    - A stale click gave "This order is now Cancelled.".
+    - A Seller with no orders, and one with no brand, saw "No orders yet.".
+  - **Section 5:** pass.
+    - Every change wrote a history row with its date and time.
+    - Cancel kept Paid and returned the stock, including the last unit.
+    - Completed and Cancelled hide or disable every action. `OrderStatusServiceTests` covers all six actions out of a final state.
+    - Fees: ₱99.50 stored Platform fee ₱4.98 and Order total ₱159.50, with the fee not in the total.
+  - **NFR-07:** pass. Short, Blocked, Short at 0 and the SQL fault each left the Orders, OrderItems and history counts and the total stock unchanged.
+  - **NFR-08:** pass. Checkout is 2 clicks ([Cart (n)], [Checkout]), the payment dialog is 3, My Orders is 1, and the Seller Orders tab is 1 (it loads with the top row selected).
+  - **NFR-09:** pass.
+    - The only dialogs seen were the payment dialogs, "Orders placed", "Your order wasn't placed", the "Checkout" failure and "Cancel order".
+    - "Only N left" comes only from `CartRules.StockMark` (the cart) and `OnlyLeftAtCheckout` (the Short dialog).
+  - **UI at 125%:** pass.
+    - CheckoutForm (1304 × 967), MyOrdersForm (1561 × 967) and the maximized Seller form fit the working area with nothing clipped.
+    - The Checkout orders area scrolls (1041 px of content in 841).
+    - The cart's long note wraps to 4 lines, and [Checkout] stays on its row.
 
 ## Workflow follow-up
 
