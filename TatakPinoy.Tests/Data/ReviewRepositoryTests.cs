@@ -18,15 +18,22 @@ public sealed class ReviewRepositoryTests(DatabaseFixture db)
     internal static (int Buyer, int[] Items) CompletedOrder(string connectionString, int brandId, params int[] productIds)
     {
         var buyer = BrandRepositoryTests.NewSeller(connectionString); // any user works as the buyer here
+        return (buyer, OrderFor(connectionString, buyer, brandId, "Completed", productIds));
+    }
+
+    /// <summary>An order of the brand for <paramref name="buyer"/> in <paramref name="status"/>, one item per product; returns the item ids.</summary>
+    internal static int[] OrderFor(string connectionString, int buyer, int brandId, string status, params int[] productIds)
+    {
         using var connection = new SqlConnection(connectionString);
         connection.Open();
         using var order = new SqlCommand("""
             INSERT INTO Orders (BuyerUserId, BrandId, ShipAddress, ShipProvince, PaymentMethod, PaymentStatus, Status,
                                 Subtotal, ShippingFee, PlatformFee, Total, PlacedAt)
             OUTPUT INSERTED.OrderId
-            VALUES (@buyer, @brand, N'1 Street', N'Benguet', N'COD', N'Paid', N'Completed', 1250, 60, 62.50, 1310, @at)
+            VALUES (@buyer, @brand, N'1 Street', N'Benguet', N'COD', N'Paid', @status, 1250, 60, 62.50, 1310, @at)
             """, connection);
         order.Parameters.AddWithValue("@buyer", buyer);
+        order.Parameters.AddWithValue("@status", status);
         order.Parameters.AddWithValue("@brand", brandId);
         order.Parameters.AddWithValue("@at", Oct10.AddDays(-5));
         var orderId = (int)order.ExecuteScalar();
@@ -41,7 +48,7 @@ public sealed class ReviewRepositoryTests(DatabaseFixture db)
             item.Parameters.AddWithValue("@product", productId);
             return (int)item.ExecuteScalar();
         }).ToArray();
-        return (buyer, items);
+        return items;
     }
 
     internal static int NewReview(string connectionString, int orderItemId, int productId, int buyer, int productRating,
@@ -118,4 +125,107 @@ public sealed class ReviewRepositoryTests(DatabaseFixture db)
     public void A_listed_review_has_no_email_or_phone() =>
         Assert.DoesNotContain(typeof(ProductReview).GetProperties(),
             p => p.Name.Contains("Email") || p.Name.Contains("Phone"));
+
+    // --- Post (design §3) ---
+
+    private const string Honest = "Maganda ang tela, makapal at hindi kumukupas pagkalaba.";
+    private static readonly DateTime Dec1 = new(2026, 12, 1, 15, 30, 0);
+
+    private int ReviewCount(int orderItemId) => Scalar<int>(db.ConnectionString,
+        "SELECT COUNT(*) FROM Reviews WHERE OrderItemId = @item", ("@item", orderItemId));
+
+    [Fact]
+    public void Post_saves_a_passing_review_of_the_items_own_product_with_trimmed_text()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var (buyer, items) = CompletedOrder(db.ConnectionString, brand, product);
+
+        var result = _reviews.Post(new ReviewDraft(items[0], buyer, 5, 4, "  " + Honest + "\r\n"), Dec1);
+
+        var posted = Assert.IsType<PostReviewResult.Posted>(result);
+        Assert.Equal(new ProductReview(posted.ReviewId, product, buyer, 5, 4, Honest, null, Dec1),
+            _reviews.ListForProduct(product).Single());
+        Assert.Equal(items[0], Scalar<int>(db.ConnectionString,
+            "SELECT OrderItemId FROM Reviews WHERE ReviewId = @id", ("@id", posted.ReviewId)));
+    }
+
+    [Fact]
+    public void A_second_post_for_the_same_order_item_is_refused()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var (buyer, items) = CompletedOrder(db.ConnectionString, brand, product);
+        _reviews.Post(new ReviewDraft(items[0], buyer, 5, 4, Honest), Dec1);
+
+        var result = _reviews.Post(new ReviewDraft(items[0], buyer, 2, 2, Honest + " Pero medyo manipis na."), Dec1);
+
+        Assert.IsType<PostReviewResult.AlreadyReviewed>(result);
+        Assert.Equal(1, ReviewCount(items[0]));
+    }
+
+    [Fact]
+    public void The_same_product_from_a_second_order_posts_and_only_the_newer_counts()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var (buyer, first) = CompletedOrder(db.ConnectionString, brand, product);
+        var second = OrderFor(db.ConnectionString, buyer, brand, "Completed", product);
+
+        var older = Assert.IsType<PostReviewResult.Posted>(
+            _reviews.Post(new ReviewDraft(first[0], buyer, 2, 4, Honest), Dec1)).ReviewId;
+        var newer = Assert.IsType<PostReviewResult.Posted>(
+            _reviews.Post(new ReviewDraft(second[0], buyer, 5, 4, Honest), Dec1.AddDays(3))).ReviewId;
+
+        var facts = _reviews.ListFacts().Where(f => f.ProductId == product).ToList();
+        Assert.Equal(new RatingSummary(5m, 1), ProductRatings.Summarize(facts));
+        Assert.Equal([older], ProductRatings.EarlierReviewIds(facts));
+        Assert.NotEqual(older, newer);
+    }
+
+    [Fact]
+    public void Post_throws_for_an_item_of_an_order_that_is_not_completed()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var buyer = NewBuyer(db.ConnectionString);
+        var items = OrderFor(db.ConnectionString, buyer, brand, "Delivered", product);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            _reviews.Post(new ReviewDraft(items[0], buyer, 5, 4, Honest), Dec1));
+        Assert.Equal(0, ReviewCount(items[0]));
+    }
+
+    [Fact]
+    public void Post_throws_for_an_item_of_another_buyers_order()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var (_, items) = CompletedOrder(db.ConnectionString, brand, product);
+        var stranger = NewBuyer(db.ConnectionString);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            _reviews.Post(new ReviewDraft(items[0], stranger, 5, 4, Honest), Dec1));
+        Assert.Equal(0, ReviewCount(items[0]));
+    }
+
+    public static TheoryData<int, string> FailingDrafts() => new()
+    {
+        { 5, "mabilis dumating, maayos packaging, salamat rider!" },
+        { 0, Honest },
+        { 5, string.Join(" ", Enumerable.Repeat("tela", 250))[..1001] },
+    };
+
+    [Theory]
+    [MemberData(nameof(FailingDrafts))]
+    public void Post_throws_before_any_insert_for_a_draft_the_form_would_never_send(int productRating, string text)
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, brand);
+        var (buyer, items) = CompletedOrder(db.ConnectionString, brand, product);
+
+        Assert.Throws<ArgumentException>(() =>
+            _reviews.Post(new ReviewDraft(items[0], buyer, productRating, 4, text), Dec1));
+        Assert.Equal(0, ReviewCount(items[0]));
+    }
 }

@@ -35,8 +35,8 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 3. Posting a review (spec: review-posting)
 
-- [ ] 3.1 Write a test in `Tests/Data/OrderRepositoryTests` first, beside its existing `ListForOrder` assertion (design.md §6). For a Completed order with two items, one of them reviewed, `OrderItemRepository.ListForOrder` returns each line's `OrderItemId`, `ProductId`, `ProductName`, `ImagePath`, `Quantity`, `UnitPrice` and `Reviewed` (true for the reviewed one only), in insert order. Then extend `OrderLine` and its query. Update the existing `CheckoutServiceTests` and `OrderRepositoryTests` assertions that build `OrderLine`. Verify that the tests pass and that `OrdersTab` still compiles unchanged apart from the record's new fields.
-- [ ] 3.2 Extend `Tests/Data/ReviewRepositoryTests` with `Post` first (design.md §3):
+- [x] 3.1 Write a test in `Tests/Data/OrderRepositoryTests` first, beside its existing `ListForOrder` assertion (design.md §6). For a Completed order with two items, one of them reviewed, `OrderItemRepository.ListForOrder` returns each line's `OrderItemId`, `ProductId`, `ProductName`, `ImagePath`, `Quantity`, `UnitPrice` and `Reviewed` (true for the reviewed one only), in insert order. Then extend `OrderLine` and its query. Update the existing `CheckoutServiceTests` and `OrderRepositoryTests` assertions that build `OrderLine`. Verify that the tests pass and that `OrdersTab` still compiles unchanged apart from the record's new fields.
+- [x] 3.2 Extend `Tests/Data/ReviewRepositoryTests` with `Post` first (design.md §3):
   - a passing draft on the Buyer's own Completed order returns `Posted(id)`. The row has the item's ProductId, both ratings, the trimmed text, `CreatedAt` equal to the `now` passed in, and a null reply;
   - a second `Post` for the same OrderItemId returns `AlreadyReviewed`, and the row count is unchanged;
   - the same product from a second Completed order of the same Buyer posts. `ProductRatings.Summarize` over `ListFacts` then counts only the newer one, and `EarlierReviewIds` holds the older one;

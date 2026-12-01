@@ -151,8 +151,41 @@ public sealed class OrderRepositoryTests(DatabaseFixture db)
             OrderItemRepository.Insert(c, t, order, salt, 1, 99.50m);
         });
 
-        Assert.Equal([new OrderLine("Banig Mat", 2, 240m), new OrderLine("Asin Tibuok", 1, 99.50m)],
-            new OrderItemRepository(db.ConnectionString).ListForOrder(order));
+        Assert.Equal([("Banig Mat", 2, 240m), ("Asin Tibuok", 1, 99.50m)],
+            new OrderItemRepository(db.ConnectionString).ListForOrder(order)
+                .Select(l => (l.ProductName, l.Quantity, l.UnitPrice)));
+    }
+
+    [Fact]
+    public void Order_items_carry_their_ids_image_and_whether_each_is_reviewed()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var mat = NewProduct(db.ConnectionString, brand,
+            Draft with { Name = "Banig Mat", Price = 250m, ImagePath = "Images/products/mat.png" });
+        var salt = NewProduct(db.ConnectionString, brand,
+            Draft with { Name = "Asin Tibuok", Price = 99.50m, ImagePath = "Images/products/salt.png" });
+        var buyer = NewBuyer(db.ConnectionString);
+        var completed = NewOrder(buyer, brand);
+        completed.Status = OrderStatus.Completed;
+        var order = Insert(completed);
+        InTransaction((c, t) =>
+        {
+            OrderItemRepository.Insert(c, t, order, mat, 2, 240m);
+            OrderItemRepository.Insert(c, t, order, salt, 1, 99.50m);
+        });
+        var itemIds = new[] { mat, salt }.Select(product => Scalar<int>(db.ConnectionString,
+            "SELECT OrderItemId FROM OrderItems WHERE OrderId = @order AND ProductId = @product",
+            ("@order", order), ("@product", product))).ToArray();
+        ReviewRepositoryTests.NewReview(db.ConnectionString, itemIds[1], salt, buyer, 5, 4,
+            "Maalat at malinis, tamang-tama sa sinigang at inihaw.", Placed.AddDays(5));
+
+        var lines = new OrderItemRepository(db.ConnectionString).ListForOrder(order);
+
+        Assert.Equal(
+        [
+            new OrderLine(itemIds[0], mat, "Banig Mat", "Images/products/mat.png", 2, 240m, Reviewed: false),
+            new OrderLine(itemIds[1], salt, "Asin Tibuok", "Images/products/salt.png", 1, 99.50m, Reviewed: true),
+        ], lines);
     }
 
     // --- OrderStatusHistoryRepository ---
