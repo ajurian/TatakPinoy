@@ -241,6 +241,19 @@ public partial class CartForm : Form
         });
     }
 
+    // Esc while typing a quantity cancels that edit only. Without this, Esc reaches the form's CancelButton
+    // first: the cart closes and the close commits the half-typed value.
+    protected override bool ProcessDialogKey(Keys keyData)
+    {
+        if (keyData == Keys.Escape && dgvCart.IsCurrentCellInEditMode)
+        {
+            dgvCart.CancelEdit();
+            dgvCart.EndEdit();
+            return true;
+        }
+        return base.ProcessDialogKey(keyData);
+    }
+
     private void dgvCart_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
     {
         if (e.RowIndex >= 0 && e.ColumnIndex == colQuantity.Index && !dgvCart.Rows[e.RowIndex].Cells[e.ColumnIndex].ReadOnly)
