@@ -63,7 +63,7 @@ Reviews.ProductRating and Reviews.DeliveryRating SHALL each accept only whole nu
 - **THEN** its ProductCode reads "TP-000123"
 
 ### Requirement: Uniqueness rules are enforced by the database
-The schema SHALL enforce a unique Users.Email, a unique Brands.SellerUserId (one Brand per Seller) and a unique Reviews.OrderItemId (one Review per product per order).
+The schema SHALL enforce a unique Users.Email, a unique Brands.SellerUserId (one Brand per Seller), a unique Reviews.OrderItemId (one Review per product per order) and a unique CartItems (BuyerUserId, ProductId) (one cart line per product per Buyer).
 
 #### Scenario: Second brand for one seller
 - **GIVEN** a Seller who already has a Brand
@@ -78,6 +78,16 @@ The schema SHALL enforce a unique Users.Email, a unique Brands.SellerUserId (one
 #### Scenario: Duplicate email
 - **WHEN** a second Users row is inserted with an existing Email
 - **THEN** the insert fails
+
+#### Scenario: Second cart line for one product
+- **GIVEN** a Buyer's cart holds a line for a product
+- **WHEN** another CartItems row is inserted for the same Buyer and product
+- **THEN** the insert fails
+
+#### Scenario: Two Buyers, same product
+- **GIVEN** one Buyer's cart holds a line for a product
+- **WHEN** a CartItems row is inserted for another Buyer and the same product
+- **THEN** the insert succeeds
 
 ### Requirement: Stock and prices cannot go negative
 Products.Stock SHALL be 0 or more, Products.Price more than 0, and OrderItems.Quantity and CartItems.Quantity at least 1.
