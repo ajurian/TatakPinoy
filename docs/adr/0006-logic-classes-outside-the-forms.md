@@ -416,7 +416,7 @@ public sealed class BrandService
 | `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
 | `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
 | `ProductRepository.ListedCondition` (the listed-product SQL definition), `ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`, `ProductService` | 3 `add-products-and-catalog` |
-| `OriginCardFormatter`, `OriginCardQr`, `ProductRepository.FindOriginCard` | 4 `add-qr-and-cart` |
+| `OriginCardFormatter`, `OriginCardQr`, `ProductRepository.FindOriginCard`, `CartRules` with `CartLine`, `CartItemRepository` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
 | ReviewForm wiring (the rule class already exists) | 6 `add-reviews` |
 | `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
@@ -429,6 +429,8 @@ On 2026-11-30 the developer added `InputChecks`, `FieldLimits` and `DisplayForma
 Also on 2026-11-30, change 3's design settled the listed-product definition as a shared SQL condition in `ProductRepository` rather than a view, and added `ProductRules`, `ProductChecks`, `ProductRatings` and `CatalogFilter` to the Rules and `ProductService` to the Data classes. The latest-review average stays in a pure class rather than a SQL `ROW_NUMBER()` query, so the card and the product page share one tested rule.
 
 On 2026-12-01, change 4's design placed `OriginCardQr` in the Rules beside `OriginCardFormatter`. It isn't a Section 5 rule, but it holds the ADR-0007 encoding (UTF-8 with no byte-order mark and no ECI header, ECC level M, whole pixels per module) that the product page's QR (FR-32) and change 7's PNG save (FR-33) must share, and it references neither WinForms nor SQL, so a unit test pins its output to QRCoder's with those settings. `OriginCardFormatter` gained `StatusText`, the Brand line's status words. `ProductRepository.FindOriginCard` is the one Products read that deliberately skips `ListedCondition`, because a Hidden product, or one whose brand isn't Approved, still has a card showing the brand's real status (FR-34). `ProductPage` gained `BrandRegion`, so the product page builds its card from its own read with no second query.
+
+Also on 2026-12-01, change 4 added `CartRules` to the Rules for the cart's add cap (`AddLimitFor`, `Addable`), the quantity check, each line's state (`Ok`, `Unavailable`, `OutOfStock`, `OverStock`), the items total and the note naming blocked lines. Its `Summarize` groups lines by brand in the order each brand first appears, as `CheckoutQuote` will. `CartLine` gained two fields for the cart, `CartItemId` (to edit and remove a line) and `Stock` (for the cap, the marks and the note); `CheckoutQuote` ignores both. `CartItemRepository` is the cart's repository: `Add` runs in one transaction that locks the product row and the Buyer's line and applies `CartRules.Addable` with the fresh stock, and `SetQuantity` is one UPDATE guarded on the stock and `ListedCondition`. There is no unique key on `CartItems (BuyerUserId, ProductId)`: it would change `schema.sql` and force both databases to be rebuilt, while the app writes cart rows only through `Add`, whose transaction already keeps one line per product.
 
 ## Considered Options
 

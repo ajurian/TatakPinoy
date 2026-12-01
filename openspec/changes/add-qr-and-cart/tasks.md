@@ -67,7 +67,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
 
 ## 2. Cart rules and data (spec: shopping-cart)
 
-- [ ] 2.1 Write `Tests/Rules/CartRulesTests` first:
+- [x] 2.1 Write `Tests/Rules/CartRulesTests` first:
   - `AddLimitFor`: (12, 0) → max 12 with no note; (12, 10) → max 2; (12, 12) → max 0 with "All 12 are already in your cart"; (0, 0) → max 0 with no note;
   - `Addable` caps at stock minus the cart quantity and never goes below 0;
   - `CheckQuantity`: null, 0 and −1 give "Quantity must be at least 1. Use Remove to take it out.", 4 against 3 in stock gives "Only 3 left of <name>.", and 3 against 3 passes;
@@ -81,7 +81,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
     - `BlockedNote` gives each spec sentence alone and all three together in the fixed order, with names in cart order ("Remove unavailable items to check out: Inabel Throw, Abaca Tote."), and null when nothing is blocked.
 
   Then add `Rules/CartRules`, `CartLine` (ADR-0006's fields plus `CartItemId` and `Stock`), `CartLineState`, `AddLimit` and `CartSummary`, and the cart texts in a new `Rules/InputChecks.Cart.cs` with exact-text tests (design.md §7). Verify the tests pass.
-- [ ] 2.2 Write `Tests/Data/CartItemRepositoryTests` first, in the "Database" collection, with a fresh Buyer, Seller, Brand and products per test:
+- [x] 2.2 Write `Tests/Data/CartItemRepositoryTests` first, in the "Database" collection, with a fresh Buyer, Seller, Brand and products per test:
   - `Add` inserts a line;
   - adding the same product again raises that one line;
   - `Add` above the stock left stores only up to the stock and returns `Added` with the real quantity, the new cart total and the stock;
@@ -93,7 +93,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - `Remove` deletes the Buyer's own line, and returns false for another Buyer's line, leaving it.
 
   Then add `Data/CartItemRepository` with `CartAddResult` and `CartChangeResult` (design.md §6). Verify the tests pass.
-- [ ] 2.3 Update ADR-0006's 2026-12-01 note with `CartRules`, the two new `CartLine` fields, `CartItemRepository`, and why there is no unique key on CartItems. Verify with `git diff docs/adr/`.
+- [x] 2.3 Update ADR-0006's 2026-12-01 note with `CartRules`, the two new `CartLine` fields, `CartItemRepository`, and why there is no unique key on CartItems. Verify with `git diff docs/adr/`.
 
 ## 3. Add to cart and the header count (spec: shopping-cart)
 
