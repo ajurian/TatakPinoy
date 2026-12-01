@@ -39,7 +39,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 3. Placing the order (spec: checkout)
 
-- [ ] 3.1 Write `Tests/Data/OrderRepositoryTests` first for the in-transaction writes and the lists:
+- [x] 3.1 Write `Tests/Data/OrderRepositoryTests` first for the in-transaction writes and the lists:
   - `OrderRepository.Insert` returns the new id and stores every column;
   - `OrderItemRepository.Insert` and `ListForOrder` give the product name, quantity and stored unit price;
   - `OrderStatusHistoryRepository.Insert` and `ListForOrder` sort oldest first;
@@ -47,7 +47,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - `ListForBrand` returns only that Brand's orders with the buyer's full name, and its SQL selects no Email or Phone. Assert on the record, which has no such field.
 
   Then add `Data/OrderRepository` (with `OrderListItem`), `OrderItemRepository` (with `OrderLine`) and `OrderStatusHistoryRepository` (design.md §5). Verify the tests pass.
-- [ ] 3.2 Extend `Tests/Data/ProductRepositoryTests` and `CartItemRepositoryTests` first:
+- [x] 3.2 Extend `Tests/Data/ProductRepositoryTests` and `CartItemRepositoryTests` first:
   - `TakeStock` lowers the stock and returns true when enough remains, and returns false and changes nothing when not;
   - `StockOf` reads the stock;
   - `ReturnStock(orderId)` adds each item's quantity back, including for a Hidden product;
@@ -55,7 +55,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - `ClearForBuyer` deletes only that Buyer's lines.
 
   Then add `ProductRepository.LockForCart`, `TakeStock`, `StockOf` and `ReturnStock`, and the two `CartItemRepository` methods, all taking `SqlConnection` and `SqlTransaction` (design.md §2, §5). Verify the tests pass.
-- [ ] 3.3 Write `Tests/Data/CheckoutServiceTests` first (design.md §2):
+- [x] 3.3 Write `Tests/Data/CheckoutServiceTests` first (design.md §2):
   - two brands give two Orders in cart order. Each item's stock drops by its quantity, the cart is empty, and each Order has exactly one "Placed" history row at `now` and `PlacedAt = now`;
   - COD is stored Unpaid, and GCash and Card are stored Paid;
   - the stored Subtotal, ShippingFee (60), PlatformFee and Total equal `CheckoutQuote.For`'s for the same lines. `Placed` returns those Order totals, the brand names, the Payment status and the Checkout total;
@@ -70,7 +70,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - the address is stored trimmed.
 
   Then add `Data/CheckoutService`, `PlaceOrderResult` and `PlacedOrder`. Take the locks in the design's order: Products, then CartItems. Verify the tests pass.
-- [ ] 3.4 Update ADR-0006's 2026-12-01 note with what this slice adds:
+- [x] 3.4 Update ADR-0006's 2026-12-01 note with what this slice adds:
   - `PlaceOrder`'s `now` parameter;
   - `Placed` carrying `PlacedOrder` and the Checkout total;
   - the three order repositories;
