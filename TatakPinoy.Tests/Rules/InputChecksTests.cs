@@ -297,4 +297,77 @@ public class InputChecksTests
         Assert.Equal("No payment was taken.", InputChecks.NoPaymentTaken);
         Assert.Equal("Couldn't place your order. Nothing was saved. Try again.", InputChecks.PlaceOrderFailed);
     }
+
+    // --- Messages: the order-tracking spec's exact text ---
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, "You can cancel until the brand packs it.")]
+    [InlineData(OrderStatus.Packed, "Confirm received once it's Delivered.")]
+    [InlineData(OrderStatus.Shipped, "Confirm received once it's Delivered.")]
+    [InlineData(OrderStatus.Delivered, "Got everything? Confirm to complete the order and review it.")]
+    [InlineData(OrderStatus.Completed, null)]
+    [InlineData(OrderStatus.Cancelled, null)]
+    public void The_buyer_order_note_follows_the_status(OrderStatus status, string? note)
+    {
+        Assert.Equal(note, InputChecks.BuyerOrderNote(status));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Packed, "Mark as Packed")]
+    [InlineData(OrderStatus.Shipped, "Mark as Shipped")]
+    [InlineData(OrderStatus.Delivered, "Mark as Delivered")]
+    public void The_next_status_button_is_named_for_the_next_step(OrderStatus next, string text)
+    {
+        Assert.Equal(text, InputChecks.MarkAs(next));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed)]
+    [InlineData(OrderStatus.Completed)]
+    [InlineData(OrderStatus.Cancelled)]
+    public void A_seller_never_marks_an_order_as_a_status_they_cannot_reach(OrderStatus next)
+    {
+        Assert.Throws<ArgumentException>(() => InputChecks.MarkAs(next));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, null)]
+    [InlineData(OrderStatus.Packed, null)]
+    [InlineData(OrderStatus.Shipped, null)]
+    [InlineData(OrderStatus.Delivered, "Waiting for the buyer to confirm receipt.")]
+    [InlineData(OrderStatus.Completed, "Order completed.")]
+    [InlineData(OrderStatus.Cancelled, "Order cancelled.")]
+    public void The_seller_wait_note_explains_why_the_order_cannot_advance(OrderStatus status, string? note)
+    {
+        Assert.Equal(note, InputChecks.SellerWaitNote(status));
+    }
+
+    [Fact]
+    public void Order_list_and_status_line_texts_match_the_spec()
+    {
+        Assert.Equal("You haven't placed any orders yet.", InputChecks.NoOrdersYet);
+        Assert.Equal("No orders yet.", InputChecks.SellerNoOrders);
+        Assert.Equal("Orders for your products show here.", InputChecks.SellerNoOrdersHelp);
+        Assert.Equal("Next status", InputChecks.NextStatusIdle);
+        Assert.Equal("This order is now Packed.", InputChecks.OrderNowIs(OrderStatus.Packed));
+        Assert.Equal("This order is now Cancelled.", InputChecks.OrderNowIs(OrderStatus.Cancelled));
+        Assert.Equal("Order #1042 cancelled.", InputChecks.OrderCancelled(1042));
+        Assert.Equal("Order #1042 completed.", InputChecks.OrderCompleted(1042));
+        Assert.Equal("Order #1042 marked as Packed.", InputChecks.OrderMarked(1042, OrderStatus.Packed));
+        Assert.Equal("Couldn't load your orders. Try again.", InputChecks.OrdersLoadFailed);
+        Assert.Equal("Couldn't update the order. Try again.", InputChecks.OrderUpdateFailed);
+    }
+
+    [Fact]
+    public void The_cancel_question_matches_the_spec()
+    {
+        Assert.Equal("Cancel order", InputChecks.CancelOrder);
+        Assert.Equal("Keep order", InputChecks.KeepOrder);
+        Assert.Equal("Cancel order #1042 from Habi Co.?", InputChecks.CancelOrderQuestion(1042, "Habi Co."));
+        Assert.Equal("The brand won't ship it, and its items go back on sale. This can't be undone.",
+            InputChecks.CancelOrderDetail(PaymentStatus.Unpaid));
+        Assert.Equal("The brand won't ship it, and its items go back on sale. This can't be undone. " +
+                     "Refunds happen outside the app.",
+            InputChecks.CancelOrderDetail(PaymentStatus.Paid));
+    }
 }

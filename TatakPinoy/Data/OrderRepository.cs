@@ -14,6 +14,9 @@ public sealed record OrderListItem(int OrderId, int BrandId, string BrandName, s
                                    string ShipAddress, string ShipProvince,
                                    decimal Subtotal, decimal ShippingFee, decimal Total);
 
+/// <summary>What OrderStatusService needs to decide a change: the stored status, payment method and payment status.</summary>
+public sealed record OrderForChange(OrderStatus Status, PaymentMethod Method, PaymentStatus Payment);
+
 /// <summary>
 /// Reads and writes Orders with parameterized SQL (ADR-0002, NFR-04). The writes take the coordinator's open
 /// connection and transaction (CheckoutService, OrderStatusService). Status and payment values are written with
@@ -53,6 +56,40 @@ public sealed class OrderRepository(string connectionString)
         AddMoney(command, "@total", order.Total);
         command.Parameters.Add("@placedAt", SqlDbType.DateTime2).Value = order.PlacedAt;
         return (int)command.ExecuteScalar();
+    }
+
+    /// <summary>
+    /// Reads the Order's status and payment inside the caller's transaction, holding an update lock on the row until
+    /// it ends, so no other change can slip in between this read and <see cref="SetStatus"/>. An unknown id throws.
+    /// </summary>
+    public static OrderForChange ReadForChange(SqlConnection connection, SqlTransaction transaction, int orderId)
+    {
+        using var command = new SqlCommand("""
+            SELECT Status, PaymentMethod, PaymentStatus FROM Orders WITH (UPDLOCK, ROWLOCK) WHERE OrderId = @id
+            """, connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = orderId;
+        using var r = command.ExecuteReader();
+        if (!r.Read())
+            throw new InvalidOperationException($"Order {orderId} doesn't exist.");
+        return new OrderForChange(Enum.Parse<OrderStatus>(r.GetString(0)), Enum.Parse<PaymentMethod>(r.GetString(1)),
+            Enum.Parse<PaymentStatus>(r.GetString(2)));
+    }
+
+    /// <summary>
+    /// Moves the Order from <paramref name="from"/> to <paramref name="to"/> with the given payment status, only while
+    /// it is still at <paramref name="from"/>. Returns false, changing nothing, once it has moved on.
+    /// </summary>
+    public static bool SetStatus(SqlConnection connection, SqlTransaction transaction, int orderId, OrderStatus from,
+                                 OrderStatus to, PaymentStatus payment)
+    {
+        using var command = new SqlCommand("""
+            UPDATE Orders SET Status = @to, PaymentStatus = @payment WHERE OrderId = @id AND Status = @from
+            """, connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = orderId;
+        command.Parameters.Add("@from", SqlDbType.NVarChar).Value = from.ToString();
+        command.Parameters.Add("@to", SqlDbType.NVarChar).Value = to.ToString();
+        command.Parameters.Add("@payment", SqlDbType.NVarChar).Value = payment.ToString();
+        return command.ExecuteNonQuery() == 1;
     }
 
     /// <summary>The Buyer's own Orders for My Orders, newest Checkout first, with each brand's name.</summary>

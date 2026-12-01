@@ -81,6 +81,60 @@ public sealed class OrderRepositoryTests(DatabaseFixture db)
         Assert.Equal(Placed, r.GetDateTime(11));
     }
 
+    // --- ReadForChange and SetStatus: OrderStatusService's steps inside its transaction ---
+
+    [Fact]
+    public void ReadForChange_returns_the_status_payment_method_and_payment_status()
+    {
+        var order = NewOrder(NewBuyer(db.ConnectionString), NewBrand(db.ConnectionString));
+        order.Status = OrderStatus.Shipped;
+        order.PaymentMethod = PaymentMethod.COD;
+        order.PaymentStatus = PaymentStatus.Unpaid;
+        var id = Insert(order);
+
+        var state = InTransaction((c, t) => OrderRepository.ReadForChange(c, t, id));
+
+        Assert.Equal(new OrderForChange(OrderStatus.Shipped, PaymentMethod.COD, PaymentStatus.Unpaid), state);
+    }
+
+    [Fact]
+    public void ReadForChange_of_an_unknown_order_throws()
+    {
+        Assert.Throws<InvalidOperationException>(() => InTransaction((c, t) => OrderRepository.ReadForChange(c, t, -1)));
+    }
+
+    [Fact]
+    public void SetStatus_changes_the_status_and_payment_while_the_order_is_still_at_from()
+    {
+        var order = NewOrder(NewBuyer(db.ConnectionString), NewBrand(db.ConnectionString));
+        order.Status = OrderStatus.Shipped;
+        order.PaymentMethod = PaymentMethod.COD;
+        order.PaymentStatus = PaymentStatus.Unpaid;
+        var id = Insert(order);
+
+        var changed = InTransaction((c, t) =>
+            OrderRepository.SetStatus(c, t, id, OrderStatus.Shipped, OrderStatus.Delivered, PaymentStatus.Paid));
+
+        Assert.True(changed);
+        Assert.Equal(new OrderForChange(OrderStatus.Delivered, PaymentMethod.COD, PaymentStatus.Paid),
+            InTransaction((c, t) => OrderRepository.ReadForChange(c, t, id)));
+    }
+
+    [Fact]
+    public void SetStatus_changes_nothing_and_returns_false_once_the_order_has_moved_on()
+    {
+        var order = NewOrder(NewBuyer(db.ConnectionString), NewBrand(db.ConnectionString));
+        order.Status = OrderStatus.Packed;
+        var id = Insert(order);
+
+        var changed = InTransaction((c, t) =>
+            OrderRepository.SetStatus(c, t, id, OrderStatus.Placed, OrderStatus.Cancelled, PaymentStatus.Paid));
+
+        Assert.False(changed);
+        Assert.Equal(new OrderForChange(OrderStatus.Packed, PaymentMethod.GCash, PaymentStatus.Paid),
+            InTransaction((c, t) => OrderRepository.ReadForChange(c, t, id)));
+    }
+
     // --- OrderItemRepository ---
 
     [Fact]

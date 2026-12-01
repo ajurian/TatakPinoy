@@ -122,12 +122,12 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 5. Order status changes (spec: order-tracking)
 
-- [ ] 5.1 Extend `Tests/Data/OrderRepositoryTests` first:
+- [x] 5.1 Extend `Tests/Data/OrderRepositoryTests` first:
   - `ReadForChange` returns Status, PaymentMethod and PaymentStatus;
   - `SetStatus` changes the row only while it is still at `from`, and returns false otherwise.
 
   Then add both methods (design.md §4, §5). Verify the tests pass.
-- [ ] 5.2 Write `Tests/Data/OrderStatusServiceTests` first (design.md §4):
+- [x] 5.2 Write `Tests/Data/OrderStatusServiceTests` first (design.md §4):
   - three Advances take a COD order Placed → Packed → Shipped → Delivered, with Payment Paid at Delivered and one history row per step at its `now`;
   - Cancel on a Placed, Paid GCash order returns `Changed(Cancelled, Paid)`, adds each item's quantity back to stock (including a Hidden product's) and writes a "Cancelled" row;
   - Confirm received on a Delivered order gives Completed;
@@ -137,7 +137,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - an unknown order id throws `InvalidOperationException`.
 
   Then add `Data/OrderStatusService` and `OrderChangeResult`. Verify the tests pass.
-- [ ] 5.3 Add the order texts in a new `Rules/InputChecks.Orders.cs` (design.md §12), with exact-text tests written first in `Tests/Rules/InputChecksTests`:
+- [x] 5.3 Add the order texts in a new `Rules/InputChecks.Orders.cs` (design.md §12), with exact-text tests written first in `Tests/Rules/InputChecksTests`:
   - `BuyerOrderNote` for each of the six statuses, null for Completed and Cancelled;
   - `MarkAs(Packed/Shipped/Delivered)`;
   - `SellerWaitNote` for Delivered, Completed and Cancelled;
