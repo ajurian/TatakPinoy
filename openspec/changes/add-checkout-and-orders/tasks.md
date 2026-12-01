@@ -102,7 +102,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - `ActiveControl = txtAddress`.
 
   Verify by building. The behaviour is checked in 4.3.
-- [ ] 4.3 Verify by hand, on the rebuilt demo database at 125%, every `checkout` and `shopping-cart` scenario that doesn't need My Orders:
+- [x] 4.3 Verify by hand, on the rebuilt demo database at 125%, every `checkout` and `shopping-cart` scenario that doesn't need My Orders:
   - [Checkout] disabled with the note beside it for an Unavailable line and an over-stock line, enabled after [Remove] or lowering the quantity;
   - a product hidden in SQL after the cart opened, then [Checkout], which stays in the cart;
   - Enter while typing a quantity commits without opening Checkout;
