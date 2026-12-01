@@ -3,8 +3,12 @@ using Microsoft.Data.SqlClient;
 
 namespace TatakPinoy.Data;
 
-/// <summary>One item of an Order as the order detail shows it, at the price stored at Checkout.</summary>
-public sealed record OrderLine(string ProductName, int Quantity, decimal UnitPrice);
+/// <summary>
+/// One item of an Order as the order detail shows it, at the price stored at Checkout. My Orders also uses
+/// its ids, image and Reviewed flag for the Review column and the ReviewForm (FR-23).
+/// </summary>
+public sealed record OrderLine(int OrderItemId, int ProductId, string ProductName, string ImagePath, int Quantity,
+                               decimal UnitPrice, bool Reviewed);
 
 /// <summary>Reads and writes OrderItems with parameterized SQL (ADR-0002, NFR-04).</summary>
 public sealed class OrderItemRepository(string connectionString)
@@ -23,13 +27,18 @@ public sealed class OrderItemRepository(string connectionString)
         command.ExecuteNonQuery();
     }
 
-    /// <summary>The Order's items in the order they were inserted, with each product's current name.</summary>
+    /// <summary>
+    /// The Order's items in the order they were inserted, with each product's current name and image, and
+    /// whether the item already has its review.
+    /// </summary>
     public IReadOnlyList<OrderLine> ListForOrder(int orderId)
     {
         using var connection = new SqlConnection(connectionString);
         connection.Open();
         using var command = new SqlCommand("""
-            SELECT p.Name, oi.Quantity, oi.UnitPrice
+            SELECT oi.OrderItemId, oi.ProductId, p.Name, p.ImagePath, oi.Quantity, oi.UnitPrice,
+                   CAST(CASE WHEN EXISTS (SELECT 1 FROM Reviews r WHERE r.OrderItemId = oi.OrderItemId)
+                             THEN 1 ELSE 0 END AS BIT)
             FROM OrderItems oi JOIN Products p ON p.ProductId = oi.ProductId
             WHERE oi.OrderId = @order
             ORDER BY oi.OrderItemId
@@ -38,7 +47,8 @@ public sealed class OrderItemRepository(string connectionString)
         using var r = command.ExecuteReader();
         var lines = new List<OrderLine>();
         while (r.Read())
-            lines.Add(new OrderLine(r.GetString(0), r.GetInt32(1), r.GetDecimal(2)));
+            lines.Add(new OrderLine(r.GetInt32(0), r.GetInt32(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
+                r.GetDecimal(5), r.GetBoolean(6)));
         return lines;
     }
 }

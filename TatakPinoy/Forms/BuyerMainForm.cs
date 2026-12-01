@@ -106,7 +106,7 @@ public partial class BuyerMainForm : MainForm
 
     /// <summary>
     /// Card ratings, read once per session (design §2): reviews don't change while a Buyer browses.
-    /// Change 6 calls this again after the Buyer posts a review.
+    /// After the Buyer posts a review in My Orders, ShowMyOrders marks them stale so ApplyFilters reads them again.
     /// </summary>
     private void LoadRatings()
     {
@@ -207,16 +207,21 @@ public partial class BuyerMainForm : MainForm
     // US05-E1: one click from the catalog.
     private void btnMyOrders_Click(object? sender, EventArgs e) => ShowMyOrders(null);
 
-    // A cancel there returned stock, so the catalog refreshes, keeping its filters.
+    // A cancel there returned stock, or a posted review changed an average, so the catalog refreshes,
+    // keeping its filters. Only a posted review re-reads the cached ratings.
     private void ShowMyOrders(int? selectOrderId)
     {
-        bool stockReturned;
+        bool stockReturned, reviewPosted;
         using (var form = new MyOrdersForm(_user, _config, selectOrderId))
         {
             form.ShowDialog(this);
             stockReturned = form.StockReturned;
+            reviewPosted = form.ReviewPosted;
         }
-        if (stockReturned)
+        // ApplyFilters re-reads the ratings, and keeps retrying on each refresh if that read fails.
+        if (reviewPosted)
+            _ratingsLoaded = false;
+        if (stockReturned || reviewPosted)
             ApplyFilters();
     }
 

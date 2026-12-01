@@ -275,6 +275,7 @@ flowchart TD
 - US05-P2, P3: `ReviewQualityCheck.Evaluate`. US05-P3, P4: `ReviewRepository`.
 - US05-X1: the average query shared with the catalog (US03-P1).
 - US05-D1, S2, P1 (change 5, `add-checkout-and-orders`): `MyOrdersForm` builds US05-E1 to US05-P1. `Change` takes the status the row showed as `expected`, so a stale row returns `NotAllowed` and the status line reads "This order is now <status>.". The items grid has no Review column, and US05-S3 to US05-X1 and Part B don't exist yet: change 6 adds the per-row [Review] for Completed orders, ReviewForm and the Seller's Reviews tab.
+- US05-S3 to X1 and Part B (change 6, `add-reviews`): `ReviewRules.CellFor` decides the Review column. ReviewForm's live count uses the **trimmed** length ("17 characters (40 minimum)"), so it and check 2's "(N more)" always add up to 40. On StarRating the arrow keys step within 1 to 5 and **never clear** a rating; Delete, Backspace, 0 or clicking the chosen star does. A posted reply shows "Reply posted." on the tab's status line. The Reviews tab's empty states read "No reviews yet." with "Reviews of your products show here." (no reviews, or no Brand yet) and "Every review has a reply." (the filter leaves nothing). The review box is labeled "Your review". While the reply box is open the list and the filter are locked, and a tab switch keeps the box and its text.
 
 ## Open questions
 

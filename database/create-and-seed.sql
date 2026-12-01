@@ -137,8 +137,8 @@ CREATE TABLE Reviews (
     BuyerUserId     INT            NOT NULL CONSTRAINT FK_Reviews_Users REFERENCES Users (UserId),
     ProductRating   INT            NOT NULL CONSTRAINT CK_Reviews_ProductRating CHECK (ProductRating BETWEEN 1 AND 5),
     DeliveryRating  INT            NOT NULL CONSTRAINT CK_Reviews_DeliveryRating CHECK (DeliveryRating BETWEEN 1 AND 5),
-    Text            NVARCHAR(2000) NOT NULL,
-    SellerReply     NVARCHAR(1000) NULL,
+    Text            NVARCHAR(1000) NOT NULL,
+    SellerReply     NVARCHAR(500)  NULL,
     ReplyAt         DATETIME2      NULL,
     CreatedAt       DATETIME2      NOT NULL
 );

@@ -105,8 +105,9 @@ public sealed class CheckoutServiceTests(DatabaseFixture db)
             var entry = Assert.Single(history);
             Assert.Equal((OrderStatus.Placed, Now), (entry.Status, entry.ChangedAt));
         }
-        Assert.Equal([new OrderLine("Inabel Throw", 2, 1200m), new OrderLine("Abaca Tote", 3, 300m)],
-            new OrderItemRepository(Cs).ListForOrder(placed.Orders[0].OrderId));
+        Assert.Equal([("Inabel Throw", 2, 1200m), ("Abaca Tote", 3, 300m)],
+            new OrderItemRepository(Cs).ListForOrder(placed.Orders[0].OrderId)
+                .Select(l => (l.ProductName, l.Quantity, l.UnitPrice)));
     }
 
     [Theory]
