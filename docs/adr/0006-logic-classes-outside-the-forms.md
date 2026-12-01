@@ -416,7 +416,7 @@ public sealed class BrandService
 | `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
 | `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
 | `ProductRepository.ListedCondition` (the listed-product SQL definition), `ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`, `ProductService` | 3 `add-products-and-catalog` |
-| `OriginCardFormatter` | 4 `add-qr-and-cart` |
+| `OriginCardFormatter`, `OriginCardQr`, `ProductRepository.FindOriginCard` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService`, `OrderStatusService` | 5 `add-checkout-and-orders` |
 | ReviewForm wiring (the rule class already exists) | 6 `add-reviews` |
 | `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
@@ -427,6 +427,8 @@ On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules
 On 2026-11-30 the developer added `InputChecks`, `FieldLimits` and `DisplayFormat` to the Rules, the field diff (`BrandField`, `ChangedFields`, `IsVerified`, `DescribeChanges`) to `BrandStatusRules`, and `AccountService` and `BrandService` to the Data classes (change 2 design). They keep field checks, messages, display text and the multi-step account and brand operations out of the forms, so tests cover them. This ADR is amended rather than superseded, so it stays the one map of the logic outside the forms.
 
 Also on 2026-11-30, change 3's design settled the listed-product definition as a shared SQL condition in `ProductRepository` rather than a view, and added `ProductRules`, `ProductChecks`, `ProductRatings` and `CatalogFilter` to the Rules and `ProductService` to the Data classes. The latest-review average stays in a pure class rather than a SQL `ROW_NUMBER()` query, so the card and the product page share one tested rule.
+
+On 2026-12-01, change 4's design placed `OriginCardQr` in the Rules beside `OriginCardFormatter`. It isn't a Section 5 rule, but it holds the ADR-0007 encoding (UTF-8 with no byte-order mark and no ECI header, ECC level M, whole pixels per module) that the product page's QR (FR-32) and change 7's PNG save (FR-33) must share, and it references neither WinForms nor SQL, so a unit test pins its output to QRCoder's with those settings. `OriginCardFormatter` gained `StatusText`, the Brand line's status words. `ProductRepository.FindOriginCard` is the one Products read that deliberately skips `ListedCondition`, because a Hidden product, or one whose brand isn't Approved, still has a card showing the brand's real status (FR-34). `ProductPage` gained `BrandRegion`, so the product page builds its card from its own read with no second query.
 
 ## Considered Options
 

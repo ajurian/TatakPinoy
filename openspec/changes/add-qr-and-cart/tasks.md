@@ -4,8 +4,8 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
 
 ## 1. Origin card slice: format, QR and code check (spec: origin-card)
 
-- [ ] 1.1 Add `QRCoder` 1.9.0 to `TatakPinoy/TatakPinoy.csproj`, the same version as the seed generator. Verify that `dotnet build TatakPinoy.slnx` passes and that `dotnet run --project TatakPinoy.SeedGenerator -- qr-test` still runs.
-- [ ] 1.2 Write `Tests/Rules/OriginCardFormatterTests` first:
+- [x] 1.1 Add `QRCoder` 1.9.0 to `TatakPinoy/TatakPinoy.csproj`, the same version as the seed generator. Verify that `dotnet build TatakPinoy.slnx` passes and that `dotnet run --project TatakPinoy.SeedGenerator -- qr-test` still runs.
+- [x] 1.2 Write `Tests/Rules/OriginCardFormatterTests` first:
   - `Format` gives the exact Section 5 example for TP-000123, Habi Co., Approved, PH-Made, Benguet, CAR and 2026-12-03, with the lines joined by `\n`;
   - the PH-Designed line "Origin: PH-Designed — Made in Vietnam" and the Disclosed Import line "Origin: Disclosed Import — Made in China";
   - the Brand line for Pending, Rejected and Suspended ("Brand: Habi Co. — Suspended");
@@ -13,7 +13,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - `NotFound("TP-000999")` is "No product has the code TP-000999.".
 
   Then add `Rules/OriginCardFormatter` and `OriginCardFacts`, reusing `ProductRules.OriginLine` (design.md §1). Verify the tests pass.
-- [ ] 1.3 Write `Tests/Rules/OriginCardQrTests` first:
+- [x] 1.3 Write `Tests/Rules/OriginCardQrTests` first:
   - `Draw` returns bytes that start with the PNG signature;
   - `SidePixels` is at least the requested minimum, both for 240 and for 300;
   - the same text drawn twice gives the same bytes;
@@ -21,8 +21,8 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - a card with a 100-character brand name and a 60-character Made in still draws.
 
   Then add `Rules/OriginCardQr` and `QrPng` (design.md §2). Verify the tests pass.
-- [ ] 1.4 Add the origin texts to a new `Rules/InputChecks.OriginCard.cs`: `EnterProductCode`, `CodeCheckFailed`, `QrUnavailable`, `QrCaption`, `CodeNotFoundHelp` and `OriginCardTodayNote`. Write their exact-text tests first in `Tests/Rules/InputChecksTests`, each matching the `origin-card` spec, and verify they pass.
-- [ ] 1.5 Extend `Tests/Data/ProductRepositoryTests` first:
+- [x] 1.4 Add the origin texts to a new `Rules/InputChecks.OriginCard.cs`: `EnterProductCode`, `CodeCheckFailed`, `QrUnavailable`, `QrCaption`, `CodeNotFoundHelp` and `OriginCardTodayNote`. Write their exact-text tests first in `Tests/Rules/InputChecksTests`, each matching the `origin-card` spec, and verify they pass.
+- [x] 1.5 Extend `Tests/Data/ProductRepositoryTests` first:
   - `FindOriginCard` returns the facts for an exact code;
   - it ignores case ("tp-…") but not padding or the short form ("TP-123" returns null);
   - it finds a Hidden product, an Admin-suspended product and products of Pending, Rejected and Suspended brands, each with its real Brand status and region code;
@@ -30,7 +30,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - `FindListed`'s `ProductPage` now carries `BrandRegion`.
 
   Then add `FindOriginCard` and the `BrandRegion` field (design.md §3, §4). Verify the tests pass.
-- [ ] 1.6 Build the QR panel on `Forms/ProductDetailForm` under the image (design.md §3, ui-guidelines Section 9.3, US06-S1):
+- [x] 1.6 Build the QR panel on `Forms/ProductDetailForm` under the image (design.md §3, ui-guidelines Section 9.3, US06-S1):
   - `picQr` at 240 logical with `CenterImage`, drawn by `OriginCardQr.Draw(card, LogicalToDeviceUnits(240))` on every `ShowProduct`, with its AccessibleName;
   - "QR unavailable" when drawing throws;
   - the Product code in `Theme.CodeLarge`, and the caption;
@@ -42,7 +42,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - switching products from the brand page redraws the QR;
   - forcing a throw temporarily (not committed) shows "QR unavailable" while [Show card text] still works;
   - an Android phone's stock camera scans the on-screen QR and shows the seven lines with "—".
-- [ ] 1.7 Build the "Check a product code" group on `Forms/LoginForm` and `Forms/OriginCardDialog` (design.md §5, US06-S2 to O2):
+- [x] 1.7 Build the "Check a product code" group on `Forms/LoginForm` and `Forms/OriginCardDialog` (design.md §5, US06-S2 to O2):
   - the GroupBox with its intro line, `txtCode` (MaxLength 20, placeholder "TP-000123"), [Check] and the error label;
   - Enter in `txtCode` runs the check, and `TextChanged` clears the error;
   - a blank code shows the error beside the box;
@@ -59,7 +59,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - Enter in the box;
   - the email typed before the check is kept;
   - the database stopped (`net stop MSSQLSERVER` or a wrong connection string in a scratch copy of `appsettings.json`, not committed).
-- [ ] 1.8 Update the docs for this slice:
+- [x] 1.8 Update the docs for this slice:
   - ADR-0006: a 2026-12-01 note on `OriginCardQr` in Rules, `FindOriginCard` skipping the listed filter and `ProductPage.BrandRegion`, plus the change 4 build-order row;
   - the US-06 flow's build notes, naming `OriginCardQr.Draw` as ADR-0007's settings.
 

@@ -2,7 +2,6 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// The small dialogs a TaskDialog can't show, built in code (docs/ui-guidelines.md Section 11.4).
-/// Change 4 adds ShowOriginCard here.
 /// </summary>
 internal static class Dialogs
 {

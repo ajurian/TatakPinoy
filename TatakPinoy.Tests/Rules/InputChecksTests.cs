@@ -202,4 +202,19 @@ public class InputChecksTests
     [Fact]
     public void Blank_phone_asks_for_one() =>
         Assert.Equal("Enter your mobile number.", InputChecks.Phone(" "));
+
+    // --- Messages: the origin-card spec's exact text ---
+
+    [Fact]
+    public void Origin_card_messages_match_the_spec()
+    {
+        Assert.Equal("Enter a product code, for example TP-000123.", InputChecks.EnterProductCode);
+        Assert.Equal("Couldn't check the code. Try again.", InputChecks.CodeCheckFailed);
+        Assert.Equal("QR unavailable", InputChecks.QrUnavailable);
+        Assert.Equal("Scan with any phone camera to see where this product was made.", InputChecks.QrCaption);
+        Assert.Equal("Check the code printed under the QR. It starts with TP- and has 6 digits.",
+            InputChecks.CodeNotFoundHelp);
+        Assert.Equal("This is the status today. A printed card shows the status on its 'Status as of' date.",
+            InputChecks.OriginCardTodayNote);
+    }
 }

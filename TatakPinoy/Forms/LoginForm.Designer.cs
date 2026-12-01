@@ -38,10 +38,21 @@ partial class LoginForm
         flowActions = new FlowLayoutPanel();
         btnLogin = new Button();
         lnkSignUp = new LinkLabel();
+        grpCheckCode = new GroupBox();
+        layoutCheckCode = new TableLayoutPanel();
+        lblCheckIntro = new Label();
+        lblCode = new Label();
+        flowCode = new FlowLayoutPanel();
+        txtCode = new TextBox();
+        btnCheckCode = new Button();
+        lblCodeError = new Label();
         layoutMain.SuspendLayout();
         grpLogIn.SuspendLayout();
         layoutLogIn.SuspendLayout();
         flowActions.SuspendLayout();
+        grpCheckCode.SuspendLayout();
+        layoutCheckCode.SuspendLayout();
+        flowCode.SuspendLayout();
         SuspendLayout();
         //
         // layoutMain
@@ -51,10 +62,12 @@ partial class LoginForm
         layoutMain.Controls.Add(lblTitle, 0, 0);
         layoutMain.Controls.Add(lblStatus, 0, 1);
         layoutMain.Controls.Add(grpLogIn, 0, 2);
+        layoutMain.Controls.Add(grpCheckCode, 0, 3);
         layoutMain.Dock = DockStyle.Fill;
         layoutMain.Location = new Point(24, 24);
         layoutMain.Name = "layoutMain";
-        layoutMain.RowCount = 4;
+        layoutMain.RowCount = 5;
+        layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
@@ -203,6 +216,98 @@ partial class LoginForm
         lnkSignUp.Text = "Sign up";
         lnkSignUp.LinkClicked += lnkSignUp_LinkClicked;
         //
+        // grpCheckCode
+        //
+        grpCheckCode.AutoSize = true;
+        grpCheckCode.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        grpCheckCode.Controls.Add(layoutCheckCode);
+        grpCheckCode.Margin = new Padding(0, 24, 0, 0);
+        grpCheckCode.Name = "grpCheckCode";
+        grpCheckCode.Padding = new Padding(16, 8, 16, 16);
+        grpCheckCode.TabIndex = 3;
+        grpCheckCode.TabStop = false;
+        grpCheckCode.Text = "Check a product code";
+        //
+        // layoutCheckCode
+        //
+        layoutCheckCode.AutoSize = true;
+        layoutCheckCode.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        layoutCheckCode.ColumnCount = 3;
+        layoutCheckCode.ColumnStyles.Add(new ColumnStyle());
+        layoutCheckCode.ColumnStyles.Add(new ColumnStyle());
+        layoutCheckCode.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
+        layoutCheckCode.Controls.Add(lblCheckIntro, 0, 0);
+        layoutCheckCode.SetColumnSpan(lblCheckIntro, 3);
+        layoutCheckCode.Controls.Add(lblCode, 0, 1);
+        layoutCheckCode.Controls.Add(flowCode, 1, 1);
+        layoutCheckCode.Controls.Add(lblCodeError, 2, 1);
+        layoutCheckCode.Dock = DockStyle.Fill;
+        layoutCheckCode.Name = "layoutCheckCode";
+        layoutCheckCode.RowCount = 2;
+        layoutCheckCode.RowStyles.Add(new RowStyle());
+        layoutCheckCode.RowStyles.Add(new RowStyle());
+        layoutCheckCode.TabIndex = 0;
+        //
+        // lblCheckIntro
+        //
+        lblCheckIntro.AutoSize = true;
+        lblCheckIntro.Margin = new Padding(0, 4, 0, 8);
+        lblCheckIntro.Name = "lblCheckIntro";
+        lblCheckIntro.TabIndex = 0;
+        lblCheckIntro.Text = "Got a Tatak Pinoy product? Enter the code printed under its QR.";
+        //
+        // lblCode
+        //
+        lblCode.Anchor = AnchorStyles.Left;
+        lblCode.AutoSize = true;
+        lblCode.Margin = new Padding(0, 4, 8, 4);
+        lblCode.Name = "lblCode";
+        lblCode.TabIndex = 1;
+        lblCode.Text = "Product code";
+        //
+        // flowCode
+        //
+        flowCode.Anchor = AnchorStyles.Left;
+        flowCode.AutoSize = true;
+        flowCode.Controls.Add(txtCode);
+        flowCode.Controls.Add(btnCheckCode);
+        flowCode.Margin = new Padding(0, 0, 8, 0);
+        flowCode.Name = "flowCode";
+        flowCode.TabIndex = 2;
+        flowCode.WrapContents = false;
+        //
+        // txtCode
+        //
+        txtCode.AccessibleName = "Product code";
+        txtCode.Anchor = AnchorStyles.Left;
+        txtCode.Margin = new Padding(0, 4, 8, 4);
+        txtCode.MaxLength = 20;
+        txtCode.Name = "txtCode";
+        txtCode.PlaceholderText = "TP-000123";
+        txtCode.Size = new Size(160, 23);
+        txtCode.TabIndex = 0;
+        txtCode.TextChanged += txtCode_TextChanged;
+        txtCode.KeyDown += txtCode_KeyDown;
+        txtCode.PreviewKeyDown += txtCode_PreviewKeyDown;
+        //
+        // btnCheckCode
+        //
+        btnCheckCode.Anchor = AnchorStyles.Left;
+        btnCheckCode.Margin = new Padding(0);
+        btnCheckCode.Name = "btnCheckCode";
+        btnCheckCode.Size = new Size(96, 32);
+        btnCheckCode.TabIndex = 1;
+        btnCheckCode.Text = "Check";
+        btnCheckCode.Click += btnCheckCode_Click;
+        //
+        // lblCodeError
+        //
+        lblCodeError.Anchor = AnchorStyles.Left;
+        lblCodeError.AutoSize = true;
+        lblCodeError.Margin = new Padding(0, 4, 0, 4);
+        lblCodeError.Name = "lblCodeError";
+        lblCodeError.TabIndex = 3;
+        //
         // LoginForm
         //
         AcceptButton = btnLogin;
@@ -224,6 +329,12 @@ partial class LoginForm
         layoutLogIn.PerformLayout();
         flowActions.ResumeLayout(false);
         flowActions.PerformLayout();
+        grpCheckCode.ResumeLayout(false);
+        grpCheckCode.PerformLayout();
+        layoutCheckCode.ResumeLayout(false);
+        layoutCheckCode.PerformLayout();
+        flowCode.ResumeLayout(false);
+        flowCode.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -243,4 +354,12 @@ partial class LoginForm
     private FlowLayoutPanel flowActions;
     private Button btnLogin;
     private LinkLabel lnkSignUp;
+    private GroupBox grpCheckCode;
+    private TableLayoutPanel layoutCheckCode;
+    private Label lblCheckIntro;
+    private Label lblCode;
+    private FlowLayoutPanel flowCode;
+    private TextBox txtCode;
+    private Button btnCheckCode;
+    private Label lblCodeError;
 }

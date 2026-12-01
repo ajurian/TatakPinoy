@@ -11,10 +11,11 @@ public sealed record CatalogItem(int ProductId, string ProductCode, string Name,
                                  int BrandId, string BrandName, DateTime CreatedAt);
 
 /// <summary>
-/// A listed product as its product page shows it (FR-16). The brand page re-reads the Brand with
-/// BrandRepository.FindById, because it must re-check the brand's status anyway.
+/// A listed product as its product page shows it (FR-16), with the brand's region code for the origin
+/// card (FR-32). The brand page re-reads the Brand with BrandRepository.FindById, because it must re-check
+/// the brand's status anyway.
 /// </summary>
-public sealed record ProductPage(CatalogItem Item, string Description, string Materials);
+public sealed record ProductPage(CatalogItem Item, string Description, string Materials, string BrandRegion);
 
 /// <summary>
 /// Reads and writes Products with parameterized SQL (ADR-0002, NFR-04). It owns the one definition of a
@@ -99,7 +100,7 @@ public sealed class ProductRepository(string connectionString)
     {
         using var connection = Open();
         using var command = new SqlCommand($"""
-            SELECT {CatalogColumns}, p.Description, p.Materials
+            SELECT {CatalogColumns}, p.Description, p.Materials, b.Region
             FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
             WHERE {ListedCondition} AND p.ProductId = @id
             """, connection);
@@ -107,7 +108,31 @@ public sealed class ProductRepository(string connectionString)
         using var r = command.ExecuteReader();
         if (!r.Read())
             return null;
-        return new ProductPage(ReadCatalogItem(r), r.GetString(12), r.GetString(13));
+        return new ProductPage(ReadCatalogItem(r), r.GetString(12), r.GetString(13), r.GetString(14));
+    }
+
+    // --- Anyone: the origin card lookup ---
+
+    /// <summary>
+    /// The origin card facts for <paramref name="productCode"/>, or null when no product has it (FR-34). It
+    /// deliberately skips <see cref="ListedCondition"/>: a Hidden product, or one whose brand isn't
+    /// Approved, still has a card that shows the brand's real status (US06-P2). The code is matched as given;
+    /// the database collation ignores case, and the caller only trims.
+    /// </summary>
+    public OriginCardFacts? FindOriginCard(string productCode)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand("""
+            SELECT p.ProductCode, b.BrandName, b.Status, p.OriginTag, p.MadeIn, b.Region
+            FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
+            WHERE p.ProductCode = @code
+            """, connection);
+        command.Parameters.Add("@code", SqlDbType.NVarChar).Value = productCode;
+        using var r = command.ExecuteReader();
+        if (!r.Read())
+            return null;
+        return new OriginCardFacts(r.GetString(0), r.GetString(1), Enum.Parse<BrandStatus>(r.GetString(2)),
+            OriginTagText.Parse(r.GetString(3)), r.GetString(4), r.GetString(5));
     }
 
     private static IReadOnlyList<CatalogItem> ReadCatalog(SqlCommand command)

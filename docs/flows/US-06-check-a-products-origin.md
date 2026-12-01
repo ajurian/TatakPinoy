@@ -194,7 +194,9 @@ flowchart TD
 ## Build notes
 
 - US06-P1 and US06-O1: `OriginCardFormatter.Format`, with `statusAsOf` = today. US06-O2: `OriginCardFormatter.NotFound`. US06-P2: `ProductRepository` lookup by code, without the listed filter.
-- QRCoder with UTF-8 (change 1's scan test, change 4's build).
+- QRCoder with UTF-8 (change 1's scan test, change 4's build). US06-P1 draws through `OriginCardQr.Draw`, which holds ADR-0007's settings: UTF-8 with no byte-order mark and no ECI header, ECC level M, whole pixels per module and the 4-module quiet zone. The picture box is sized to the QR and never stretches it. Change 7's [Save QR as PNG…] draws through the same method.
+- US06-P1 needs no second query: a listed product's brand is Approved, and `ProductPage.BrandRegion` gives the region code. US06-P2 is `ProductRepository.FindOriginCard`, the one Products read without `ListedCondition`.
+- US06-O1 is `OriginCardDialog`. US06-O2 is a TaskDialog with the caption "Origin card", `NotFound` as its heading and the help line as its text.
 
 ## Open questions
 

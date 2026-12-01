@@ -8,23 +8,27 @@ namespace TatakPinoy.Forms;
 /// <summary>
 /// The app's lifetime form (FR-02, FR-04). A successful login hides it and shows the role's main
 /// form; [Log out] there brings it back cleared, and the close box there ends the app (design §1).
-/// Change 4 adds the "Check a product code" group.
+/// The "Check a product code" group shows anyone a product's current origin card, with no login (FR-34).
 /// </summary>
 public partial class LoginForm : Form
 {
     private readonly AppConfig _config;
     private readonly AccountService _accounts;
+    private readonly ProductRepository _products;
 
     public LoginForm(AppConfig config)
     {
         InitializeComponent();
         _config = config;
         _accounts = new AccountService(config.ConnectionString);
+        _products = new ProductRepository(config.ConnectionString);
 
         Theme.StyleSurface(this);
         Theme.StyleTitle(lblTitle);
         Theme.StylePrimary(btnLogin);
         Theme.StyleLink(lnkSignUp);
+        txtCode.Font = Theme.Mono;
+        Theme.StyleSecondary(btnCheckCode);
         ClearForm();
     }
 
@@ -61,6 +65,77 @@ public partial class LoginForm : Form
         txtEmail.Text = signUp.CreatedEmail;
         Theme.ShowStatus(lblStatus, InputChecks.AccountCreated, failed: false);
         ActiveControl = txtPassword;
+    }
+
+    private void btnCheckCode_Click(object? sender, EventArgs e) => CheckCode();
+
+    // As txtPassword: Enter in the code box runs the check, not the form's AcceptButton [Log in].
+    private void txtCode_PreviewKeyDown(object? sender, PreviewKeyDownEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
+            e.IsInputKey = true;
+    }
+
+    private void txtCode_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Enter)
+            return;
+        e.SuppressKeyPress = true;
+        CheckCode();
+    }
+
+    private void txtCode_TextChanged(object? sender, EventArgs e) =>
+        Theme.ShowFieldError(lblCodeError, txtCode, null);
+
+    // US06-D1 → P2 → D2: only trimming is applied; the lookup skips the listed filter. The login fields
+    // and status line are never touched.
+    private void CheckCode()
+    {
+        var code = txtCode.Text.Trim();
+        if (code.Length == 0)
+        {
+            Theme.ShowFieldError(lblCodeError, txtCode, InputChecks.EnterProductCode);
+            txtCode.Focus();
+            return;
+        }
+
+        OriginCardFacts? facts;
+        btnCheckCode.Enabled = false;
+        UseWaitCursor = true;
+        Cursor.Current = Cursors.WaitCursor;
+        try
+        {
+            facts = _products.FindOriginCard(code);
+        }
+        catch (SqlException)
+        {
+            // The code stays in the box, so trying again is one click.
+            Theme.ShowFieldError(lblCodeError, txtCode, InputChecks.CodeCheckFailed);
+            return;
+        }
+        finally
+        {
+            UseWaitCursor = false;
+            btnCheckCode.Enabled = true;
+        }
+
+        if (facts is null)
+        {
+            TaskDialog.ShowDialog(this, new TaskDialogPage
+            {
+                Caption = "Origin card",
+                Heading = OriginCardFormatter.NotFound(code),
+                Text = InputChecks.CodeNotFoundHelp,
+                Buttons = { TaskDialogButton.Close },
+                AllowCancel = true,
+            });
+            txtCode.Focus();
+            txtCode.SelectAll();
+            return;
+        }
+
+        using var dialog = new OriginCardDialog(OriginCardFormatter.Format(facts, DateOnly.FromDateTime(DateTime.Today)));
+        dialog.ShowDialog(this);
     }
 
     private void LogIn()
@@ -142,6 +217,8 @@ public partial class LoginForm : Form
         txtPassword.Clear();
         Theme.ShowFieldError(lblEmailError, txtEmail, null);
         Theme.ShowFieldError(lblPasswordError, txtPassword, null);
+        txtCode.Clear();
+        Theme.ShowFieldError(lblCodeError, txtCode, null);
         lblStatus.Text = "";
         ActiveControl = txtEmail;
     }

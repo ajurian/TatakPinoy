@@ -7,8 +7,8 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// The product page (US03-S3, FR-16, FR-11): the product's facts, the brand link with the badge, the
-/// Origin and stock lines, and every review newest first with its Seller reply. Change 4 adds the QR
-/// panel under the image and [Add to cart]. Closes with Abort when the product left the catalog, so
+/// Origin and stock lines, and every review newest first with its Seller reply. Under the image, the QR
+/// panel carries the origin card (US06-S1, FR-32). Closes with Abort when the product left the catalog, so
 /// BuyerMainForm refreshes.
 /// </summary>
 public partial class ProductDetailForm : Form
@@ -49,6 +49,14 @@ public partial class ProductDetailForm : Form
         Theme.StyleImageSlot(picImage);
         Theme.StyleMuted(lblImageMissing);
         Theme.StylePage(lblImageMissing);
+        lblCode.Font = Theme.CodeLarge;
+        lblQrCaption.Text = InputChecks.QrCaption;
+        Theme.StyleHelp(lblQrCaption);
+        Theme.StyleLink(lnkShowCard);
+        lblCardText.Font = Theme.Mono;
+        lblQrUnavailable.Text = InputChecks.QrUnavailable;
+        Theme.StyleMuted(lblQrUnavailable);
+        Theme.StylePage(lblQrUnavailable);
         Theme.StyleSecondary(btnClose);
     }
 
@@ -113,10 +121,54 @@ public partial class ProductDetailForm : Form
         lblStock.Text = Theme.Stock(item.Stock);
         picImage.AccessibleName = item.Name;
         ImageFiles.ShowIn(picImage, lblImageMissing, _images.Resolve(item.ImagePath));
+        ShowOriginCard(page);
 
         ShowReviews(item.BrandName, reviews);
         pnlContent.AutoScrollPosition = Point.Empty;
         return true;
+    }
+
+    // US06-P1: a listed product's brand is Approved by definition, so the page's own read has every fact.
+    // The card is dated today each time it is drawn, so a product switched in from the brand page is redrawn.
+    private void ShowOriginCard(ProductPage page)
+    {
+        var item = page.Item;
+        var facts = new OriginCardFacts(item.ProductCode, item.BrandName, BrandStatus.Approved, item.OriginTag,
+            item.MadeIn, page.BrandRegion);
+        var card = OriginCardFormatter.Format(facts, DateOnly.FromDateTime(DateTime.Today));
+
+        lblCode.Text = item.ProductCode;
+        lblCardText.Text = card;
+        picQr.AccessibleName = $"QR origin card for {item.ProductCode}";
+
+        var qr = DrawQr(card);
+        ImageFiles.Replace(picQr, qr);
+        lblQrUnavailable.Visible = qr is null;
+        // The slot fits the whole QR (whole pixels per module, never stretched); "QR unavailable" keeps 240.
+        var side = qr?.Width ?? LogicalToDeviceUnits(Theme.QrSize);
+        pnlQr.Size = new Size(side, side);
+    }
+
+    // Any failure, in QRCoder or in loading the PNG, leaves the card text available (origin-card spec).
+    private Bitmap? DrawQr(string card)
+    {
+        try
+        {
+            var qr = OriginCardQr.Draw(card, LogicalToDeviceUnits(Theme.QrSize));
+            using var stream = new MemoryStream(qr.Png);
+            using var png = Image.FromStream(stream);
+            return new Bitmap(png);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private void lnkShowCard_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
+    {
+        lblCardText.Visible = !lblCardText.Visible;
+        lnkShowCard.Text = lblCardText.Visible ? "Hide card text" : "Show card text";
     }
 
     // The average from the same rule as the cards, then each review newest first (product-reviews spec).
@@ -272,6 +324,7 @@ public partial class ProductDetailForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         ImageFiles.Replace(picImage, null);
+        ImageFiles.Replace(picQr, null);
         base.OnFormClosed(e);
     }
 }
