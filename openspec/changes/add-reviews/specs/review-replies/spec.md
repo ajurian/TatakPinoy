@@ -56,7 +56,7 @@ When the Seller's Brand has no reviews, or the Seller has no Brand yet, the Revi
 - **THEN** "No reviews yet." shows with "Reviews of your products show here."
 
 ### Requirement: [Reply] is available only while a review has no reply
-[Reply] SHALL be enabled only when the selected review has no reply. For a review that has one, [Reply] SHALL be disabled with "Already replied" beside it (FR-26, US05-S7).
+[Reply] SHALL be enabled only when the selected review has no reply, whatever the Brand status. For a review that has one, [Reply] SHALL be disabled with "Already replied" beside it (FR-26, US05-S7).
 
 #### Scenario: Unanswered review
 - **WHEN** the Seller selects a review with no reply
@@ -66,8 +66,13 @@ When the Seller's Brand has no reviews, or the Seller has no Brand yet, the Revi
 - **WHEN** the Seller selects a review that has a reply
 - **THEN** [Reply] is disabled with "Already replied" beside it
 
+#### Scenario: Suspended Brand still replies
+- **GIVEN** the Seller's Brand is Suspended
+- **WHEN** they select a review with no reply
+- **THEN** [Reply] is enabled and the reply can be posted
+
 ### Requirement: The reply box takes one reply
-[Reply] SHALL open a reply box under the selected review that accepts at most 500 characters, with the note "Replies are public and can't be changed after posting." and the buttons [Cancel] and [Post reply]. [Cancel] SHALL close the box and save nothing.
+[Reply] SHALL open a reply box under the selected review that accepts at most 500 characters, with the note "Replies are public and can't be changed after posting." and the buttons [Cancel] and [Post reply]. While the box is open, the review list and "Only reviews without a reply" SHALL be disabled, and leaving the tab and coming back SHALL keep the box and its text. [Cancel] SHALL close the box and save nothing.
 
 #### Scenario: Open the reply box (US05-S7→S8)
 - **GIVEN** the Seller selected a review with no reply
@@ -81,7 +86,17 @@ When the Seller's Brand has no reviews, or the Seller has no Brand yet, the Revi
 #### Scenario: Cancel the reply
 - **GIVEN** the reply box is open with text
 - **WHEN** the Seller clicks [Cancel]
-- **THEN** the box closes, nothing is saved and [Reply] is still enabled
+- **THEN** the box closes, nothing is saved, [Reply] is still enabled, and the list and the filter can be used again
+
+#### Scenario: The list is locked while replying
+- **GIVEN** the reply box is open with text
+- **WHEN** the Seller tries to click another review or tick "Only reviews without a reply"
+- **THEN** nothing changes: the list and the filter are disabled, and the box keeps its text under the same review
+
+#### Scenario: Switching tabs keeps the reply
+- **GIVEN** the reply box is open with text
+- **WHEN** the Seller opens the Orders tab and then the Reviews tab again
+- **THEN** the box is still open under the same review with the same text
 
 ### Requirement: A blank reply is refused
 [Post reply] with a reply that is blank after trimming SHALL show "Write a reply before posting." beside the box, keep the box open and save nothing.

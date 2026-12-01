@@ -80,11 +80,11 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - `ListForBrand` returns only the Brand's reviews, including a Hidden product's, newest first with the `ReviewId` tie-break. Each has the product name and the buyer's full name, and the reply when there is one;
   - `Reply` on an unanswered review of the Brand returns `Replied` and stores the trimmed text and `ReplyAt = now`. `ListForProduct` then shows the reply;
   - a second `Reply` returns `AlreadyReplied` and keeps the first text and time;
-  - `Reply` with another Brand's id returns `AlreadyReplied` and changes nothing;
+  - `Reply` with another Brand's id, and `Reply` for a ReviewId that doesn't exist, each throw `InvalidOperationException` and change nothing (design.md §4);
   - a blank reply ("   ") and one of 501 characters each throw `ArgumentException`, and nothing changes.
 
   Then add `ReplyResult`, `ListForBrand` and `Reply`. Verify the tests pass.
-- [ ] 5.2 Build `Forms/ReviewsTab` (UserControl with a Designer file, design.md §9). It has `chkUnanswered`, the seven-column grid, the detail, [Reply] with "Already replied", the reply panel (`txtReply`, its error label, the note, [Cancel] and [Post reply]), the empty states and the status line. In `SellerMainForm`, replace `lblReviewsSoon` with it, call `Initialize` in the constructor, and call `LoadReviews()` on tab selection. Verify with `dotnet build TatakPinoy.slnx`.
+- [ ] 5.2 Build `Forms/ReviewsTab` (UserControl with a Designer file, design.md §9). It has `chkUnanswered`, the seven-column grid, the detail, [Reply] with "Already replied", the reply panel (`txtReply`, its error label, the note, [Cancel] and [Post reply]), the empty states and the status line. The open reply panel disables the grid and `chkUnanswered`, and `LoadReviews()` returns at once while it is open. In `SellerMainForm`, replace `lblReviewsSoon` with it, call `Initialize` in the constructor, and call `LoadReviews()` on tab selection. Verify with `dotnet build TatakPinoy.slnx`.
 - [ ] 5.3 Verify by hand at 125% every `review-replies` scenario:
   - only the Brand's reviews, newest first, with the top row selected, and the Reviews tab 1 click away;
   - the buyer's name with no email or phone in any label, cell or accessible name;
@@ -93,6 +93,8 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - "No reviews yet." for a Seller with no reviews and for one with no Brand;
   - [Reply] enabled only while unanswered, with "Already replied" otherwise;
   - the reply box: its note, the 500-character cut, [Cancel] saving nothing, and a blank reply giving "Write a reply before posting." beside the box;
+  - while the reply box is open, clicking another row or the filter does nothing. Switching to the Orders tab and back keeps the box and its text. [Cancel] makes the list usable again;
+  - a Suspended Brand's Seller can still reply;
   - posting gives "Reply posted.", the reply under the review here and on the product page, and [Reply] disabled;
   - a second copy of the app gives "This review already has a reply." and refreshes the tab;
   - with SQL Server stopped, a reply gives "Couldn't post your reply. Try again." with the text kept;

@@ -122,7 +122,11 @@ WHERE r.ReviewId = @id AND p.BrandId = @brand AND r.SellerReply IS NULL
 ```
 
 - **The backstop:** a reply that is blank after trimming, or longer than `FieldLimits.SellerReply`, throws `ArgumentException`. The trimmed text is stored.
-- **Zero rows returns `AlreadyReplied`.** A review of another Brand also changes zero rows. The tab only lists the Seller's own Brand's reviews, so that case can't come from the UI. A test asserts that nothing changes, and the result wording doesn't matter there.
+- **Zero rows is told apart by one extra read.** When the UPDATE changes no rows, `Reply` runs `SELECT r.SellerReply FROM Reviews r JOIN Products p ON p.ProductId = r.ProductId WHERE r.ReviewId = @id AND p.BrandId = @brand`:
+  - a row with a non-null reply returns `AlreadyReplied`;
+  - no row (a review of another Brand, or no such review) throws `InvalidOperationException`, as `Post` does for its guard (§3). The tab only lists the Seller's own Brand's reviews, so this can't come from the UI, and a test pins it with nothing changed.
+
+  The read runs after the UPDATE, not before it, so the UPDATE stays the one atomic guard. A reply that lands between the two statements still reads as `AlreadyReplied`, which is the truth.
 - **`brandId`, not `sellerUserId`:** the tab already holds the Brand from `FindBySeller`, and `ListForBrand` takes the same id.
 
 ### 5. Listing a Brand's reviews: `ReviewRepository.ListForBrand(brandId)`
@@ -178,12 +182,13 @@ It joins `Reviews`, `Products` (for the name and Brand) and `Users`, selecting o
 
 - **Left:** `chkUnanswered`, then `dgvReviews` with the seven spec columns. Ratings read "4 ★". Text is `ReviewRules.FirstLine` with an ellipsis cell style. Reply reads "—" or "Replied".
 - **Right:** the detail labels, the reply under them (`ReplyFrom`), then [Reply] (primary) with the `ShowDisabledReason` label "Already replied". Under that is the reply panel: `txtReply` (`MaxLength = FieldLimits.SellerReply`, height 96), its error label, the note, and [Cancel] [Post reply]. The panel is hidden until [Reply] is clicked. While it is open, [Post reply] is the tab's primary and [Reply] is hidden.
-- **`Initialize(sellerUserId, config)`** and **`LoadReviews()`** are called by `SellerMainForm` on tab selection, like `OrdersTab`. `LoadReviews` finds the Brand, and with no Brand shows the empty state. Otherwise it calls `ListForBrand`, applies the filter, and re-selects the previously selected `ReviewId` or the top row.
+- **`Initialize(sellerUserId, config)`** and **`LoadReviews()`** are called by `SellerMainForm` on tab selection, like `OrdersTab`. `LoadReviews` finds the Brand, and with no Brand shows the empty state. Otherwise it calls `ListForBrand`, applies the filter, and re-selects the previously selected `ReviewId` or the top row. **While the reply box is open, `LoadReviews()` returns at once without reading**, so switching to another Seller tab and back keeps the box, its text and the review it belongs to.
+- **The reply box locks the list.** Opening it disables `dgvReviews` and `chkUnanswered`. [Cancel] or [Post reply] closes it and enables them again. So the box always belongs to the selected review, and typed text is never thrown away by a stray click. This holds for every Brand status: [Reply] has no status check, matching how orders of a Suspended or re-verifying Brand carry on.
 - **[Post reply]** shows the `CheckReply` error beside the box when there is one. Otherwise it calls `Reply`:
   - `Replied` hides the panel, reloads and shows "Reply posted.";
   - `AlreadyReplied` hides the panel, reloads and shows "This review already has a reply." in red;
   - a `SqlException` keeps the panel and its text and shows "Couldn't post your reply. Try again.".
-- **Selecting another row** while the reply box is open closes it without asking. A reply holds at most 500 characters, and the flow gives the reply box no discard question.
+- **Logging out or closing SellerMainForm** with the reply box open drops the text without asking, as closing any other form in the app does. The flow gives the reply box no discard question.
 
 ### 10. ADR-0006 and docs
 
@@ -195,13 +200,31 @@ ADR-0006 gets a dated 2026-12-01 note covering:
 - StarRating's value logic in `ReviewRules`;
 - the column shrink.
 
+The note also records that `Post` and `Reply` both throw `InvalidOperationException` for a request no screen can make: a review that isn't for the Buyer's own Completed order, or a reply to a review that isn't the Brand's.
+
 Its build-order row for change 6 becomes "`ReviewRules`, `ReviewRepository.Post`/`Reply`/`ListForBrand`, ReviewForm and ReviewsTab wiring". ui-guidelines Section 11.2's "Already replied *(proposed)*" loses its *proposed* mark. The US-05 flow gets a change-6 build note: the trimmed count, the arrow keys not clearing a rating, and the "Reply posted." and empty-tab texts.
+
+### 11. Decisions confirmed by the developer (2026-12-01)
+
+The developer went through this design with `mattpocock-skills:grilling` and settled:
+
+| # | Decision | Where |
+| --- | --- | --- |
+| Q1 | The quality and length backstop and the guarded INSERT stay in `ReviewRepository.Post`. No `ReviewService` | §3 |
+| Q2 | `Post` and `Reply` both throw `InvalidOperationException` for a request no screen can make. `AlreadyReplied` means only that the review really has a reply | §3, §4 |
+| Q3 | The open reply box disables the list and the filter. It replaces closing the box when another row is selected | §9 |
+| Q4 | Replies work for every Brand status | §9 |
+| Q5 | `LoadReviews()` doesn't reload while the reply box is open, so a tab switch keeps it | §9 |
+| Q6 | The live count uses the trimmed length | §2 |
+| Q7 | The arrow keys never clear a rating | §1 |
+| Q8 | `Click` and `Step` stay in `ReviewRules` | §1 |
 
 ## Risks / Trade-offs
 
 - [Shrinking a column fails on a database that already holds longer text] → Both databases are rebuilt from scripts, the test database on every run. The seed's longest values fit, and the seed generator rejects longer ones before writing the script.
 - [The cached catalog ratings go stale when another Buyer posts] → This is accepted, as in change 3's design §2. Only the Buyer's own post triggers a refresh, and the product page always reads fresh.
-- [`InvalidOperationException` from `Post` would crash the form if the guard ever failed] → It can't be reached from the UI (§3). An integration test pins the guard, so a regression shows up as a failing test, not in the demo.
+- [`InvalidOperationException` from `Post` or `Reply` would crash the form if a guard ever failed] → Neither can be reached from the UI (§3, §4). Integration tests pin both guards, so a regression shows up as a failing test, not in the demo.
+- [The locked list hides the way out of the reply box] → [Cancel] sits beside [Post reply], and Esc isn't taken by the tab. The manual check walks a Seller who tries to click another row with the box open.
 - [The arrow keys can't clear a rating, so the US05-P2 "rating cleared" edge needs Delete or a click] → The spec names both ways. The manual checklist walks the click.
 - [Two copies of the app posting the same review or reply] → The unique key and the `SellerReply IS NULL` guard make the second one a clean, worded refusal, not a fault.
 
