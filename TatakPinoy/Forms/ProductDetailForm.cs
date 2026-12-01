@@ -193,7 +193,7 @@ public partial class ProductDetailForm : Form
                 lblCartStatus.Text = "";
                 ShowStockAndLimit(none.Stock, none.InCart);
                 break;
-            case CartAddResult.NotListed:
+            case CartAddResult.Unlisted:
                 ProductLeftCatalog = true;
                 ShowMessage(InputChecks.ProductNoLongerListed);
                 DialogResult = DialogResult.Abort;

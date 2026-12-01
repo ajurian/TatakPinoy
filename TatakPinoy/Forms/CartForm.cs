@@ -147,8 +147,10 @@ public partial class CartForm : Form
             row.ErrorText = _quantityError ?? "";
     }
 
-    // US04-D2: a committed quantity edit is checked against the stock the cart loaded, then saved with the
-    // stock in the database as the backstop. A refusal saves nothing; the reload puts the stored value back.
+    // US04-D2: a committed quantity below 1 is refused here; the stock limit is the database's at the moment
+    // of saving (SetQuantity's guarded UPDATE), so a restock since the cart opened is honoured. A refusal saves
+    // nothing; the reload puts the stored value back. Checked here rather than in CellValidating: CancelEdit
+    // inside CellValidating doesn't stop the grid committing the value it already captured.
     // The rebind is deferred: rebinding rows inside a cell event throws the reentrant SetCurrentCellAddressCore.
     private void dgvCart_CellValueChanged(object? sender, DataGridViewCellEventArgs e)
     {
@@ -164,7 +166,7 @@ public partial class CartForm : Form
             return;
 
         ClearMessages();
-        var refusal = CartRules.CheckQuantity(quantity, line.Stock, line.ProductName);
+        var refusal = quantity is >= 1 ? null : CartRules.CheckQuantity(quantity, line.Stock, line.ProductName);
         if (refusal is null)
         {
             try
@@ -175,7 +177,7 @@ public partial class CartForm : Form
                         CartChanged?.Invoke(this, EventArgs.Empty);
                         break;
                     case CartChangeResult.Short shortBy:
-                        refusal = InputChecks.OnlyLeftOf(shortBy.Left, line.ProductName);
+                        refusal = CartRules.CheckQuantity(quantity, shortBy.Left, line.ProductName);
                         break;
                     // Unavailable or Gone: the reload shows the line as it is now.
                 }
@@ -187,8 +189,13 @@ public partial class CartForm : Form
                 return;
             }
         }
-        if (refusal is not null)
-            (_errorItemId, _quantityError) = (line.CartItemId, refusal);
+        if (refusal is null)
+        {
+            // Keep whichever row the Buyer clicked to commit the edit.
+            Defer(() => Reload());
+            return;
+        }
+        (_errorItemId, _quantityError) = (line.CartItemId, refusal);
         Defer(() => Reload(line.CartItemId));
     }
 

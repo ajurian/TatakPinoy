@@ -225,6 +225,7 @@ public class InputChecksTests
     {
         Assert.Equal("Quantity must be at least 1. Use Remove to take it out.", InputChecks.QuantityAtLeastOne);
         Assert.Equal("Only 3 left of Piña Barong.", InputChecks.OnlyLeftOf(3, "Piña Barong"));
+        Assert.Equal("Only 3 left", InputChecks.OnlyLeft(3));
         Assert.Equal("Added 2 × Inabel Throw to your cart.", InputChecks.AddedToCart(2, "Inabel Throw"));
         Assert.Equal("All 12 are already in your cart", InputChecks.AllInCart(12));
         Assert.Equal("Couldn't add to your cart. Try again.", InputChecks.AddToCartFailed);

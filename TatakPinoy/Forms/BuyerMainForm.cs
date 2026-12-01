@@ -21,7 +21,7 @@ public partial class BuyerMainForm : MainForm
     private readonly AppConfig _config;
     private readonly ProductRepository _products;
     private readonly CartItemRepository _cart;
-    private readonly Button btnCart = new() { Name = "btnCart", Text = "Cart" };
+    private readonly Button btnCart = new() { Name = "btnCart", Text = "Cart", AccessibleName = "Cart" };
     private readonly ReviewRepository _reviews;
     private readonly ImageStore _images;
     private readonly Dictionary<int, ProductCard> _cards = [];

@@ -14,7 +14,7 @@ public abstract record CartAddResult
     public sealed record NoneLeft(int InCart, int Stock) : CartAddResult;
 
     /// <summary>The product isn't listed (any more); nothing was written.</summary>
-    public sealed record NotListed : CartAddResult;
+    public sealed record Unlisted : CartAddResult;
 }
 
 /// <summary>What happened when CartForm saved a quantity.</summary>
@@ -109,11 +109,11 @@ public sealed class CartItemRepository(string connectionString)
             read.Parameters.Add("@product", SqlDbType.Int).Value = productId;
             using var r = read.ExecuteReader();
             if (!r.Read())
-                return new CartAddResult.NotListed();
+                return new CartAddResult.Unlisted();
             (stock, isListed) = (r.GetInt32(0), r.GetInt32(1) == 1);
         }
         if (!isListed)
-            return new CartAddResult.NotListed();
+            return new CartAddResult.Unlisted();
 
         int? cartItemId = null;
         var inCart = 0;
@@ -134,17 +134,23 @@ public sealed class CartItemRepository(string connectionString)
         if (added == 0)
             return new CartAddResult.NoneLeft(inCart, stock);
 
-        using (var write = cartItemId is { } id
-                   ? new SqlCommand("UPDATE CartItems SET Quantity = @quantity WHERE CartItemId = @id", connection, transaction)
-                   : new SqlCommand("""
-                       INSERT INTO CartItems (BuyerUserId, ProductId, Quantity) VALUES (@buyer, @product, @quantity)
-                       """, connection, transaction))
+        if (cartItemId is { } id)
         {
-            write.Parameters.Add("@quantity", SqlDbType.Int).Value = inCart + added;
-            write.Parameters.Add("@id", SqlDbType.Int).Value = cartItemId ?? 0;
-            write.Parameters.Add("@buyer", SqlDbType.Int).Value = buyerUserId;
-            write.Parameters.Add("@product", SqlDbType.Int).Value = productId;
-            write.ExecuteNonQuery();
+            using var update = new SqlCommand(
+                "UPDATE CartItems SET Quantity = @quantity WHERE CartItemId = @id", connection, transaction);
+            update.Parameters.Add("@quantity", SqlDbType.Int).Value = inCart + added;
+            update.Parameters.Add("@id", SqlDbType.Int).Value = id;
+            update.ExecuteNonQuery();
+        }
+        else
+        {
+            using var insert = new SqlCommand("""
+                INSERT INTO CartItems (BuyerUserId, ProductId, Quantity) VALUES (@buyer, @product, @quantity)
+                """, connection, transaction);
+            insert.Parameters.Add("@buyer", SqlDbType.Int).Value = buyerUserId;
+            insert.Parameters.Add("@product", SqlDbType.Int).Value = productId;
+            insert.Parameters.Add("@quantity", SqlDbType.Int).Value = added;
+            insert.ExecuteNonQuery();
         }
         transaction.Commit();
         return new CartAddResult.Added(added, inCart + added, stock);

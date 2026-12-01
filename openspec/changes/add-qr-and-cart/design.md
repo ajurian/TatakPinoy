@@ -131,7 +131,7 @@ public abstract record CartAddResult
 {
     public sealed record Added(int Quantity, int InCart, int Stock) : CartAddResult;
     public sealed record NoneLeft(int InCart, int Stock) : CartAddResult;
-    public sealed record NotListed : CartAddResult;
+    public sealed record Unlisted : CartAddResult;
 }
 
 public abstract record CartChangeResult
@@ -148,7 +148,7 @@ public abstract record CartChangeResult
   1. read the product's stock and listed flag;
   2. read this Buyer's line for the product `WITH (UPDLOCK, HOLDLOCK)`;
   3. compute `CartRules.Addable(requested, stock, inCart)`;
-  4. return `NotListed` or `NoneLeft` (no write), or update the line's quantity or insert a new one, then commit and return `Added`.
+  4. return `Unlisted` or `NoneLeft` (no write), or update the line's quantity or insert a new one, then commit and return `Added`.
   
   The fresh stock comes back in the result, so the product page can refresh its stock line and cap without another query. One line per product is kept by this code, not by a constraint.
 - **`SetQuantity`** is one guarded statement: `UPDATE c SET Quantity = @q FROM CartItems c JOIN Products p … JOIN Brands b … WHERE c.CartItemId = @id AND c.BuyerUserId = @buyer AND p.Stock >= @q AND {ListedCondition}`. If no row changes, it reads the line again to tell `Gone`, `Unavailable` or `Short(stock)`. The form has already checked against the stock it loaded, so this is the backstop the spec asks for ("the stock in the database at the moment of saving").
@@ -201,7 +201,7 @@ public static class CartRules
 - **`btnAddToCart.Click`:** disable it and call `Add` under the wait cursor, then:
   - `Added` → `ShowStatus(lblCartStatus, AddedToCart(result.Quantity, name), failed: false)`, the stock line from `result.Stock`, the limit re-applied with `result.InCart`, and `CartChanged`;
   - `NoneLeft` → stock line and limit re-applied, with no status line, since the disabled note now explains it;
-  - `NotListed` → the existing "This product is no longer in the catalog." dialog, then close with `Abort`, so the catalog refreshes;
+  - `Unlisted` → the existing "This product is no longer in the catalog." dialog, then close with `Abort`, so the catalog refreshes;
   - `SqlException` → `ShowStatus(lblCartStatus, AddToCartFailed, failed: true)`.
   
   The status line clears when the product switches.
@@ -223,8 +223,8 @@ public static class CartRules
   - Footer: [Remove] (secondary, disabled with no selection) and [Continue shopping] (`CancelButton`). There is no `AcceptButton` until change 5's [Checkout].
   - The empty state is a centered panel with "Your cart is empty." and [Browse products] (primary, closes the form). It shows in place of the grid and totals.
 - **Edits:**
-  - `dgvCart.CellValidating` on the Quantity column parses the text as `int?` and calls `CartRules.CheckQuantity` with the row's `Stock`. On an error it sets `Row.ErrorText` and shows the red line, then `CancelEdit()` restores the old value.
-  - `CellValueChanged` runs only for a valid value. It calls `SetQuantity` and handles the result: `Saved` reloads; `Short(left)` shows `OnlyLeftOf(left, name)` and reloads; `Unavailable` and `Gone` reload. Any edit clears the previous row error.
+  - `dgvCart.CellValueChanged` on the Quantity column parses the committed text as `int?`. Below 1, blank or not a number is refused with `CartRules.CheckQuantity`'s message. Otherwise `SetQuantity` saves it, and a `Short(left)` is refused with `CheckQuantity(quantity, left, name)`, so the stock limit is the database's at the moment of saving. A refusal sets `Row.ErrorText`, shows the red line and reloads, which puts the stored value back. (`CancelEdit()` inside `CellValidating` doesn't work: the grid still commits the value it captured before the event.)
+  - `SetQuantity`'s result: `Saved` reloads and keeps the row the Buyer clicked; `Short(left)` shows `OnlyLeftOf(left, name)` and reloads; `Unavailable` and `Gone` reload. Any edit clears the previous row error.
   - The reload runs through `BeginInvoke`. Rebinding rows inside a `DataGridView` cell event throws the reentrant `SetCurrentCellAddressCore` error.
 - **Reload:** `ListForBuyer` → `CartRules.Summarize` → rebind. The selection is kept by `CartItemId`, and an empty cart switches to the empty state. A `SqlException` shows `CartLoadFailed` or `CartUpdateFailed` in red and keeps the last rows.
 
@@ -243,7 +243,7 @@ public static class CartRules
 
 - **[Risk] The iPhone scan is still untested (ADR-0007).** → The manual checklist scans the real product-page QR on an Android phone and, if one can be borrowed, an iPhone. The result goes into ADR-0007's table. ADR-0007 says what to switch to if the iPhone fails.
 - **[Risk] A blurry or unscannable QR at 125% scaling.** → `Draw` uses whole pixels per module and the picture box never stretches (`CenterImage`). At 125% the minimum side is 300 px. The Section 5 card is QR version 11 (61 modules + 8 quiet), which gives 5 px per module and 345 px. The checklist scans from the screen at 125%.
-- **[Risk] `DataGridView` reentrancy and editing quirks** (the edit committing on focus loss, Esc during an edit). → Validation lives in `CellValidating` and saving in `CellValueChanged`, and the rebind is deferred with `BeginInvoke`. The checklist covers typing then clicking [Remove], typing then pressing Esc, and typing then closing the window.
+- **[Risk] `DataGridView` reentrancy and editing quirks** (the edit committing on focus loss, Esc during an edit). → Checking and saving both live in `CellValueChanged`, and the rebind is deferred with `BeginInvoke`. The checklist covers typing then clicking [Remove], typing then pressing Esc, and typing then closing the window.
 - **[Trade-off] No unique key on `CartItems`.** A row inserted by hand in SSMS could duplicate a product line. → `Add` updates the first matching row, and the cart would show two lines that can each be removed. It is acceptable for a single-PC demo, and the seed has no duplicates.
 - **[Trade-off] The product page's card assumes Approved from the listed read.** If the brand is suspended a moment after the page loads, the on-screen QR still says Verified until the page reloads. → That is exactly the "Status as of" semantics: the card is dated, and the login-form check shows the current status.
 - **[Trade-off] Prices in the cart are current prices.** A price change between adding and viewing shows the new price. → This is the Section 5 behavior ("UnitPrice = the current price" at Checkout), and the cart shows what Checkout will charge.

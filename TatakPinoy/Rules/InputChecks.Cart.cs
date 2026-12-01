@@ -19,6 +19,9 @@ public static partial class InputChecks
     public const string CartEmpty = "Your cart is empty.";
     public const string ShippingAtCheckout = "Shipping: calculated at checkout";
 
+    /// <summary>"Only 3 left": the mark beside a cart line whose quantity is above the stock.</summary>
+    public static string OnlyLeft(int stock) => $"Only {stock} left";
+
     /// <summary>"Only 3 left of Piña Barong.": a quantity edit above the stock.</summary>
     public static string OnlyLeftOf(int stock, string name) => $"Only {stock} left of {name}.";
 

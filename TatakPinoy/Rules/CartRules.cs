@@ -63,8 +63,8 @@ public static class CartRules
     /// <summary>"Only 3 left" or "Out of stock" beside a listed line's quantity, or null.</summary>
     public static string? StockMark(CartLine line) => StateOf(line) switch
     {
-        CartLineState.OutOfStock => "Out of stock",
-        CartLineState.OverStock => $"Only {line.Stock} left",
+        CartLineState.OutOfStock => DisplayFormat.Stock(0),
+        CartLineState.OverStock => InputChecks.OnlyLeft(line.Stock),
         _ => null,
     };
 

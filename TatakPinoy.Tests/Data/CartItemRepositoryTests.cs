@@ -132,20 +132,20 @@ public sealed class CartItemRepositoryTests(DatabaseFixture db)
     [InlineData(BrandStatus.Pending, false, false)]
     [InlineData(BrandStatus.Rejected, false, false)]
     [InlineData(BrandStatus.Suspended, false, false)]
-    public void Add_for_an_Unlisted_product_returns_NotListed_and_writes_nothing(BrandStatus status, bool hidden,
+    public void Add_for_an_Unlisted_product_returns_Unlisted_and_writes_nothing(BrandStatus status, bool hidden,
                                                                                 bool suspended)
     {
         var buyer = NewBuyer();
         var product = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString, status),
             hidden: hidden, suspended: suspended);
 
-        Assert.IsType<CartAddResult.NotListed>(_cart.Add(buyer, product, 1));
+        Assert.IsType<CartAddResult.Unlisted>(_cart.Add(buyer, product, 1));
         Assert.Empty(Rows(buyer));
     }
 
     [Fact]
-    public void Add_for_an_unknown_product_returns_NotListed() =>
-        Assert.IsType<CartAddResult.NotListed>(_cart.Add(NewBuyer(), -1, 1));
+    public void Add_for_an_unknown_product_returns_Unlisted() =>
+        Assert.IsType<CartAddResult.Unlisted>(_cart.Add(NewBuyer(), -1, 1));
 
     [Fact]
     public void Add_refuses_a_quantity_below_1() =>

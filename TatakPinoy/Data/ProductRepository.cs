@@ -127,7 +127,8 @@ public sealed class ProductRepository(string connectionString)
             FROM Products p JOIN Brands b ON b.BrandId = p.BrandId
             WHERE p.ProductCode = @code
             """, connection);
-        command.Parameters.Add("@code", SqlDbType.NVarChar).Value = productCode;
+        // VARCHAR like the computed ProductCode, so the lookup can seek its unique index.
+        command.Parameters.Add("@code", SqlDbType.VarChar, 20).Value = productCode;
         using var r = command.ExecuteReader();
         if (!r.Read())
             return null;

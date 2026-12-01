@@ -86,7 +86,7 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
   - adding the same product again raises that one line;
   - `Add` above the stock left stores only up to the stock and returns `Added` with the real quantity, the new cart total and the stock;
   - `Add` when the cart holds all the stock returns `NoneLeft` and writes nothing;
-  - `Add` for a Hidden, an Admin-suspended or a non-Approved brand's product returns `NotListed` and writes nothing;
+  - `Add` for a Hidden, an Admin-suspended or a non-Approved brand's product returns `Unlisted` and writes nothing;
   - `ListForBuyer` returns only that Buyer's lines in `CartItemId` order, with the current price, the current stock, the region code and `IsListed` matching `ProductRules.IsListed` for a listed, a Hidden and a Suspended-brand line;
   - `QuantityOf` and `CountFor`;
   - `SetQuantity`: `Saved` within stock; `Short` with the fresh stock when above it, changing nothing; `Unavailable` for an Unlisted line; `Gone` for a removed line or another Buyer's line;
