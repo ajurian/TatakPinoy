@@ -110,4 +110,17 @@ public class OrderStatusRulesTests
             Assert.Throws<InvalidOperationException>(() =>
                 OrderStatusRules.Apply(status, action, PaymentMethod.COD, PaymentStatus.Unpaid));
     }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, false)]
+    [InlineData(OrderStatus.Packed, false)]
+    [InlineData(OrderStatus.Shipped, false)]
+    [InlineData(OrderStatus.Delivered, false)]
+    [InlineData(OrderStatus.Completed, true)]
+    [InlineData(OrderStatus.Cancelled, true)]
+    public void Only_completed_and_cancelled_are_final(OrderStatus status, bool final)
+    {
+        Assert.Equal(final, OrderStatusRules.IsFinal(status));
+        Assert.Equal(final, Enum.GetValues<OrderAction>().All(action => !OrderStatusRules.Allows(status, action)));
+    }
 }

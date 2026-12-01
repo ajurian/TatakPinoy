@@ -280,6 +280,7 @@ public class InputChecksTests
         Assert.Equal("Order #1043 — Luntian — ₱1,490.00 — Unpaid (pay the courier on delivery)",
             InputChecks.PlacedLine(1043, "Luntian", 1490m, PaymentStatus.Unpaid));
         Assert.Equal("Checkout total ₱2,750.00", InputChecks.CheckoutTotalLine(2750m));
+        Assert.Equal("Checkout total —", InputChecks.CheckoutTotalLine(null));
         Assert.Equal("Each brand ships its own order. Track them in My Orders.", InputChecks.EachBrandShips);
     }
 

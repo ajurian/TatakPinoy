@@ -231,6 +231,13 @@ internal static class Theme
             l.ForeColor = TextMuted;
     }
 
+    /// <summary>Switches a label between TextMuted and Text as its value changes (the stock line's "Out of stock").</summary>
+    public static void ShowMuted(Label l, bool muted)
+    {
+        if (Recolor)
+            l.ForeColor = muted ? TextMuted : Text;
+    }
+
     /// <summary>Help text under a field: Small, TextMuted.</summary>
     public static void StyleHelp(Label l)
     {

@@ -186,7 +186,11 @@ public partial class OrdersTab : UserControl
         }
         catch (SqlException)
         {
-            message = InputChecks.OrderUpdateFailed;
+            // The change rolled back, so the row still shows the truth. Reloading now would most likely fail too and
+            // replace this message with "Couldn't load your orders.", which the spec doesn't ask for.
+            ShowDetail(Selected);
+            Theme.ShowStatus(lblStatus, InputChecks.OrderUpdateFailed, failed: true);
+            return;
         }
         finally
         {

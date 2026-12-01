@@ -49,7 +49,8 @@ public static partial class InputChecks
         (payment == PaymentStatus.Paid ? "Paid" : "Unpaid (pay the courier on delivery)");
 
     /// <summary>"Checkout total ₱2,750.00".</summary>
-    public static string CheckoutTotalLine(decimal checkoutTotal) => $"Checkout total {DisplayFormat.Money(checkoutTotal)}";
+    /// <summary>"Checkout total ₱2,750.00", or "Checkout total —" while no province is picked.</summary>
+    public static string CheckoutTotalLine(decimal? checkoutTotal) => $"Checkout total {DisplayFormat.MoneyOrDash(checkoutTotal)}";
 
     public const string EachBrandShips = "Each brand ships its own order. Track them in My Orders.";
 

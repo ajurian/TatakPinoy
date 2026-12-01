@@ -149,7 +149,7 @@ public partial class MyOrdersForm : Form
         dgvHistory.ClearSelection();
 
         // Both buttons show while the Order can still move; Completed and Cancelled are final.
-        var open = order.Status is not (OrderStatus.Completed or OrderStatus.Cancelled);
+        var open = !OrderStatusRules.IsFinal(order.Status);
         flowActions.Visible = open;
         btnCancelOrder.Enabled = OrderStatusRules.Allows(order.Status, OrderAction.Cancel);
         btnConfirmReceived.Enabled = OrderStatusRules.Allows(order.Status, OrderAction.ConfirmReceived);
@@ -219,7 +219,11 @@ public partial class MyOrdersForm : Form
         }
         catch (SqlException)
         {
-            message = InputChecks.OrderUpdateFailed;
+            // The change rolled back, so the row still shows the truth. Reloading now would most likely fail too and
+            // replace this message with "Couldn't load your orders.", which the spec doesn't ask for.
+            ShowDetail(Selected);
+            Theme.ShowStatus(lblStatus, InputChecks.OrderUpdateFailed, failed: true);
+            return;
         }
         finally
         {

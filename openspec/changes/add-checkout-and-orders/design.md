@@ -204,7 +204,7 @@ public sealed record OrderLine(string ProductName, int Quantity, decimal UnitPri
   - the title;
   - GroupBox "Deliver to", in the three-column grid (ui-guidelines 7.2):
     - `txtAddress`: multi-line, 4 lines, `MaxLength = FieldLimits.ShipAddress`, `AcceptsReturn`, with its error label;
-    - `cboProvince`: DropDownList, "Pick a province" then `Regions.Provinces` sorted with `StringComparer.Ordinal`, `DropDownHeight = 320`;
+    - `cboProvince`: DropDownList, "Pick a province" then `Regions.Provinces` sorted A–Z with `StringComparer.InvariantCulture` (case-insensitive, like BrandProfileForm, so "Davao de Oro" comes before "Davao Occidental"), `DropDownHeight = 320`;
     - the province help line;
   - GroupBox "Payment": `rdoCod` (checked), `rdoGCash`, `rdoCard`, and `lblPaymentNote`;
   - the Orders area: one bordered panel per `OrderQuote`, built in code on load, because the count varies. Each panel has its heading, one row per line (name · "2 × ₱600.00" · line total), then "Item subtotal", "Shipping" and "Order total". The form keeps references to each panel's two money labels;
@@ -262,7 +262,7 @@ public sealed record OrderLine(string ProductName, int Quantity, decimal UnitPri
 - **Actions:** each calls `OrderStatusService.Change(id, row.Status, action, DateTime.Now)` under the wait cursor, with the button disabled, then reloads the list and keeps the selection by `OrderId`:
   - `Changed`: a green status line ("Order #1042 cancelled." / "Order #1042 completed.");
   - `NotAllowed`: red "This order is now Packed.";
-  - `SqlException`: red "Couldn't update the order. Try again.".
+  - `SqlException`: red "Couldn't update the order. Try again.", without the reload: the change rolled back, so the row is still right, and a reload against a database that just failed would replace the message with "Couldn't load your orders. Try again." (code review).
 
   A Cancel that changed something sets `StockReturned = true`. BuyerMainForm reads it to refresh the catalog.
 

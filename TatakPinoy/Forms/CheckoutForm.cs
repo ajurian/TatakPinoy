@@ -43,7 +43,7 @@ public partial class CheckoutForm : Form
         lblProvinceHelp.Text = InputChecks.ProvinceHelp;
         lblTotalHelp.Text = InputChecks.PickProvinceForTotals;
         cboProvince.Items.Add(InputChecks.ProvincePlaceholder);
-        cboProvince.Items.AddRange(Regions.Provinces.Order(StringComparer.Ordinal).ToArray<object>());
+        cboProvince.Items.AddRange(Regions.Provinces.Order(StringComparer.InvariantCulture).ToArray<object>());
         cboProvince.SelectedIndex = 0;
         ShowPaymentNote();
         BuildOrderBlocks();
@@ -143,7 +143,7 @@ public partial class CheckoutForm : Form
             _moneyLabels[i].Shipping.Text = Theme.MoneyOrDash(money?.ShippingFee);
             _moneyLabels[i].OrderTotal.Text = Theme.MoneyOrDash(money?.OrderTotal);
         }
-        lblCheckoutTotal.Text = $"Checkout total {Theme.MoneyOrDash(_quote.CheckoutTotal)}";
+        lblCheckoutTotal.Text = InputChecks.CheckoutTotalLine(_quote.CheckoutTotal);
         lblTotalHelp.Visible = _quote.CheckoutTotal is null;
         Theme.ShowDisabledReason(btnPlaceOrder, lblPlaceOrderNote, _quote.CanPlace ? null : InputChecks.PickProvinceFirst);
     }
@@ -183,9 +183,9 @@ public partial class CheckoutForm : Form
         {
             result = _checkout.PlaceOrder(_buyer.UserId, txtAddress.Text, province, method, DateTime.Now);
         }
-        catch (SqlException)
+        // A SQL fault, a pool timeout or a cart emptied in another window: nothing was saved (US04-P3 "On failure").
+        catch (Exception ex) when (ex is SqlException or InvalidOperationException)
         {
-            UseWaitCursor = false;
             ShowPlaceFailed(method);
             Requote();
             return;

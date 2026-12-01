@@ -35,7 +35,7 @@ public sealed class CheckoutService(string connectionString)
         // Backstops: CheckoutForm has already checked both beside the field.
         var address = shipAddress?.Trim() ?? "";
         if (address.Length == 0 || address.Length > FieldLimits.ShipAddress)
-            throw new ArgumentException("The ship address must be 1 to 200 characters.", nameof(shipAddress));
+            throw new ArgumentException($"The ship address must be 1 to {FieldLimits.ShipAddress} characters.", nameof(shipAddress));
         if (string.IsNullOrWhiteSpace(deliveryProvince) || !Regions.IsProvince(deliveryProvince))
             throw new ArgumentException($"'{deliveryProvince}' is not a province.", nameof(deliveryProvince));
 

@@ -40,13 +40,9 @@ public sealed class OrderStatusService(string connectionString)
         }
 
         var change = OrderStatusRules.Apply(current.Status, action, current.Method, current.Payment);
-        // The update lock from ReadForChange makes a miss impossible; if one happened anyway, report the fresh status.
+        // The update lock from ReadForChange holds the row at current.Status, so the guarded UPDATE can't miss.
         if (!OrderRepository.SetStatus(connection, transaction, orderId, current.Status, change.Status, change.Payment))
-        {
-            transaction.Rollback();
-            using var fresh = connection.BeginTransaction();
-            return new OrderChangeResult.NotAllowed(OrderRepository.ReadForChange(connection, fresh, orderId).Status);
-        }
+            throw new InvalidOperationException($"Order {orderId} changed while it was locked.");
 
         OrderStatusHistoryRepository.Insert(connection, transaction, orderId, change.Status, now);
         if (change.RestoresStock)
