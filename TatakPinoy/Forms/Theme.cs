@@ -187,6 +187,16 @@ internal static class Theme
         g.RowHeadersDefaultCellStyle.SelectionForeColor = Text;
     }
 
+    /// <summary>
+    /// Sizes a grid to its header and rows, showing at least one row and at most <paramref name="maxRows"/>, after
+    /// which it scrolls. Used for a short list above a grid that should take the remaining height.
+    /// </summary>
+    public static void FitGridToRows(DataGridView g, int maxRows)
+    {
+        var rows = Math.Clamp(g.Rows.Count, 1, maxRows);
+        g.Height = g.ColumnHeadersHeight + rows * g.RowTemplate.Height + 1;
+    }
+
     /// <summary>A grid cell's text in a status color, kept while the row is selected.</summary>
     public static void TintCell(DataGridViewCell cell, Color fore)
     {

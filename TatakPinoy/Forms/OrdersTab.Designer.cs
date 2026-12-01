@@ -224,9 +224,9 @@ partial class OrdersTab
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.RowStyles.Add(new RowStyle());
-        layoutDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
         layoutDetail.RowStyles.Add(new RowStyle());
-        layoutDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        layoutDetail.RowStyles.Add(new RowStyle());
+        layoutDetail.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         layoutDetail.RowStyles.Add(new RowStyle());
         layoutDetail.SetColumnSpan(lblDetailHeading, 2);
         layoutDetail.SetColumnSpan(lblItemsCaption, 2);
@@ -335,9 +335,8 @@ partial class OrdersTab
         //
         dgvItems.AccessibleName = "Items";
         dgvItems.Columns.AddRange(new DataGridViewColumn[] { colItemProduct, colItemQty, colItemPrice });
-        dgvItems.Dock = DockStyle.Fill;
+        dgvItems.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         dgvItems.Margin = new Padding(0, 0, 0, 8);
-        dgvItems.MinimumSize = new Size(0, 80);
         dgvItems.Name = "dgvItems";
         dgvItems.TabIndex = 0;
         //

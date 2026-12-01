@@ -14,6 +14,9 @@ namespace TatakPinoy.Forms;
 /// </summary>
 public partial class OrdersTab : UserControl
 {
+    // The items grid fits its rows up to this many, so the status history below keeps the rest of the height.
+    private const int MaxItemRows = 3;
+
     private int _sellerUserId;
     private BrandRepository? _brands;
     private OrderRepository? _orders;
@@ -137,6 +140,7 @@ public partial class OrdersTab : UserControl
         {
             Theme.ShowStatus(lblStatus, InputChecks.OrdersLoadFailed, failed: true);
         }
+        Theme.FitGridToRows(dgvItems, MaxItemRows);
         dgvItems.ClearSelection();
         dgvHistory.ClearSelection();
 

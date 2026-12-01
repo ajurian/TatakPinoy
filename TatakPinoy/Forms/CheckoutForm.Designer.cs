@@ -46,6 +46,7 @@ partial class CheckoutForm
         layoutOrders = new TableLayoutPanel();
         lblCheckoutTotal = new Label();
         lblTotalHelp = new Label();
+        layoutTotal = new TableLayoutPanel();
         flowFooter = new FlowLayoutPanel();
         btnPlaceOrder = new Button();
         lblPlaceOrderNote = new Label();
@@ -57,6 +58,7 @@ partial class CheckoutForm
         grpPayment.SuspendLayout();
         layoutPayment.SuspendLayout();
         flowPayment.SuspendLayout();
+        layoutTotal.SuspendLayout();
         flowFooter.SuspendLayout();
         SuspendLayout();
         //
@@ -78,14 +80,10 @@ partial class CheckoutForm
         layoutMain.Controls.Add(grpDeliver, 0, 1);
         layoutMain.Controls.Add(grpPayment, 0, 2);
         layoutMain.Controls.Add(layoutOrders, 0, 3);
-        layoutMain.Controls.Add(lblCheckoutTotal, 0, 4);
-        layoutMain.Controls.Add(lblTotalHelp, 0, 5);
         layoutMain.Dock = DockStyle.Top;
         layoutMain.Name = "layoutMain";
         layoutMain.Padding = new Padding(24, 24, 24, 8);
-        layoutMain.RowCount = 6;
-        layoutMain.RowStyles.Add(new RowStyle());
-        layoutMain.RowStyles.Add(new RowStyle());
+        layoutMain.RowCount = 4;
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
         layoutMain.RowStyles.Add(new RowStyle());
@@ -101,6 +99,7 @@ partial class CheckoutForm
         //
         // grpDeliver
         //
+        grpDeliver.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         grpDeliver.AutoSize = true;
         grpDeliver.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         grpDeliver.Controls.Add(layoutDeliver);
@@ -197,6 +196,7 @@ partial class CheckoutForm
         //
         // grpPayment
         //
+        grpPayment.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         grpPayment.AutoSize = true;
         grpPayment.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         grpPayment.Controls.Add(layoutPayment);
@@ -300,6 +300,22 @@ partial class CheckoutForm
         layoutOrders.Name = "layoutOrders";
         layoutOrders.TabIndex = 2;
         //
+        // layoutTotal: the Checkout total stays in view above the footer while the orders scroll.
+        //
+        layoutTotal.AutoSize = true;
+        layoutTotal.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        layoutTotal.ColumnCount = 1;
+        layoutTotal.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        layoutTotal.Controls.Add(lblCheckoutTotal, 0, 0);
+        layoutTotal.Controls.Add(lblTotalHelp, 0, 1);
+        layoutTotal.Dock = DockStyle.Bottom;
+        layoutTotal.Name = "layoutTotal";
+        layoutTotal.Padding = new Padding(24, 0, 32, 0);
+        layoutTotal.RowCount = 2;
+        layoutTotal.RowStyles.Add(new RowStyle());
+        layoutTotal.RowStyles.Add(new RowStyle());
+        layoutTotal.TabIndex = 2;
+        //
         // lblCheckoutTotal
         //
         lblCheckoutTotal.Anchor = AnchorStyles.Right;
@@ -360,6 +376,7 @@ partial class CheckoutForm
         CancelButton = btnBack;
         ClientSize = new Size(1000, 680);
         Controls.Add(pnlScroll);
+        Controls.Add(layoutTotal);
         Controls.Add(flowFooter);
         MinimizeBox = false;
         MinimumSize = new Size(880, 560);
@@ -382,6 +399,8 @@ partial class CheckoutForm
         layoutPayment.PerformLayout();
         flowPayment.ResumeLayout(false);
         flowPayment.PerformLayout();
+        layoutTotal.ResumeLayout(false);
+        layoutTotal.PerformLayout();
         flowFooter.ResumeLayout(false);
         flowFooter.PerformLayout();
         ResumeLayout(false);
@@ -412,6 +431,7 @@ partial class CheckoutForm
     private TableLayoutPanel layoutOrders;
     private Label lblCheckoutTotal;
     private Label lblTotalHelp;
+    private TableLayoutPanel layoutTotal;
     private FlowLayoutPanel flowFooter;
     private Button btnPlaceOrder;
     private Label lblPlaceOrderNote;

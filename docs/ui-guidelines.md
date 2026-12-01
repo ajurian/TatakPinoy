@@ -254,7 +254,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | SignUpForm | 880 wide, height to fit (at most 680) | FixedDialog |
 | ProductDetailForm, BrandStoryForm | 1100 × 680. `MinimumSize` 960 × 640 | Sizable |
 | CartForm | 960 × 600 | Sizable |
-| CheckoutForm | 1000 × 680. The orders area scrolls | Sizable |
+| CheckoutForm | 1000 × 680. The orders area scrolls; the Checkout total stays pinned above the footer | Sizable |
 | MyOrdersForm | 1200 × 680 | Sizable |
 | BrandProfileForm, ProductEditForm | 960 × 680. The content panel has `AutoScroll = true` | Sizable |
 | ReviewForm | 720 × 640 | FixedDialog |
@@ -593,7 +593,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | ProductDetailForm | [Add to cart] | Image and QR panel on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |
 | BrandStoryForm | none | Logo 96, name, badge, "Based in <province>, <region name (code)>", story wrapped at 640, card grid |
 | CartForm | [Checkout] | Grid grouped by brand. Unavailable rows have UnavailableRow fill and "Unavailable" in the Quantity cell. "Shipping: calculated at checkout" under the totals |
-| CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading. Amounts show "—" until a province is picked |
+| CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading, pinned above the footer so it is always in view beside [Place Order]. Amounts show "—" until a province is picked |
 | MyOrdersForm | none | Orders grid, detail with status history (oldest first), items grid with the per-row [Review]. A [Close] button in the footer |
 | ReviewForm | [Submit] | Two StarRatings with help text, `txtReview` full width with its live count "23 characters (40 minimum)", `lblHint`, the permanence note in Small TextMuted |
 | SellerMainForm | one per tab | Brand tab: the status pill and summary, primary [Set up my brand] or [Edit and resubmit] by state (US-01). Products: [Add Product]. Orders: the next-status button, named for the next status ("Mark as Packed"). Reviews: [Reply]. Product rows show "Hidden", "Not in catalog" (TextMuted) or "Suspended by admin" (Error) |

@@ -208,7 +208,7 @@ public sealed record OrderLine(string ProductName, int Quantity, decimal UnitPri
     - the province help line;
   - GroupBox "Payment": `rdoCod` (checked), `rdoGCash`, `rdoCard`, and `lblPaymentNote`;
   - the Orders area: one bordered panel per `OrderQuote`, built in code on load, because the count varies. Each panel has its heading, one row per line (name · "2 × ₱600.00" · line total), then "Item subtotal", "Shipping" and "Order total". The form keeps references to each panel's two money labels;
-  - "Checkout total" in Heading, with the help line while no province is picked.
+  - "Checkout total" in Heading, with the help line while no province is picked. It sits in a strip docked above the footer, outside the scrolling area, so the amount stays in view beside [Place Order] however many Orders there are (UI review).
 - **Footer:** [Back to cart] (`CancelButton`, `DialogResult.Cancel`) · `lblPlaceOrderNote` · **[Place Order]** (primary, `AcceptButton`). `ActiveControl = txtAddress`. Enter inside the multi-line address types a new line (ui-guidelines 12).
 - **Input:** it takes the Buyer, the config and the cart lines from CartForm's fresh `Reload` (US04-S5 Data: "the same load as US04-D1").
 - **Events:**

@@ -30,7 +30,7 @@ Under the payment choice a note SHALL read "Pay the courier when it arrives. The
 - **THEN** the note reads "A simulated confirmation opens when you place the order. No real money moves."
 
 ### Requirement: Checkout shows one Order per Brand
-Checkout SHALL show one block per Brand in the cart, in the cart's brand order, headed "Order <i> of <n> — <brand name>". Each block SHALL list its items and show "Item subtotal", "Shipping" and "Order total". Under the blocks it SHALL show the "Checkout total" (FR-18).
+Checkout SHALL show one block per Brand in the cart, in the cart's brand order, headed "Order <i> of <n> — <brand name>". Each block SHALL list its items and show "Item subtotal", "Shipping" and "Order total". Under the blocks it SHALL show the "Checkout total", which SHALL stay in view above [Place Order] while the blocks scroll (FR-18).
 
 #### Scenario: Two brands, two Orders
 - **GIVEN** the cart holds 1 × ₱1,200.00 from Habi Co. and 1 × ₱1,430.00 from Luntian, added in that order

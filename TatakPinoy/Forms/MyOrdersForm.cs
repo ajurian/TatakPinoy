@@ -20,6 +20,9 @@ public partial class MyOrdersForm : Form
     private readonly OrderStatusService _service;
     private readonly int? _selectOrderId;
 
+    // The items grid fits its rows up to this many, so the status history below keeps the rest of the height.
+    private const int MaxItemRows = 3;
+
     /// <param name="selectOrderId">The Order to select on open (US04-X1: the first new Order); otherwise the top row.</param>
     public MyOrdersForm(User buyer, AppConfig config, int? selectOrderId = null)
     {
@@ -141,6 +144,7 @@ public partial class MyOrdersForm : Form
         {
             Theme.ShowStatus(lblStatus, InputChecks.OrdersLoadFailed, failed: true);
         }
+        Theme.FitGridToRows(dgvItems, MaxItemRows);
         dgvItems.ClearSelection();
         dgvHistory.ClearSelection();
 
