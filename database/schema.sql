@@ -69,6 +69,10 @@ CREATE TABLE CartItems (
 );
 GO
 
+-- One cart line per product per Buyer. It also keeps the range locks of Add and Checkout to one Buyer's keys.
+CREATE UNIQUE INDEX UQ_CartItems_Buyer_Product ON CartItems (BuyerUserId, ProductId);
+GO
+
 CREATE TABLE Orders (
     OrderId        INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
     BuyerUserId    INT            NOT NULL CONSTRAINT FK_Orders_Users REFERENCES Users (UserId),

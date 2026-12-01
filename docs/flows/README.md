@@ -37,6 +37,7 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Seller | BrandProfileForm | Brand tab (opens by default) → [Set up my brand] or [Edit brand] | 1 |
 | Seller | Products tab | Products tab | 1 |
 | Seller | ProductEditForm | Products tab → [Add Product] or [Edit product] | 2 |
+| Seller | Orders tab, the selected order and its next-status button | Orders tab (top row selected) | 1 |
 | Seller | Reviews tab, reply box | Reviews tab → review row → [Reply] | 3 |
 | Admin | Brand detail with proof and owner-ID images | Pending brands tab (opens by default) → brand row | 1 |
 | Buyer | ProductDetailForm (with QR) | Product card | 1 |

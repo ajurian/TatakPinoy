@@ -16,6 +16,9 @@ public static class OrderStatusRules
 
     public static bool Allows(OrderStatus current, OrderAction action) => Next(current, action) is not null;
 
+    /// <summary>Completed and Cancelled are final: no action leaves them, so My Orders hides its order buttons.</summary>
+    public static bool IsFinal(OrderStatus status) => status is OrderStatus.Completed or OrderStatus.Cancelled;
+
     /// <summary>Applies an allowed change. Throws <see cref="InvalidOperationException"/> when <see cref="Allows"/> is false.</summary>
     public static OrderChange Apply(OrderStatus current, OrderAction action, PaymentMethod method, PaymentStatus payment)
     {

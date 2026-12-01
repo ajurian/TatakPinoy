@@ -467,10 +467,18 @@ public static class SeedBuilder
 
         public void CartItems(CsvTable table)
         {
+            // UQ_CartItems_Buyer_Product: one line per product per Buyer, so a duplicate fails here, not in sqlcmd.
+            var seen = new HashSet<(int, int)>();
             foreach (var row in table.Rows)
             {
                 var buyer = UserRef(row, "BuyerEmail", Role.Buyer);
                 var product = ProductRef(row, "ProductKey");
+                if (buyer is not null && product is not null && !seen.Add((buyer.UserId, product.ProductId)))
+                {
+                    Error(row, "ProductKey",
+                        $"{row["BuyerEmail"]} already has {row["ProductKey"]} on an earlier row; a Buyer's cart holds one line per product.");
+                    continue;
+                }
                 Data.CartItems.Add(new CartItem
                 {
                     CartItemId = Data.CartItems.Count + 1,

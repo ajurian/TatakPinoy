@@ -49,6 +49,7 @@ partial class CartForm
         flowFooter = new FlowLayoutPanel();
         btnContinue = new Button();
         btnRemove = new Button();
+        btnCheckout = new Button();
         layoutMain.SuspendLayout();
         pnlGrid.SuspendLayout();
         layoutEmpty.SuspendLayout();
@@ -193,7 +194,6 @@ partial class CartForm
         flowUnder.Controls.Add(lblQtyError);
         flowUnder.Controls.Add(lblItems);
         flowUnder.Controls.Add(lblShipping);
-        flowUnder.Controls.Add(lblBlockedNote);
         flowUnder.Controls.Add(lblStatus);
         flowUnder.Dock = DockStyle.Fill;
         flowUnder.FlowDirection = FlowDirection.TopDown;
@@ -226,9 +226,10 @@ partial class CartForm
         //
         // lblBlockedNote
         //
+        lblBlockedNote.Anchor = AnchorStyles.Right;
         lblBlockedNote.AutoSize = true;
-        lblBlockedNote.Margin = new Padding(0, 0, 0, 4);
-        lblBlockedNote.MaximumSize = new Size(900, 0);
+        lblBlockedNote.Margin = new Padding(8, 0, 0, 0);
+        lblBlockedNote.MaximumSize = new Size(400, 0);
         lblBlockedNote.Name = "lblBlockedNote";
         lblBlockedNote.UseMnemonic = false;
         //
@@ -242,6 +243,8 @@ partial class CartForm
         // flowFooter
         //
         flowFooter.AutoSize = true;
+        flowFooter.Controls.Add(btnCheckout);
+        flowFooter.Controls.Add(lblBlockedNote);
         flowFooter.Controls.Add(btnContinue);
         flowFooter.Controls.Add(btnRemove);
         flowFooter.Dock = DockStyle.Bottom;
@@ -249,9 +252,11 @@ partial class CartForm
         flowFooter.Name = "flowFooter";
         flowFooter.Padding = new Padding(16);
         flowFooter.TabIndex = 1;
+        flowFooter.WrapContents = false;
         //
         // btnContinue
         //
+        btnContinue.Anchor = AnchorStyles.Right;
         btnContinue.DialogResult = DialogResult.Cancel;
         btnContinue.Margin = new Padding(8, 0, 0, 0);
         btnContinue.Name = "btnContinue";
@@ -260,16 +265,27 @@ partial class CartForm
         //
         // btnRemove
         //
+        btnRemove.Anchor = AnchorStyles.Right;
         btnRemove.Margin = new Padding(0);
         btnRemove.Name = "btnRemove";
         btnRemove.TabIndex = 0;
         btnRemove.Text = "Remove";
         btnRemove.Click += btnRemove_Click;
         //
+        // btnCheckout
+        //
+        btnCheckout.Anchor = AnchorStyles.Right;
+        btnCheckout.Margin = new Padding(8, 0, 0, 0);
+        btnCheckout.Name = "btnCheckout";
+        btnCheckout.TabIndex = 2;
+        btnCheckout.Text = "Checkout";
+        btnCheckout.Click += btnCheckout_Click;
+        //
         // CartForm
         //
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
+        AcceptButton = btnCheckout;
         CancelButton = btnContinue;
         ClientSize = new Size(960, 600);
         Controls.Add(layoutMain);
@@ -319,4 +335,5 @@ partial class CartForm
     private FlowLayoutPanel flowFooter;
     private Button btnContinue;
     private Button btnRemove;
+    private Button btnCheckout;
 }

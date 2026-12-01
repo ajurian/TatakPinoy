@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
@@ -58,6 +59,23 @@ internal static class ProductTestData
         command.Parameters.AddWithValue("@suspended", suspended);
         command.Parameters.AddWithValue("@created", createdAt ?? Created);
         return (int)command.ExecuteScalar();
+    }
+
+    /// <summary>A new Buyer account; returns the UserId.</summary>
+    public static int NewBuyer(string connectionString, string fullName = "Ana Reyes") =>
+        new UserRepository(connectionString).Insert(fullName, $"buyer-{Guid.NewGuid():N}@example.com",
+            "09171230002", Role.Buyer,
+            new HashedPassword(RandomNumberGenerator.GetBytes(32), RandomNumberGenerator.GetBytes(16)),
+            Created)!.Value;
+
+    public static T Scalar<T>(string connectionString, string sql, params (string Name, object Value)[] parameters)
+    {
+        using var connection = new SqlConnection(connectionString);
+        connection.Open();
+        using var command = new SqlCommand(sql, connection);
+        foreach (var (name, value) in parameters)
+            command.Parameters.AddWithValue(name, value);
+        return (T)command.ExecuteScalar();
     }
 
     public static void Execute(string connectionString, string sql, params (string Name, object Value)[] parameters)

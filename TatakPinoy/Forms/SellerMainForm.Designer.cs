@@ -30,7 +30,7 @@ partial class SellerMainForm
         tabProducts = new TabPage();
         productsTab = new ProductsTab();
         tabOrders = new TabPage();
-        lblOrdersSoon = new Label();
+        ordersTab = new OrdersTab();
         tabReviews = new TabPage();
         lblReviewsSoon = new Label();
         tabDashboard = new TabPage();
@@ -89,21 +89,18 @@ partial class SellerMainForm
         //
         // tabOrders
         //
-        tabOrders.Controls.Add(lblOrdersSoon);
+        tabOrders.Controls.Add(ordersTab);
         tabOrders.Name = "tabOrders";
         tabOrders.Padding = new Padding(24);
         tabOrders.TabIndex = 2;
         tabOrders.Text = "Orders";
         tabOrders.UseVisualStyleBackColor = true;
         //
-        // lblOrdersSoon
+        // ordersTab
         //
-        lblOrdersSoon.AutoSize = true;
-        lblOrdersSoon.Location = new Point(24, 24);
-        lblOrdersSoon.Margin = new Padding(0);
-        lblOrdersSoon.Name = "lblOrdersSoon";
-        lblOrdersSoon.TabIndex = 0;
-        lblOrdersSoon.Text = "Coming in a later update.";
+        ordersTab.Dock = DockStyle.Fill;
+        ordersTab.Name = "ordersTab";
+        ordersTab.TabIndex = 0;
         //
         // tabReviews
         //
@@ -169,7 +166,7 @@ partial class SellerMainForm
     private TabPage tabProducts;
     private ProductsTab productsTab;
     private TabPage tabOrders;
-    private Label lblOrdersSoon;
+    private OrdersTab ordersTab;
     private TabPage tabReviews;
     private Label lblReviewsSoon;
     private TabPage tabDashboard;

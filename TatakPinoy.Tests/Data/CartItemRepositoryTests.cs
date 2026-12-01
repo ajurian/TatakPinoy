@@ -293,4 +293,45 @@ public sealed class CartItemRepositoryTests(DatabaseFixture db)
         Assert.False(_cart.Remove(NewBuyer(), id));
         Assert.Equal([(product, 1)], Rows(owner));
     }
+
+    // --- Checkout: inside the coordinator's transaction ---
+
+    [Fact]
+    public void ListForBuyer_in_a_transaction_returns_the_same_lines()
+    {
+        var buyer = NewBuyer();
+        var brand = NewBrand(db.ConnectionString);
+        _cart.Add(buyer, NewListedProduct(brandId: brand, name: "Inabel Throw"), 2);
+        _cart.Add(buyer, NewListedProduct(name: "Coco Bowl"), 1);
+        InsertRow(buyer, NewProduct(db.ConnectionString, brand, Draft, hidden: true), 1);
+
+        using var connection = db.Open();
+        using var transaction = connection.BeginTransaction();
+        var locked = CartItemRepository.ListForBuyer(connection, transaction, buyer);
+        transaction.Commit();
+
+        Assert.Equal(_cart.ListForBuyer(buyer), locked);
+        Assert.Equal(3, locked.Count);
+    }
+
+    [Fact]
+    public void ClearForBuyer_deletes_only_that_buyers_lines()
+    {
+        var buyer = NewBuyer();
+        var other = NewBuyer();
+        var product = NewListedProduct();
+        _cart.Add(buyer, product, 1);
+        _cart.Add(buyer, NewListedProduct(), 1);
+        _cart.Add(other, product, 1);
+
+        using (var connection = db.Open())
+        {
+            using var transaction = connection.BeginTransaction();
+            CartItemRepository.ClearForBuyer(connection, transaction, buyer);
+            transaction.Commit();
+        }
+
+        Assert.Empty(Rows(buyer));
+        Assert.Equal([(product, 1)], Rows(other));
+    }
 }

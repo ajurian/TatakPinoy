@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
 using TatakPinoy.Rules;
@@ -516,5 +517,89 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
             Assert.True(watch.ElapsedMilliseconds < 1000, $"{watch.ElapsedMilliseconds} ms for {filter}");
         }
         Assert.Equal(100, Search(token).Count);
+    }
+
+    // --- Checkout and Cancel: inside the coordinator's transaction ---
+
+    private T InTransaction<T>(Func<SqlConnection, SqlTransaction, T> work)
+    {
+        using var connection = db.Open();
+        using var transaction = connection.BeginTransaction();
+        var result = work(connection, transaction);
+        transaction.Commit();
+        return result;
+    }
+
+    [Fact]
+    public void TakeStock_lowers_the_stock_when_enough_remains()
+    {
+        var product = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString), Draft with { Stock = 5 });
+
+        Assert.True(InTransaction((c, t) => ProductRepository.TakeStock(c, t, product, 3)));
+        Assert.Equal(2, _products.StockOf(product));
+    }
+
+    [Fact]
+    public void TakeStock_returns_false_and_changes_nothing_when_short()
+    {
+        var product = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString), Draft with { Stock = 3 });
+
+        Assert.False(InTransaction((c, t) => ProductRepository.TakeStock(c, t, product, 5)));
+        Assert.Equal(3, _products.StockOf(product));
+    }
+
+    [Fact]
+    public void StockOf_in_a_transaction_reads_the_stock()
+    {
+        var product = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString), Draft with { Stock = 7 });
+
+        Assert.Equal(7, InTransaction((c, t) => ProductRepository.StockOf(c, t, product)));
+    }
+
+    [Fact]
+    public void ReturnStock_adds_each_items_quantity_back_even_for_a_hidden_product()
+    {
+        var brand = NewBrand(db.ConnectionString);
+        var shown = NewProduct(db.ConnectionString, brand, Draft with { Stock = 5 });
+        var hidden = NewProduct(db.ConnectionString, brand, Draft with { Stock = 0 }, hidden: true);
+        var order = InTransaction((c, t) =>
+        {
+            var id = OrderRepository.Insert(c, t, new Order
+            {
+                BuyerUserId = NewBuyer(db.ConnectionString), BrandId = brand, ShipAddress = "1 Road",
+                ShipProvince = "Benguet", PaymentMethod = PaymentMethod.COD, PaymentStatus = PaymentStatus.Unpaid,
+                Status = OrderStatus.Placed, Subtotal = 100m, ShippingFee = 60m, PlatformFee = 5m, Total = 160m,
+                PlacedAt = Created,
+            });
+            OrderItemRepository.Insert(c, t, id, shown, 2, 50m);
+            OrderItemRepository.Insert(c, t, id, hidden, 1, 50m);
+            return id;
+        });
+
+        InTransaction((c, t) => { ProductRepository.ReturnStock(c, t, order); return 0; });
+
+        Assert.Equal(7, _products.StockOf(shown));
+        Assert.Equal(1, _products.StockOf(hidden));
+    }
+
+    [Fact]
+    public void LockForCart_holds_the_carts_products_until_commit()
+    {
+        var buyer = NewBuyer(db.ConnectionString);
+        var product = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString));
+        Execute(db.ConnectionString, "INSERT INTO CartItems (BuyerUserId, ProductId, Quantity) VALUES (@b, @p, 1)",
+            ("@b", buyer), ("@p", product));
+
+        using var connection = db.Open();
+        using var transaction = connection.BeginTransaction();
+        ProductRepository.LockForCart(connection, transaction, buyer);
+
+        using var other = db.Open();
+        using var wait = new SqlCommand(
+            "SET LOCK_TIMEOUT 200; SELECT Stock FROM Products WITH (UPDLOCK) WHERE ProductId = @p", other);
+        wait.Parameters.AddWithValue("@p", product);
+        var ex = Assert.Throws<SqlException>(() => wait.ExecuteScalar());
+        Assert.Equal(1222, ex.Number);  // Lock request time out period exceeded
+        transaction.Rollback();
     }
 }

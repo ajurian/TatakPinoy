@@ -331,6 +331,8 @@ Payment status: GCash and Card are Paid at Checkout, and COD becomes Paid at Del
 - Change 4 (`add-qr-and-cart`) builds US04-E1 to US04-P1 without [Checkout]: the red note sits under the totals, and nothing is disabled yet. [Checkout], its disabled state in US04-S4 and US04-S5 onward land in change 5 (`add-checkout-and-orders`).
 - US04-P2: `CheckoutQuote.For` (`FeeCalculator.ForOrder`, plus `ShippingZoneCalculator.FeeFor` from change 8).
 - US04-P3: `CheckoutService.PlaceOrder`, which calls `OrderStatusRules.Placed`.
+- US04-P3 lock order (change 5): `PlaceOrder` locks the cart's Products rows first, then reads the Buyer's CartItems with `UPDLOCK, HOLDLOCK`, the same order as `CartItemRepository.Add`, so Checkout and a concurrent Add can't deadlock. The unique index on `CartItems (BuyerUserId, ProductId)` keeps those range locks to the one Buyer (ADR-0006, 2026-12-01 change 5 note).
+- US04-O3 (change 5): when the stock left is 0, `Short` reads "<name> is out of stock. Remove it from your cart and try again." in place of "Only 0 of <name> are left." It mirrors the cart's own out-of-stock sentence.
 - The province dropdown and `ShippingZoneCalculator` read the same `Regions` list (85 entries, `docs/research/psgc-province-to-region.md`). The dropdown sorts it A–Z for display; the research table's region order is only for the code.
 
 ## Open questions

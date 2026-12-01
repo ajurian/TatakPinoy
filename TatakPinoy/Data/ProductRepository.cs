@@ -236,6 +236,63 @@ public sealed class ProductRepository(string connectionString)
         return command.ExecuteNonQuery() == 1;
     }
 
+    // --- Checkout and Cancel: inside the coordinator's transaction (ADR-0002) ---
+
+    /// <summary>
+    /// Locks every product in the Buyer's cart, in ProductId order, until the transaction ends. Checkout takes
+    /// these before it reads the cart, the same order as CartItemRepository.Add, so the two can't deadlock.
+    /// </summary>
+    public static void LockForCart(SqlConnection connection, SqlTransaction transaction, int buyerUserId)
+    {
+        using var command = new SqlCommand("""
+            SELECT p.ProductId FROM Products p WITH (UPDLOCK, ROWLOCK)
+            WHERE p.ProductId IN (SELECT ProductId FROM CartItems WHERE BuyerUserId = @buyer)
+            ORDER BY p.ProductId
+            """, connection, transaction);
+        command.Parameters.Add("@buyer", SqlDbType.Int).Value = buyerUserId;
+        using var r = command.ExecuteReader();
+        while (r.Read())
+        {
+            // Reading every row takes every lock.
+        }
+    }
+
+    /// <summary>
+    /// The SRS Section 5 guarded statement: takes <paramref name="quantity"/> from the stock only while that many
+    /// remain. Returns false, changing nothing, when they don't.
+    /// </summary>
+    public static bool TakeStock(SqlConnection connection, SqlTransaction transaction, int productId, int quantity)
+    {
+        using var command = new SqlCommand(
+            "UPDATE Products SET Stock = Stock - @qty WHERE ProductId = @id AND Stock >= @qty", connection, transaction);
+        command.Parameters.Add("@qty", SqlDbType.Int).Value = quantity;
+        command.Parameters.Add("@id", SqlDbType.Int).Value = productId;
+        return command.ExecuteNonQuery() == 1;
+    }
+
+    /// <summary>The product's stock as the transaction sees it.</summary>
+    public static int StockOf(SqlConnection connection, SqlTransaction transaction, int productId)
+    {
+        using var command = new SqlCommand("SELECT Stock FROM Products WHERE ProductId = @id", connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = productId;
+        return (int)command.ExecuteScalar();
+    }
+
+    /// <summary>
+    /// Adds each of the Order's item quantities back to its product's stock (FR-11, Cancel). It applies whatever
+    /// the product's flags: stock is a count, and ListedCondition decides visibility separately.
+    /// </summary>
+    public static void ReturnStock(SqlConnection connection, SqlTransaction transaction, int orderId)
+    {
+        using var command = new SqlCommand("""
+            UPDATE p SET Stock = p.Stock + oi.Quantity
+            FROM Products p JOIN OrderItems oi ON oi.ProductId = p.ProductId
+            WHERE oi.OrderId = @order
+            """, connection, transaction);
+        command.Parameters.Add("@order", SqlDbType.Int).Value = orderId;
+        command.ExecuteNonQuery();
+    }
+
     private SqlConnection Open()
     {
         var connection = new SqlConnection(connectionString);

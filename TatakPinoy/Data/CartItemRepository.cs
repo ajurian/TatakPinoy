@@ -35,8 +35,9 @@ public abstract record CartChangeResult
 /// <summary>
 /// Reads and writes CartItems with parameterized SQL (ADR-0002, NFR-04). Every statement is limited to the
 /// given Buyer, so one Buyer never reads or touches another's cart. The stock cap (FR-17) is applied again
-/// here with the stock in the database at the moment of writing; CartRules holds the arithmetic. There is no
-/// unique key on (Buyer, product): Add keeps one line per product inside its transaction (design §6).
+/// here with the stock in the database at the moment of writing; CartRules holds the arithmetic. The unique
+/// index UQ_CartItems_Buyer_Product keeps one line per product per Buyer, and Add raises an existing line
+/// rather than inserting a second one (ADR-0006, 2026-12-01 change 5 note).
 /// </summary>
 public sealed class CartItemRepository(string connectionString)
 {
@@ -44,15 +45,41 @@ public sealed class CartItemRepository(string connectionString)
     public IReadOnlyList<CartLine> ListForBuyer(int buyerUserId)
     {
         using var connection = Open();
-        using var command = new SqlCommand($"""
-            SELECT c.CartItemId, p.ProductId, p.Name, b.BrandId, b.BrandName, b.Region, p.Price, c.Quantity, p.Stock,
-                   CASE WHEN {ProductRepository.ListedCondition} THEN 1 ELSE 0 END AS IsListed
-            FROM CartItems c
-            JOIN Products p ON p.ProductId = c.ProductId
-            JOIN Brands b ON b.BrandId = p.BrandId
-            WHERE c.BuyerUserId = @buyer
-            ORDER BY c.CartItemId
-            """, connection);
+        using var command = new SqlCommand(LinesQuery(""), connection);
+        return ReadLines(command, buyerUserId);
+    }
+
+    /// <summary>
+    /// The same lines inside Checkout's transaction, with the Buyer's CartItems rows locked (UPDLOCK, HOLDLOCK)
+    /// until it ends. Checkout locks the products first (ProductRepository.LockForCart), so the price, stock and
+    /// IsListed read here can't change before commit.
+    /// </summary>
+    public static IReadOnlyList<CartLine> ListForBuyer(SqlConnection connection, SqlTransaction transaction, int buyerUserId)
+    {
+        using var command = new SqlCommand(LinesQuery("WITH (UPDLOCK, HOLDLOCK)"), connection, transaction);
+        return ReadLines(command, buyerUserId);
+    }
+
+    /// <summary>Empties the Buyer's cart inside Checkout's transaction (Section 5 "Placing an order" step 4).</summary>
+    public static void ClearForBuyer(SqlConnection connection, SqlTransaction transaction, int buyerUserId)
+    {
+        using var command = new SqlCommand("DELETE FROM CartItems WHERE BuyerUserId = @buyer", connection, transaction);
+        command.Parameters.Add("@buyer", SqlDbType.Int).Value = buyerUserId;
+        command.ExecuteNonQuery();
+    }
+
+    private static string LinesQuery(string cartHint) => $"""
+        SELECT c.CartItemId, p.ProductId, p.Name, b.BrandId, b.BrandName, b.Region, p.Price, c.Quantity, p.Stock,
+               CASE WHEN {ProductRepository.ListedCondition} THEN 1 ELSE 0 END AS IsListed
+        FROM CartItems c {cartHint}
+        JOIN Products p ON p.ProductId = c.ProductId
+        JOIN Brands b ON b.BrandId = p.BrandId
+        WHERE c.BuyerUserId = @buyer
+        ORDER BY c.CartItemId
+        """;
+
+    private static IReadOnlyList<CartLine> ReadLines(SqlCommand command, int buyerUserId)
+    {
         command.Parameters.Add("@buyer", SqlDbType.Int).Value = buyerUserId;
         using var r = command.ExecuteReader();
         var lines = new List<CartLine>();

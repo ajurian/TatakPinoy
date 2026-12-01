@@ -282,6 +282,17 @@ public class SeedValidationTests
     }
 
     [Fact]
+    public void Second_cart_line_for_one_buyer_and_product_is_rejected()
+    {
+        var error = SingleError(Build(With("cart_items.csv", "buyer@tatakpinoy.test,bago-soap,1",
+            "buyer@tatakpinoy.test,bago-soap,1\nbuyer@tatakpinoy.test,bago-soap,2")), "cart_items.csv", "ProductKey");
+
+        Assert.Equal(3, error.Row);
+        Assert.Contains("buyer@tatakpinoy.test", error.Message);
+        Assert.Contains("bago-soap", error.Message);
+    }
+
+    [Fact]
     public void Missing_file_is_an_error()
     {
         var files = ValidFiles();

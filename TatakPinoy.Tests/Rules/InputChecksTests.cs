@@ -1,3 +1,4 @@
+using TatakPinoy.Models;
 using TatakPinoy.Rules;
 
 namespace TatakPinoy.Tests.Rules;
@@ -238,5 +239,136 @@ public class InputChecksTests
         Assert.Equal("Remove items that are out of stock: Coco Bowl.", InputChecks.RemoveOutOfStock(["Coco Bowl"]));
         Assert.Equal("Lower the quantity of: Piña Barong (only 3 left).",
             InputChecks.LowerQuantity([("Piña Barong", 3)]));
+    }
+
+    // --- Messages: the checkout spec's exact text ---
+
+    [Fact]
+    public void Checkout_form_texts_match_the_spec()
+    {
+        Assert.Equal("Pick a province", InputChecks.ProvincePlaceholder);
+        Assert.Equal("In a city? Pick its province: Baguio → Benguet, Davao City → Davao del Sur. " +
+                     "Every Metro Manila city → Metro Manila.", InputChecks.ProvinceHelp);
+        Assert.Equal("Pay the courier when it arrives. The order stays Unpaid until it is Delivered.", InputChecks.CodNote);
+        Assert.Equal("A simulated confirmation opens when you place the order. No real money moves.",
+            InputChecks.SimulatedPaymentNote);
+        Assert.Equal("Pick a delivery province first.", InputChecks.PickProvinceFirst);
+        Assert.Equal("Pick a delivery province to see shipping and the total.", InputChecks.PickProvinceForTotals);
+        Assert.Equal("Enter the street address.", InputChecks.EnterStreetAddress);
+        Assert.Equal("Order 1 of 2 — Habi Co.", InputChecks.OrderHeading(1, 2, "Habi Co."));
+    }
+
+    [Fact]
+    public void Payment_dialog_texts_match_the_spec()
+    {
+        Assert.Equal("GCash payment (simulated)", InputChecks.PaymentTitle(PaymentMethod.GCash));
+        Assert.Equal("Card payment (simulated)", InputChecks.PaymentTitle(PaymentMethod.Card));
+        Assert.Throws<ArgumentException>(() => InputChecks.PaymentTitle(PaymentMethod.COD));
+        Assert.Equal("Pay ₱2,750.00 to Tatak Pinoy for 2 orders.", InputChecks.PayFor(2750m, 2));
+        Assert.Equal("Pay ₱1,260.00 to Tatak Pinoy for 1 order.", InputChecks.PayFor(1260m, 1));
+        Assert.Equal("This is a demo. No real money moves.", InputChecks.DemoNoMoney);
+    }
+
+    [Fact]
+    public void Orders_placed_texts_match_the_spec()
+    {
+        Assert.Equal("Orders placed", InputChecks.OrdersPlaced);
+        Assert.Equal("Your Checkout made 2 orders:", InputChecks.CheckoutMade(2));
+        Assert.Equal("Your Checkout made 1 order:", InputChecks.CheckoutMade(1));
+        Assert.Equal("Order #1042 — Habi Co. — ₱1,260.00 — Paid",
+            InputChecks.PlacedLine(1042, "Habi Co.", 1260m, PaymentStatus.Paid));
+        Assert.Equal("Order #1043 — Luntian — ₱1,490.00 — Unpaid (pay the courier on delivery)",
+            InputChecks.PlacedLine(1043, "Luntian", 1490m, PaymentStatus.Unpaid));
+        Assert.Equal("Checkout total ₱2,750.00", InputChecks.CheckoutTotalLine(2750m));
+        Assert.Equal("Checkout total —", InputChecks.CheckoutTotalLine(null));
+        Assert.Equal("Each brand ships its own order. Track them in My Orders.", InputChecks.EachBrandShips);
+    }
+
+    [Fact]
+    public void Order_not_placed_texts_match_the_spec()
+    {
+        Assert.Equal("Your order wasn't placed", InputChecks.NotPlaced);
+        Assert.Equal("These items are no longer available: Inabel Throw, Abaca Tote. " +
+                     "Remove them from your cart and try again.",
+            InputChecks.NoLongerAvailable(["Inabel Throw", "Abaca Tote"]));
+        Assert.Equal("Only 3 of Piña Barong are left. Change the quantity and try again.",
+            InputChecks.OnlyLeftAtCheckout(3, "Piña Barong"));
+        Assert.Equal("Coco Bowl is out of stock. Remove it from your cart and try again.",
+            InputChecks.OnlyLeftAtCheckout(0, "Coco Bowl"));
+        Assert.Equal("No payment was taken.", InputChecks.NoPaymentTaken);
+        Assert.Equal("Couldn't place your order. Nothing was saved. Try again.", InputChecks.PlaceOrderFailed);
+    }
+
+    // --- Messages: the order-tracking spec's exact text ---
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, "You can cancel until the brand packs it.")]
+    [InlineData(OrderStatus.Packed, "Confirm received once it's Delivered.")]
+    [InlineData(OrderStatus.Shipped, "Confirm received once it's Delivered.")]
+    [InlineData(OrderStatus.Delivered, "Got everything? Confirm to complete the order and review it.")]
+    [InlineData(OrderStatus.Completed, null)]
+    [InlineData(OrderStatus.Cancelled, null)]
+    public void The_buyer_order_note_follows_the_status(OrderStatus status, string? note)
+    {
+        Assert.Equal(note, InputChecks.BuyerOrderNote(status));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Packed, "Mark as Packed")]
+    [InlineData(OrderStatus.Shipped, "Mark as Shipped")]
+    [InlineData(OrderStatus.Delivered, "Mark as Delivered")]
+    public void The_next_status_button_is_named_for_the_next_step(OrderStatus next, string text)
+    {
+        Assert.Equal(text, InputChecks.MarkAs(next));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed)]
+    [InlineData(OrderStatus.Completed)]
+    [InlineData(OrderStatus.Cancelled)]
+    public void A_seller_never_marks_an_order_as_a_status_they_cannot_reach(OrderStatus next)
+    {
+        Assert.Throws<ArgumentException>(() => InputChecks.MarkAs(next));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Placed, null)]
+    [InlineData(OrderStatus.Packed, null)]
+    [InlineData(OrderStatus.Shipped, null)]
+    [InlineData(OrderStatus.Delivered, "Waiting for the buyer to confirm receipt.")]
+    [InlineData(OrderStatus.Completed, "Order completed.")]
+    [InlineData(OrderStatus.Cancelled, "Order cancelled.")]
+    public void The_seller_wait_note_explains_why_the_order_cannot_advance(OrderStatus status, string? note)
+    {
+        Assert.Equal(note, InputChecks.SellerWaitNote(status));
+    }
+
+    [Fact]
+    public void Order_list_and_status_line_texts_match_the_spec()
+    {
+        Assert.Equal("You haven't placed any orders yet.", InputChecks.NoOrdersYet);
+        Assert.Equal("No orders yet.", InputChecks.SellerNoOrders);
+        Assert.Equal("Orders for your products show here.", InputChecks.SellerNoOrdersHelp);
+        Assert.Equal("Next status", InputChecks.NextStatusIdle);
+        Assert.Equal("This order is now Packed.", InputChecks.OrderNowIs(OrderStatus.Packed));
+        Assert.Equal("This order is now Cancelled.", InputChecks.OrderNowIs(OrderStatus.Cancelled));
+        Assert.Equal("Order #1042 cancelled.", InputChecks.OrderCancelled(1042));
+        Assert.Equal("Order #1042 completed.", InputChecks.OrderCompleted(1042));
+        Assert.Equal("Order #1042 marked as Packed.", InputChecks.OrderMarked(1042, OrderStatus.Packed));
+        Assert.Equal("Couldn't load your orders. Try again.", InputChecks.OrdersLoadFailed);
+        Assert.Equal("Couldn't update the order. Try again.", InputChecks.OrderUpdateFailed);
+    }
+
+    [Fact]
+    public void The_cancel_question_matches_the_spec()
+    {
+        Assert.Equal("Cancel order", InputChecks.CancelOrder);
+        Assert.Equal("Keep order", InputChecks.KeepOrder);
+        Assert.Equal("Cancel order #1042 from Habi Co.?", InputChecks.CancelOrderQuestion(1042, "Habi Co."));
+        Assert.Equal("The brand won't ship it, and its items go back on sale. This can't be undone.",
+            InputChecks.CancelOrderDetail(PaymentStatus.Unpaid));
+        Assert.Equal("The brand won't ship it, and its items go back on sale. This can't be undone. " +
+                     "Refunds happen outside the app.",
+            InputChecks.CancelOrderDetail(PaymentStatus.Paid));
     }
 }
