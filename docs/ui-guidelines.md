@@ -491,8 +491,8 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | [Place Order], no province | Pick a delivery province first. | US04-S5 |
 | ReviewForm [Submit] | `lblHint` shows the first failing check | US05-S5 |
 | [Reply], already replied | Already replied *(proposed)* | US05-X2 |
-| [Cancel order] / [Confirm received] | One note line under the order buttons for the selected order. For Delivered: "Got everything? Confirm to complete the order and review it." Other statuses *(proposed)*: Placed "You can cancel until the brand packs it." · Packed, Shipped "Confirm received once it's Delivered." | US05-S2 |
-| Seller's next-status button at Delivered, Completed, Cancelled | *(proposed)* "Waiting for the buyer to confirm receipt." · "Order completed." · "Order cancelled." | FR-22 |
+| [Cancel order] / [Confirm received] | One note line under the order buttons for the selected order. Placed "You can cancel until the brand packs it." · Packed, Shipped "Confirm received once it's Delivered." · Delivered "Got everything? Confirm to complete the order and review it." Completed and Cancelled hide both buttons and the note. | US05-S2 |
+| Seller's next-status button at Delivered, Completed, Cancelled | "Next status", disabled, with Delivered "Waiting for the buyer to confirm receipt." · Completed "Order completed." · Cancelled "Order cancelled." beside it | FR-22 |
 
 Texts marked *proposed* are defaults. The change that builds the screen fixes the final wording in its spec.
 

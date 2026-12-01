@@ -180,7 +180,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 7. The Seller's Orders tab (spec: order-tracking)
 
-- [ ] 7.1 Build `Forms/OrdersTab` (UserControl, design.md §10):
+- [x] 7.1 Build `Forms/OrdersTab` (UserControl, design.md §10):
   - `Initialize(sellerUserId, config)` and `LoadOrders()`;
   - master-detail with Order # · Placed · Buyer · Status · Payment · Order total, and the detail with the buyer's name, ship-to, items, money and history;
   - `btnNextStatus` (primary) named "Mark as …", or "Next status" disabled with `SellerWaitNote` beside it;
@@ -188,7 +188,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - the empty state "No orders yet.".
 
   Host it in SellerMainForm's `tabOrders` in place of `lblOrdersSoon`, loading on `SelectedIndexChanged`. Verify by building.
-- [ ] 7.2 Verify by hand at 125% every `order-tracking` Seller scenario:
+- [x] 7.2 Verify by hand at 125% every `order-tracking` Seller scenario:
   - only the Seller's own Brand's orders show, with the buyer's name and address and no email or phone;
   - "Mark as Packed", "Mark as Shipped" and "Mark as Delivered" walk a COD order to Delivered and Paid, with history rows;
   - the disabled button and its note at Delivered, Completed and Cancelled;
@@ -197,7 +197,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - a Seller with no orders sees "No orders yet.".
 
   Add the Seller Orders tab row (1 click) to the click-budget table in `docs/flows/README.md`. Make the order notes final in ui-guidelines Section 11.2, removing *proposed*. Verify with `git diff docs/`.
-- [ ] 7.3 Make "Out of stock" on ProductDetailForm's stock line TextMuted (design.md §11). Verify by hand that a sold-out product's page shows it in TextMuted and an in-stock one in Text.
+- [x] 7.3 Make "Out of stock" on ProductDetailForm's stock line TextMuted (design.md §11). Verify by hand that a sold-out product's page shows it in TextMuted and an in-stock one in Text.
 
 ## 8. Manual checklist (US-04, US-05 E1 to P1, the Seller's orders)
 

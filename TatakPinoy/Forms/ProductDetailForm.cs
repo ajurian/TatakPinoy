@@ -145,6 +145,8 @@ public partial class ProductDetailForm : Form
     private void ShowStockAndLimit(int stock, int inCart)
     {
         lblStock.Text = Theme.Stock(stock);
+        // ui-guidelines 4.2: "Out of stock" is muted; a count reads in Text.
+        lblStock.ForeColor = stock <= 0 ? Theme.TextMuted : Theme.Text;
         var limit = CartRules.AddLimitFor(stock, inCart);
         numQty.Maximum = Math.Max(1, limit.Max);
         numQty.Value = 1;
