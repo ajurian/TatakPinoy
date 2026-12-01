@@ -77,15 +77,17 @@ public sealed class ImageStoreTests : IDisposable
     }
 
     [Theory]
-    [InlineData("id.bmp")]
+    [InlineData("id.png")]
     [InlineData("id.JPG")]
-    public void Accepts_the_four_image_types_ignoring_case(string name) =>
+    public void Accepts_png_and_jpg_ignoring_case(string name) =>
         Assert.True(File.Exists(_store.Resolve(_store.Save(SourceFile(name), ImageKind.OwnerId))));
 
-    [Fact]
-    public void Non_image_is_refused_and_nothing_is_copied()
+    [Theory]
+    [InlineData("proof.pdf")]
+    [InlineData("proof.bmp")]
+    public void Non_png_or_jpg_is_refused_and_nothing_is_copied(string name)
     {
-        Assert.Throws<ArgumentException>(() => _store.Save(SourceFile("proof.pdf"), ImageKind.Proof));
+        Assert.Throws<ArgumentException>(() => _store.Save(SourceFile(name), ImageKind.Proof));
 
         Assert.False(Directory.Exists(Path.Combine(_appDir, "Images", "proofs"))
                      && Directory.EnumerateFiles(Path.Combine(_appDir, "Images", "proofs")).Any());

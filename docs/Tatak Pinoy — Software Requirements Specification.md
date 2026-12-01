@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.6, revised Nov 29, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.7, revised Dec 1, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -70,10 +70,10 @@ The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before
 | FR-02 | Accounts | Log in and open the main form for the user's role | Must |
 | FR-03 | Accounts | Store passwords hashed, never as plain text | Must |
 | FR-04 | Accounts | Log out from any main form | Must |
-| FR-05 | Verification | Seller submits brand profile: brand name, owner name, province, story, logo, DTI business name no., BIR COR no., proof image, owner-ID image (sample only). Region is filled from the province | Must |
+| FR-05 | Verification | Seller submits brand profile: brand name, owner name, province, story, an optional logo, DTI business name no., BIR COR no., proof image, owner-ID image (sample only). Region is filled from the province | Must |
 | FR-06 | Verification | Brand stays Pending until Admin decides; seller cannot list products until Approved | Must |
 | FR-07 | Verification | Admin views pending brands, opens the proof and owner-ID images, approves or rejects with a reason | Must |
-| FR-08 | Verification | Approved brands show a "Verified Filipino-Owned" badge everywhere they appear | Must |
+| FR-08 | Verification | Approved brands show a "Verified Filipino-Owned" badge on product cards, the product detail page, the brand story page, the seller's Brand tab and the QR origin card. Carts and orders do not show it, since their brand may no longer be Approved | Must |
 | FR-09 | Verification | Rejected seller sees the reason, edits the profile and resubmits. A Pending seller can also edit and resubmit. Editing a verified field of an Approved brand sends it back to Pending (Section 5) | Must |
 | FR-10 | Products | Seller adds, edits and hides products: name, category, price, stock, description, image, materials, origin tag (required) with its province or "Made in" country | Must |
 | FR-11 | Products | Stock drops when an order is placed and returns if cancelled; at 0 the product shows "Out of stock" | Must |
@@ -209,8 +209,8 @@ The checks run in this order. The hint label shows the first check that fails:
 | --- | --- | --- |
 | 1 | Product rating and Delivery rating (1–5) are both chosen | "Rate both the product and the delivery." |
 | 2 | Text is at least 40 characters after trimming spaces | "Write at least 40 characters (N more)." |
-| 3 | No letter repeats 5 or more times in a row ("sobrang gandaaaaa"). Digits and punctuation do not count, so "₱100000" and "....." are allowed | "Avoid stretched words like 'gandaaaaa'." |
-| 4 | Filler check: remove every phrase in the filler list (Appendix A), ignoring capital letters and punctuation. At least 20 characters of other text must remain | "Tell others about the fit, material or quality." |
+| 3 | No letter repeats 5 or more times in a row, ignoring capital letters ("sobrang gandaaaaa", "GandaAaAa"). Digits and punctuation do not count, so "₱100000" and "....." are allowed | "Avoid stretched words like 'gandaaaaa'." |
+| 4 | Filler check: remove every phrase in the filler list (Appendix A), ignoring capital letters and punctuation. At least 20 letters or digits of other text must remain; spaces and punctuation do not count | "Tell others about the fit, material or quality." |
 
 - The filler list holds whole phrases only, never single words. "Maayos packaging" is removed; "maayos ang tahi" (the stitching is neat) is not.
 - The check re-runs whenever the text or either rating changes.
@@ -243,7 +243,7 @@ Check this code in the Tatak Pinoy app for the current status.
 | NFR-01 | Platform | C# Windows Forms on .NET 10 (the current long-term-support release), runs on Windows 10 or 11 |
 | NFR-02 | Data | Microsoft SQL Server (Express edition is enough), managed in SSMS. One create-and-seed SQL script builds the database. A small C# seed generator writes that script from the CSV content files in `seed/`, using the app's own password hashing so seeded accounts can log in. All seeded accounts share one demo password, listed in the README. The app connects through Microsoft.Data.SqlClient with the connection string kept in one config file (a local Express install usually needs `TrustServerCertificate=True`) |
 | NFR-03 | Performance | Catalog search and filters refresh in under 1 second with 100 products |
-| NFR-04 | Security | Passwords hashed with PBKDF2 (`Rfc2898DeriveBytes.Pbkdf2`, SHA-256) and a random per-user salt; SQL uses parameters, never string-joined input |
+| NFR-04 | Security | Passwords hashed with PBKDF2 (`Rfc2898DeriveBytes.Pbkdf2`, SHA-256, 600,000 iterations) into a 32-byte hash with a random 16-byte per-user salt; SQL uses parameters, never string-joined input |
 | NFR-05 | Privacy | Sellers see buyer name and address only; buyer phone numbers and emails stay hidden from sellers. Owner-ID images are samples only and visible only to the Admin |
 | NFR-06 | Validation | Every form checks required fields, number ranges and email format before saving, and shows the error beside the field |
 | NFR-07 | Reliability | Placing an order (stock, orders, items, first status-history row, emptying the cart) saves in one transaction, as in Section 5; on error nothing is saved |
@@ -251,7 +251,7 @@ Check this code in the Tatak Pinoy app for the current status.
 | NFR-09 | Usability | Calm storefront: no autoplay media, no pop-up promos |
 | NFR-10 | Maintainability | Code split into Forms, Models and Data (repository) folders; one class per table |
 | NFR-11 | Demo data | Seeded with 15–20 brands in every status (including Suspended), 60+ products, sample orders in every status (each with a delivery province and its shipping fee, covering all three zones), and sample reviews (each on a Completed order). The seed generator draws placeholder product images and logos, and owner-ID specimens marked "SAMPLE — NOT A REAL ID" |
-| NFR-12 | Data | Uploaded and seeded images are copied into the app's own Images folder and stored as relative paths |
+| NFR-12 | Data | Uploaded and seeded images are PNG or JPG files, copied into the app's own Images folder and stored as relative paths |
 
 ## 7. Key user stories
 
@@ -303,7 +303,7 @@ The app has 13 forms and one calculator panel. This table shows where event-driv
 | SignUpForm | Create Buyer or Seller account | `rdoSeller.CheckedChanged` shows the seller note; `txtEmail.Leave` validates format; `btnSignUp.Click` saves |
 | BuyerMainForm | Catalog grid with filters | `txtSearch.TextChanged`, `cboCategory.SelectedIndexChanged`, `cboRegion.SelectedIndexChanged` ("Brand from"), `chkPhMade` / `chkPhDesigned` / `chkImport.CheckedChanged`, `numMinPrice` / `numMaxPrice.ValueChanged` all re-run one `ApplyFilters()`; product card `Click` opens detail |
 | ProductDetailForm | Product info, reviews, QR | `Load` draws the QR; `numQty.ValueChanged` caps at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` opens the brand page; `btnReport.Click` |
-| BrandStoryForm | Brand story and its products | `Load` fills story and product list |
+| BrandStoryForm | Brand story and its products | `Load` fills story and product list; a brand with no logo shows no logo area |
 | CartForm | Edit cart, see totals | `dgvCart.CellValueChanged` recalculates totals; `btnRemove.Click`; `btnCheckout.Click` |
 | CheckoutForm | Address, delivery province, payment, place order | `cboProvince.SelectedIndexChanged` recalculates each brand order's shipping and the grand total, and enables `btnPlaceOrder`; `rdoGCash.CheckedChanged` / `rdoCod.CheckedChanged` change the payment note; `btnPlaceOrder.Click` runs the order transaction (Section 5) and shows the payment dialog |
 | MyOrdersForm | Buyer order list and history | `dgvOrders.SelectionChanged` shows history; `btnCancel.Click` (Placed only); `btnConfirmReceived.Click`; `btnReview.Click` |
@@ -334,7 +334,8 @@ Nine SQL Server tables hold everything. IDs are INT IDENTITY, money is DECIMAL(1
 
 - Every column with listed values has a CHECK constraint with exactly those values, and C# enums use the same names.
 - `Brands.Region` is filled from `Province` using the map in Appendix A, never typed, so the two cannot disagree.
-- `Brands.StatusReason` holds the reason for the latest rejection, suspension or reinstatement.
+- `Brands.StatusReason` holds the reason for the latest rejection, suspension or reinstatement. It is cleared when the seller submits the brand for verification and when the Admin approves it.
+- `CartItems` is unique on (BuyerUserId, ProductId): a buyer has one cart line per product, and adding the same product again raises its quantity.
 - `Products.MadeIn` holds the province for PH-Made and the country for the other two tags; the country is never the Philippines.
 - `OrderItems.UnitPrice` stores the price at checkout, so later price changes do not alter past orders.
 - `Orders.ShipAddress` holds the street address; `Orders.ShipProvince` is picked from the Appendix A province list, never typed.
@@ -469,6 +470,14 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.7 — Dec 1, 2026.** Brought the SRS in line with the built specs after changes 1–5:
+
+- **Review quality check (Section 5).** Check 3 ignores capital letters. Check 4 counts only letters and digits, so spaces and punctuation cannot pad a review past 20.
+- **Brand profile (FR-05, Section 8).** The logo is optional; a brand with no logo shows no logo area on its story page.
+- **Badge (FR-08).** The places the badge shows are listed. Carts and orders leave it out, since their brand may no longer be Approved.
+- **Data (Section 9).** `StatusReason` is cleared on submission and on approval. CartItems holds one line per product per buyer.
+- **Security and images (NFR-04, NFR-12).** PBKDF2 uses 600,000 iterations, a 32-byte hash and a 16-byte salt. Images are PNG or JPG.
 
 **v1.6 — Nov 29, 2026.** Province list from the PSGC research (Appendix A): 85 entries, adding City of Isabela (IX) and Special Geographic Area (BARMM) beside the 82 provinces and Metro Manila. These two units belong to no province, so a buyer there who picks the surrounding province would get the wrong region. Sulu is in Region IX.
 

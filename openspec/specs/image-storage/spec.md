@@ -29,10 +29,14 @@ Saving an image SHALL return a path relative to the app folder, starting with `I
 - **THEN** it points at the copied file inside the app's Images folder
 
 ### Requirement: Only image files are accepted
-Saving SHALL accept only `.png`, `.jpg`, `.jpeg` and `.bmp` files, and SHALL refuse a missing file.
+Saving SHALL accept only PNG and JPG files (`.png`, `.jpg` and `.jpeg`, ignoring case), and SHALL refuse a missing file (NFR-12).
 
 #### Scenario: Not an image
 - **WHEN** a `.pdf` file is saved as an image
+- **THEN** saving is refused and nothing is copied
+
+#### Scenario: Not PNG or JPG
+- **WHEN** a `.bmp` file is saved as an image
 - **THEN** saving is refused and nothing is copied
 
 ### Requirement: Seeded images ship with the app
