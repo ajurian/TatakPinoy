@@ -81,7 +81,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 4. Checkout screens (spec: checkout, shopping-cart)
 
-- [ ] 4.1 Add [Checkout] to `Forms/CartForm` (design.md §6):
+- [x] 4.1 Add [Checkout] to `Forms/CartForm` (design.md §6):
   - the footer is [Remove] · [Continue shopping] · `lblBlockedNote` (moved from `flowUnder`, max width 400 logical, red) · [Checkout], with `WrapContents = false`;
   - `btnCheckout` is primary and `AcceptButton`;
   - it is enabled only when loaded, not empty and with no `BlockedNote`;
@@ -89,7 +89,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - `OK` stores `PlacedOrders`, raises `CartChanged` and closes. `Retry` and `Cancel` reload.
 
   Keep `ProcessDialogKey` and the `CellValueChanged` checks as they are. Verify by building. The behaviour is checked in 4.3.
-- [ ] 4.2 Build `Forms/CheckoutForm` (1000 × 680, sizable, title "Checkout", design.md §7 and §8):
+- [x] 4.2 Build `Forms/CheckoutForm` (1000 × 680, sizable, title "Checkout", design.md §7 and §8):
   - the "Deliver to" group (`txtAddress` with its error label, `cboProvince` with "Pick a province" then the 85 provinces A–Z, and the help line);
   - the "Payment" group with COD preselected and the note;
   - one Order panel per `OrderQuote`, and the Checkout total with its help line;

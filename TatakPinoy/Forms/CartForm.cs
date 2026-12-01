@@ -10,12 +10,14 @@ namespace TatakPinoy.Forms;
 /// The Buyer's cart (US04-S1 to S4, P1; FR-17): lines grouped by brand with live totals, quantity edits
 /// checked at once and saved, [Remove], and Unavailable or over-stock lines named in a red note (SRS
 /// Section 5 "Product visibility"). Every rule comes from CartRules; the database re-checks the stock when a
-/// quantity is saved. Raises <see cref="CartChanged"/> so the header's [Cart (n)] follows live.
-/// [Checkout] arrives in change 5.
+/// quantity is saved. Raises <see cref="CartChanged"/> so the header's [Cart (n)] follows live. [Checkout]
+/// (US04-S2, S4) is disabled while a line is blocked, re-reads the cart and opens CheckoutForm; when the orders
+/// are placed the cart closes with OK and <see cref="PlacedOrders"/> set.
 /// </summary>
 public partial class CartForm : Form
 {
     private readonly User _buyer;
+    private readonly AppConfig _config;
     private readonly CartItemRepository _cart;
     private CartSummary _summary = new([], 0m, 0, null);
     private bool _loaded;
@@ -27,6 +29,7 @@ public partial class CartForm : Form
     {
         InitializeComponent();
         _buyer = buyer;
+        _config = config;
         _cart = new CartItemRepository(config.ConnectionString);
 
         Theme.StyleSurface(this);
@@ -47,11 +50,15 @@ public partial class CartForm : Form
         Theme.StyleMuted(lblShipping);
         Theme.StyleSecondary(btnRemove);
         Theme.StyleSecondary(btnContinue);
+        Theme.StylePrimary(btnCheckout);
         lblQtyError.Text = lblBlockedNote.Text = lblStatus.Text = "";
     }
 
-    /// <summary>Raised after a quantity change or removal was saved.</summary>
+    /// <summary>Raised after a quantity change or removal was saved, and after Checkout emptied the cart.</summary>
     public event EventHandler? CartChanged;
+
+    /// <summary>The orders Checkout placed, once the cart has closed with OK (US04-X1); otherwise null.</summary>
+    public PlaceOrderResult.Placed? PlacedOrders { get; private set; }
 
     protected override void OnLoad(EventArgs e)
     {
@@ -64,16 +71,17 @@ public partial class CartForm : Form
 
     /// <summary>
     /// US04-D1: reads the cart and shows it, keeping <paramref name="selectItemId"/> (or the selected line)
-    /// selected, else the row at <paramref name="fallbackIndex"/>. A failure keeps the last rows.
+    /// selected, else the row at <paramref name="fallbackIndex"/>. A failure keeps the last rows and returns false.
     /// </summary>
-    private void Reload(int? selectItemId = null, int? fallbackIndex = null)
+    private bool Reload(int? selectItemId = null, int? fallbackIndex = null)
     {
         var keep = selectItemId ?? SelectedLine?.CartItemId;
         var index = fallbackIndex ?? dgvCart.CurrentCell?.RowIndex ?? 0;
+        var read = false;
         try
         {
             _summary = CartRules.Summarize(_cart.ListForBuyer(_buyer.UserId));
-            _loaded = true;
+            _loaded = read = true;
         }
         catch (SqlException)
         {
@@ -82,6 +90,7 @@ public partial class CartForm : Form
                 Theme.ShowStatus(lblStatus, InputChecks.CartLoadFailed, failed: true);
         }
         Bind(keep, index);
+        return read;
     }
 
     // Shows _summary: rows, totals, the note and the quantity error, or the empty state.
@@ -111,7 +120,9 @@ public partial class CartForm : Form
         btnRemove.Visible = !empty;
         // The empty state has one way out: [Browse products], which Esc also triggers.
         btnContinue.Visible = !empty;
+        btnCheckout.Visible = !empty;
         CancelButton = empty ? btnBrowse : btnContinue;
+        AcceptButton = empty ? btnBrowse : btnCheckout;
         if (empty)
         {
             layoutEmpty.BringToFront();
@@ -120,8 +131,13 @@ public partial class CartForm : Form
 
         lblItems.Visible = lblShipping.Visible = _loaded;
         lblItems.Text = $"Items: {Theme.Money(_summary.ItemsTotal)}";
-        lblBlockedNote.Visible = _summary.BlockedNote is not null;
-        Theme.ShowStatus(lblBlockedNote, _summary.BlockedNote ?? "", failed: true);
+        // US04-S4: [Checkout] is disabled while a line is blocked, with the red note naming those lines beside it
+        // (ui-guidelines 11.2: the one disabled reason shown in Error red).
+        Theme.ShowDisabledReason(btnCheckout, lblBlockedNote, _summary.BlockedNote);
+        if (_summary.BlockedNote is { } note)
+            Theme.ShowStatus(lblBlockedNote, note, failed: true);
+        if (!_loaded || _summary.Lines.Count == 0)
+            btnCheckout.Enabled = false;
         Theme.ShowStatus(lblQtyError, _quantityError ?? "", failed: true);
         btnRemove.Enabled = SelectedLine is not null;
     }
@@ -218,6 +234,38 @@ public partial class CartForm : Form
         }
         CartChanged?.Invoke(this, EventArgs.Empty);
         Reload(fallbackIndex: index);
+    }
+
+    // US04-S2 → S5: commit a typed quantity, read the cart again, and open Checkout only if the fresh cart is
+    // still clean. Otherwise the reloaded rows and the note show why, and the cart stays open.
+    private void btnCheckout_Click(object? sender, EventArgs e)
+    {
+        // A new action: an earlier refusal or failure no longer applies. Then the typed quantity, if any, is
+        // committed through dgvCart_CellValueChanged, which sets a fresh error or failure if it is refused.
+        ClearMessages();
+        dgvCart.EndEdit();
+        // lblStatus only ever shows a failure here (a quantity that couldn't be saved, or an unreadable cart).
+        if (!Reload() || _summary.Lines.Count == 0 || _summary.BlockedNote is not null || _quantityError is not null
+            || lblStatus.Text.Length > 0)
+            return;
+
+        DialogResult result;
+        PlaceOrderResult.Placed? placed;
+        using (var checkout = new CheckoutForm(_buyer, _config, _summary.Lines))
+        {
+            result = checkout.ShowDialog(this);
+            placed = checkout.PlacedOrders;
+        }
+        if (result == DialogResult.OK && placed is not null)
+        {
+            PlacedOrders = placed;
+            CartChanged?.Invoke(this, EventArgs.Empty);
+            DialogResult = DialogResult.OK;
+            return;
+        }
+        // Retry ("Your order wasn't placed") or Cancel (Back to cart, Esc, the close box): show the cart as stored.
+        ClearMessages();
+        Reload();
     }
 
     // Any new action clears the last outcome and the last quantity error.
