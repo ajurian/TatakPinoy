@@ -17,7 +17,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 2. Checkout quote (spec: checkout)
 
-- [ ] 2.1 Write `Tests/Rules/CheckoutQuoteTests` first (design.md §1):
+- [x] 2.1 Write `Tests/Rules/CheckoutQuoteTests` first (design.md §1):
   - two brands give two Orders, in the order each brand's first line appears, with lines kept in cart order. The grouping equals `CartRules.Summarize`'s for the same lines;
   - with no province (null, "" and "  "), `Money` and `CheckoutTotal` are null, `ItemSubtotal` is filled, and `CanPlace` is false;
   - with "Benguet", each Order's `Money` has ShippingFee ₱60.00 and OrderTotal = ItemSubtotal + 60. `CheckoutTotal` equals the sum of the Order totals (₱1,260.00 + ₱1,490.00 = ₱2,750.00), and `CanPlace` is true;
@@ -28,7 +28,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
   - `CartItemId` and `Stock` don't affect the result: a line with quantity above its stock is still quoted.
 
   Then add `Rules/CheckoutQuote` and `OrderQuote`. Verify the tests pass.
-- [ ] 2.2 Add `FieldLimits.ShipAddress = 200`, with its case in `Tests/Rules/FieldLimitsTests` against `Orders.ShipAddress NVARCHAR(200)`. Add the Checkout texts in a new `Rules/InputChecks.Checkout.cs` (design.md §12), with exact-text tests written first in `Tests/Rules/InputChecksTests`. Cover each `checkout` spec message, including:
+- [x] 2.2 Add `FieldLimits.ShipAddress = 200`, with its case in `Tests/Rules/FieldLimitsTests` against `Orders.ShipAddress NVARCHAR(200)`. Add the Checkout texts in a new `Rules/InputChecks.Checkout.cs` (design.md §12), with exact-text tests written first in `Tests/Rules/InputChecksTests`. Cover each `checkout` spec message, including:
   - "for 1 order." against "for 2 orders.";
   - "Your Checkout made 1 order:";
   - the COD "— Unpaid (pay the courier on delivery)" line;

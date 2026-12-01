@@ -1,3 +1,4 @@
+using TatakPinoy.Models;
 using TatakPinoy.Rules;
 
 namespace TatakPinoy.Tests.Rules;
@@ -238,5 +239,62 @@ public class InputChecksTests
         Assert.Equal("Remove items that are out of stock: Coco Bowl.", InputChecks.RemoveOutOfStock(["Coco Bowl"]));
         Assert.Equal("Lower the quantity of: Piña Barong (only 3 left).",
             InputChecks.LowerQuantity([("Piña Barong", 3)]));
+    }
+
+    // --- Messages: the checkout spec's exact text ---
+
+    [Fact]
+    public void Checkout_form_texts_match_the_spec()
+    {
+        Assert.Equal("Pick a province", InputChecks.ProvincePlaceholder);
+        Assert.Equal("In a city? Pick its province: Baguio → Benguet, Davao City → Davao del Sur. " +
+                     "Every Metro Manila city → Metro Manila.", InputChecks.ProvinceHelp);
+        Assert.Equal("Pay the courier when it arrives. The order stays Unpaid until it is Delivered.", InputChecks.CodNote);
+        Assert.Equal("A simulated confirmation opens when you place the order. No real money moves.",
+            InputChecks.SimulatedPaymentNote);
+        Assert.Equal("Pick a delivery province first.", InputChecks.PickProvinceFirst);
+        Assert.Equal("Pick a delivery province to see shipping and the total.", InputChecks.PickProvinceForTotals);
+        Assert.Equal("Enter the street address.", InputChecks.EnterStreetAddress);
+        Assert.Equal("Order 1 of 2 — Habi Co.", InputChecks.OrderHeading(1, 2, "Habi Co."));
+    }
+
+    [Fact]
+    public void Payment_dialog_texts_match_the_spec()
+    {
+        Assert.Equal("GCash payment (simulated)", InputChecks.PaymentTitle(PaymentMethod.GCash));
+        Assert.Equal("Card payment (simulated)", InputChecks.PaymentTitle(PaymentMethod.Card));
+        Assert.Throws<ArgumentException>(() => InputChecks.PaymentTitle(PaymentMethod.COD));
+        Assert.Equal("Pay ₱2,750.00 to Tatak Pinoy for 2 orders.", InputChecks.PayFor(2750m, 2));
+        Assert.Equal("Pay ₱1,260.00 to Tatak Pinoy for 1 order.", InputChecks.PayFor(1260m, 1));
+        Assert.Equal("This is a demo. No real money moves.", InputChecks.DemoNoMoney);
+    }
+
+    [Fact]
+    public void Orders_placed_texts_match_the_spec()
+    {
+        Assert.Equal("Orders placed", InputChecks.OrdersPlaced);
+        Assert.Equal("Your Checkout made 2 orders:", InputChecks.CheckoutMade(2));
+        Assert.Equal("Your Checkout made 1 order:", InputChecks.CheckoutMade(1));
+        Assert.Equal("Order #1042 — Habi Co. — ₱1,260.00 — Paid",
+            InputChecks.PlacedLine(1042, "Habi Co.", 1260m, PaymentStatus.Paid));
+        Assert.Equal("Order #1043 — Luntian — ₱1,490.00 — Unpaid (pay the courier on delivery)",
+            InputChecks.PlacedLine(1043, "Luntian", 1490m, PaymentStatus.Unpaid));
+        Assert.Equal("Checkout total ₱2,750.00", InputChecks.CheckoutTotalLine(2750m));
+        Assert.Equal("Each brand ships its own order. Track them in My Orders.", InputChecks.EachBrandShips);
+    }
+
+    [Fact]
+    public void Order_not_placed_texts_match_the_spec()
+    {
+        Assert.Equal("Your order wasn't placed", InputChecks.NotPlaced);
+        Assert.Equal("These items are no longer available: Inabel Throw, Abaca Tote. " +
+                     "Remove them from your cart and try again.",
+            InputChecks.NoLongerAvailable(["Inabel Throw", "Abaca Tote"]));
+        Assert.Equal("Only 3 of Piña Barong are left. Change the quantity and try again.",
+            InputChecks.OnlyLeftAtCheckout(3, "Piña Barong"));
+        Assert.Equal("Coco Bowl is out of stock. Remove it from your cart and try again.",
+            InputChecks.OnlyLeftAtCheckout(0, "Coco Bowl"));
+        Assert.Equal("No payment was taken.", InputChecks.NoPaymentTaken);
+        Assert.Equal("Couldn't place your order. Nothing was saved. Try again.", InputChecks.PlaceOrderFailed);
     }
 }

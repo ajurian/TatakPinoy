@@ -18,6 +18,7 @@ public static class FieldLimits
     public const int Description = 2000;
     public const int Materials = 200;
     public const int MadeIn = 60;
+    public const int ShipAddress = 200;
     public const int PasswordMin = 8;
     public const int PasswordMax = 128;
 }
