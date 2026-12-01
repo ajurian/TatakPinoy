@@ -12,7 +12,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 2. Review rules and texts (spec: review-posting, review-replies)
 
-- [ ] 2.1 Write `Tests/Rules/ReviewRulesTests` first (design.md §1):
+- [x] 2.1 Write `Tests/Rules/ReviewRulesTests` first (design.md §1):
   - `CellFor`: Completed and not reviewed gives `Review`; Completed and reviewed gives `Reviewed`; each of Placed, Packed, Shipped, Delivered and Cancelled gives `None`, whether reviewed or not;
   - `HasEntries`: false for (null, null, "") and (null, null, "   "); true with either rating or any non-blank text;
   - `CheckReply`: "", "   " and "\r\n" give "Write a reply before posting."; "Salamat po!" gives null;
@@ -24,7 +24,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - `BrandReview` has no property containing "Email" or "Phone".
 
   Then add `Rules/ReviewRules.cs` with `ReviewCell` and `BrandReview`. Verify the tests pass.
-- [ ] 2.2 Add the review and reply texts in a new `Rules/InputChecks.Reviews.cs` (design.md §2), with exact-text tests written first in `Tests/Rules/InputChecksTests`. Cover every message in the `review-posting` and `review-replies` specs, including:
+- [x] 2.2 Add the review and reply texts in a new `Rules/InputChecks.Reviews.cs` (design.md §2), with exact-text tests written first in `Tests/Rules/InputChecksTests`. Cover every message in the `review-posting` and `review-replies` specs, including:
   - `ReviewTitle("Inabel Throw")` gives "Review Inabel Throw";
   - `ReviewFrom(1042, "Habi Co.")` gives "From order #1042 — Habi Co.";
   - `ReviewLength(17)` gives "17 characters (40 minimum)", `ReviewLength(1)` gives "1 character (40 minimum)", and `ReviewLength(0)` gives "0 characters (40 minimum)";

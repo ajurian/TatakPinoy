@@ -324,7 +324,7 @@ public partial class ProductDetailForm : Form
                 Font = Theme.BodyBold,
                 Margin = new Padding(D(Theme.Space4), D(Theme.Space2), 0, D(Theme.Space1)),
                 UseMnemonic = false,
-                Text = $"Reply from {brandName}",
+                Text = InputChecks.ReplyFrom(brandName),
             };
             var replyText = new Label
             {

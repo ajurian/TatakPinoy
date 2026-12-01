@@ -371,4 +371,73 @@ public class InputChecksTests
                      "Refunds happen outside the app.",
             InputChecks.CancelOrderDetail(PaymentStatus.Paid));
     }
+
+    // --- Messages: the review-posting spec's exact text ---
+
+    [Fact]
+    public void Review_form_texts_match_the_spec()
+    {
+        Assert.Equal("Review Inabel Throw", InputChecks.ReviewTitle("Inabel Throw"));
+        Assert.Equal("From order #1042 — Habi Co.", InputChecks.ReviewFrom(1042, "Habi Co."));
+        Assert.Equal("Product rating", InputChecks.ProductRatingLabel);
+        Assert.Equal("How good is the product itself?", InputChecks.ProductRatingHelp);
+        Assert.Equal("Delivery rating", InputChecks.DeliveryRatingLabel);
+        Assert.Equal("Delivery and packaging. This doesn't change the product's rating.", InputChecks.DeliveryRatingHelp);
+        Assert.Equal("What's the fit, material or quality like?", InputChecks.ReviewPlaceholder);
+        Assert.Equal("Ready to post.", InputChecks.ReadyToPost);
+        Assert.Equal("Reviews are public and can't be edited or deleted after posting.", InputChecks.ReviewPermanent);
+    }
+
+    [Theory]
+    [InlineData(17, "17 characters (40 minimum)")]
+    [InlineData(1, "1 character (40 minimum)")]
+    [InlineData(0, "0 characters (40 minimum)")]
+    [InlineData(1000, "1000 characters (40 minimum)")]
+    public void The_live_count_names_the_trimmed_length(int length, string expected)
+    {
+        Assert.Equal(expected, InputChecks.ReviewLength(length));
+    }
+
+    [Fact]
+    public void The_discard_question_matches_the_spec()
+    {
+        Assert.Equal("Discard this review?", InputChecks.DiscardReview);
+        Assert.Equal("Keep writing", InputChecks.KeepWriting);
+        Assert.Equal("Discard", InputChecks.Discard);
+    }
+
+    [Fact]
+    public void Review_column_and_post_outcome_texts_match_the_spec()
+    {
+        Assert.Equal("Review", InputChecks.ReviewButton);
+        Assert.Equal("Reviewed", InputChecks.Reviewed);
+        Assert.Equal("Review posted. It's on the product page now.", InputChecks.ReviewPosted);
+        Assert.Equal("You've already reviewed this item from this order.", InputChecks.AlreadyReviewed);
+        Assert.Equal("Couldn't post your review. Try again.", InputChecks.ReviewPostFailed);
+    }
+
+    // --- Messages: the review-replies spec's exact text ---
+
+    [Fact]
+    public void Reviews_tab_texts_match_the_spec()
+    {
+        Assert.Equal("Reply from Habi Co.", InputChecks.ReplyFrom("Habi Co."));
+        Assert.Equal("Only reviews without a reply", InputChecks.OnlyUnanswered);
+        Assert.Equal("No reviews yet.", InputChecks.SellerNoReviews);
+        Assert.Equal("Reviews of your products show here.", InputChecks.SellerNoReviewsHelp);
+        Assert.Equal("Every review has a reply.", InputChecks.EveryReviewReplied);
+        Assert.Equal("Replied", InputChecks.Replied);
+        Assert.Equal("Already replied", InputChecks.AlreadyReplied);
+        Assert.Equal("Couldn't load your reviews. Try again.", InputChecks.ReviewsLoadFailed);
+    }
+
+    [Fact]
+    public void Reply_box_texts_match_the_spec()
+    {
+        Assert.Equal("Replies are public and can't be changed after posting.", InputChecks.ReplyPermanent);
+        Assert.Equal("Write a reply before posting.", InputChecks.WriteAReply);
+        Assert.Equal("Reply posted.", InputChecks.ReplyPosted);
+        Assert.Equal("This review already has a reply.", InputChecks.ReviewAlreadyHasReply);
+        Assert.Equal("Couldn't post your reply. Try again.", InputChecks.ReplyPostFailed);
+    }
 }
