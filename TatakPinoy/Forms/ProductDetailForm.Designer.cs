@@ -47,6 +47,12 @@ partial class ProductDetailForm
         lblMaterials = new Label();
         lblDescription = new Label();
         lblStock = new Label();
+        flowAdd = new FlowLayoutPanel();
+        lblQty = new Label();
+        numQty = new NumericUpDown();
+        btnAddToCart = new Button();
+        lblAddNote = new Label();
+        lblCartStatus = new Label();
         flowReviews = new FlowLayoutPanel();
         lblReviewsHeading = new Label();
         lblAverage = new Label();
@@ -61,6 +67,8 @@ partial class ProductDetailForm
         ((System.ComponentModel.ISupportInitialize)picQr).BeginInit();
         flowFacts.SuspendLayout();
         flowBrand.SuspendLayout();
+        flowAdd.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)numQty).BeginInit();
         flowReviews.SuspendLayout();
         flowFooter.SuspendLayout();
         SuspendLayout();
@@ -193,6 +201,8 @@ partial class ProductDetailForm
         flowFacts.Controls.Add(lblMaterials);
         flowFacts.Controls.Add(lblDescription);
         flowFacts.Controls.Add(lblStock);
+        flowFacts.Controls.Add(flowAdd);
+        flowFacts.Controls.Add(lblCartStatus);
         flowFacts.FlowDirection = FlowDirection.TopDown;
         flowFacts.Margin = new Padding(0, 0, 0, 24);
         flowFacts.Name = "flowFacts";
@@ -266,8 +276,70 @@ partial class ProductDetailForm
         // lblStock
         //
         lblStock.AutoSize = true;
-        lblStock.Margin = new Padding(0);
+        lblStock.Margin = new Padding(0, 0, 0, 8);
         lblStock.Name = "lblStock";
+        //
+        // flowAdd
+        //
+        flowAdd.AutoSize = true;
+        flowAdd.Controls.Add(lblQty);
+        flowAdd.Controls.Add(numQty);
+        flowAdd.Controls.Add(btnAddToCart);
+        flowAdd.Controls.Add(lblAddNote);
+        flowAdd.Margin = new Padding(0, 0, 0, 4);
+        flowAdd.Name = "flowAdd";
+        flowAdd.TabIndex = 1;
+        flowAdd.WrapContents = false;
+        //
+        // lblQty
+        //
+        lblQty.Anchor = AnchorStyles.Left;
+        lblQty.AutoSize = true;
+        lblQty.Margin = new Padding(0, 0, 8, 0);
+        lblQty.Name = "lblQty";
+        lblQty.TabIndex = 0;
+        lblQty.Text = "Quantity";
+        //
+        // numQty
+        //
+        numQty.AccessibleName = "Quantity";
+        numQty.Anchor = AnchorStyles.Left;
+        numQty.Margin = new Padding(0, 0, 8, 0);
+        numQty.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+        numQty.Name = "numQty";
+        numQty.Size = new Size(72, 25);
+        numQty.TabIndex = 1;
+        numQty.TextAlign = HorizontalAlignment.Right;
+        numQty.Value = new decimal(new int[] { 1, 0, 0, 0 });
+        //
+        // btnAddToCart
+        //
+        btnAddToCart.Anchor = AnchorStyles.Left;
+        btnAddToCart.Margin = new Padding(0, 0, 8, 0);
+        btnAddToCart.Name = "btnAddToCart";
+        btnAddToCart.Size = new Size(120, 32);
+        btnAddToCart.TabIndex = 2;
+        btnAddToCart.Text = "Add to cart";
+        btnAddToCart.Click += btnAddToCart_Click;
+        //
+        // lblAddNote
+        //
+        lblAddNote.Anchor = AnchorStyles.Left;
+        lblAddNote.AutoSize = true;
+        lblAddNote.Margin = new Padding(0);
+        lblAddNote.Name = "lblAddNote";
+        lblAddNote.TabIndex = 3;
+        lblAddNote.Visible = false;
+        //
+        // lblCartStatus
+        //
+        lblCartStatus.AutoSize = true;
+        lblCartStatus.Margin = new Padding(0);
+        lblCartStatus.MaximumSize = new Size(620, 0);
+        lblCartStatus.MinimumSize = new Size(0, 24);
+        lblCartStatus.Name = "lblCartStatus";
+        lblCartStatus.TextAlign = ContentAlignment.MiddleLeft;
+        lblCartStatus.UseMnemonic = false;
         //
         // flowReviews
         //
@@ -313,6 +385,7 @@ partial class ProductDetailForm
         //
         // ProductDetailForm
         //
+        AcceptButton = btnAddToCart;
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         CancelButton = btnClose;
@@ -339,6 +412,9 @@ partial class ProductDetailForm
         flowFacts.PerformLayout();
         flowBrand.ResumeLayout(false);
         flowBrand.PerformLayout();
+        flowAdd.ResumeLayout(false);
+        flowAdd.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)numQty).EndInit();
         flowReviews.ResumeLayout(false);
         flowReviews.PerformLayout();
         flowFooter.ResumeLayout(false);
@@ -372,6 +448,12 @@ partial class ProductDetailForm
     private Label lblMaterials;
     private Label lblDescription;
     private Label lblStock;
+    private FlowLayoutPanel flowAdd;
+    private Label lblQty;
+    private NumericUpDown numQty;
+    private Button btnAddToCart;
+    private Label lblAddNote;
+    private Label lblCartStatus;
     private FlowLayoutPanel flowReviews;
     private Label lblReviewsHeading;
     private Label lblAverage;

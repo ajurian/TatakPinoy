@@ -97,8 +97,8 @@ Rule classes and the repository are built test-first (`mattpocock-skills:tdd`): 
 
 ## 3. Add to cart and the header count (spec: shopping-cart)
 
-- [ ] 3.1 Add `MainForm.AddHeaderButton(Button)`, which styles the button and inserts it left of [Log out] (design.md §9). On BuyerMainForm add `btnCart` ("Cart (n)", AccessibleName "Cart, n items") and `RefreshCartCount()` from `CartItemRepository.CountFor`, run on `Load`. Verify by hand: each seeded Buyer's count equals the sum of their `cart_items.csv` quantities, the button sits between the name and [Log out], and Narrator reads "Cart, 3 items".
-- [ ] 3.2 Add Add to cart to `Forms/ProductDetailForm` (design.md §8, US03-S3, P2):
+- [x] 3.1 Add `MainForm.AddHeaderButton(Button)`, which styles the button and inserts it left of [Log out] (design.md §9). On BuyerMainForm add `btnCart` ("Cart (n)", AccessibleName "Cart, n items") and `RefreshCartCount()` from `CartItemRepository.CountFor`, run on `Load`. Verify by hand: each seeded Buyer's count equals the sum of their `cart_items.csv` quantities, the button sits between the name and [Log out], and Narrator reads "Cart, 3 items".
+- [x] 3.2 Add Add to cart to `Forms/ProductDetailForm` (design.md §8, US03-S3, P2):
   - the constructor takes the Buyer, and BuyerMainForm passes it;
   - `numQty`, [Add to cart] (`AcceptButton`), the disabled note and the status line sit under the stock line;
   - `AddLimitFor` is applied on every `ShowProduct`;

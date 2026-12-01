@@ -9,15 +9,19 @@ namespace TatakPinoy.Forms;
 /// <summary>
 /// The Buyer's main form: the catalog (US03-S1, S2; FR-12 to FR-14). Every filter event calls one
 /// ApplyFilters(), which runs one query and shows cached cards in the returned order (ui-guidelines
-/// Section 9.2, NFR-03). Change 4 adds [Cart (n)] and [My Orders] to the header.
+/// Section 9.2, NFR-03). The header's [Cart (n)] shows the cart's total quantity and opens the cart
+/// (ui-guidelines Section 7.1). Change 5 adds [My Orders].
 /// </summary>
 public partial class BuyerMainForm : MainForm
 {
     private const string AllCategories = "All categories";
     private const string AnyRegion = "Any region";
 
+    private readonly User _user;
     private readonly AppConfig _config;
     private readonly ProductRepository _products;
+    private readonly CartItemRepository _cart;
+    private readonly Button btnCart = new() { Name = "btnCart", Text = "Cart" };
     private readonly ReviewRepository _reviews;
     private readonly ImageStore _images;
     private readonly Dictionary<int, ProductCard> _cards = [];
@@ -31,8 +35,11 @@ public partial class BuyerMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy", user);
+        AddHeaderButton(btnCart);
+        _user = user;
         _config = config;
         _products = new ProductRepository(config.ConnectionString);
+        _cart = new CartItemRepository(config.ConnectionString);
         _reviews = new ReviewRepository(config.ConnectionString);
         _images = new ImageStore(AppContext.BaseDirectory);
 
@@ -66,9 +73,29 @@ public partial class BuyerMainForm : MainForm
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        RefreshCartCount();
         LoadRatings();
         ApplyFilters();
         txtSearch.Focus();
+    }
+
+    /// <summary>
+    /// [Cart (n)]: the total quantity of every line, read again whenever the cart may have changed. A failed
+    /// read keeps the last count; the catalog's own status line stays the place for failures.
+    /// </summary>
+    private void RefreshCartCount()
+    {
+        int count;
+        try
+        {
+            count = _cart.CountFor(_user.UserId);
+        }
+        catch (SqlException)
+        {
+            return;
+        }
+        btnCart.Text = $"Cart ({count})";
+        btnCart.AccessibleName = $"Cart, {Theme.Count(count, "item", "items")}";
     }
 
     /// <summary>
@@ -198,8 +225,12 @@ public partial class BuyerMainForm : MainForm
             return;
         var index = flowCards.Controls.IndexOf(card);
         bool catalogChanged;
-        using (var form = new ProductDetailForm(item.ProductId, _config))
+        using (var form = new ProductDetailForm(item.ProductId, _user, _config))
+        {
+            form.CartChanged += (_, _) => RefreshCartCount();
             catalogChanged = form.ShowDialog(this) == DialogResult.Abort || form.ProductLeftCatalog;
+        }
+        RefreshCartCount();
         if (!catalogChanged)
             return;
 

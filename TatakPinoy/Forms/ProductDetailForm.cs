@@ -8,7 +8,8 @@ namespace TatakPinoy.Forms;
 /// <summary>
 /// The product page (US03-S3, FR-16, FR-11): the product's facts, the brand link with the badge, the
 /// Origin and stock lines, and every review newest first with its Seller reply. Under the image, the QR
-/// panel carries the origin card (US06-S1, FR-32). Closes with Abort when the product left the catalog, so
+/// panel carries the origin card (US06-S1, FR-32). [Add to cart] adds within the stock left (US03-P2,
+/// FR-17) and raises <see cref="CartChanged"/>. Closes with Abort when the product left the catalog, so
 /// BuyerMainForm refreshes.
 /// </summary>
 public partial class ProductDetailForm : Form
@@ -18,6 +19,8 @@ public partial class ProductDetailForm : Form
     private readonly ProductRepository _products;
     private readonly ReviewRepository _reviews;
     private readonly BrandRepository _brands;
+    private readonly CartItemRepository _cart;
+    private readonly User _buyer;
     private readonly ImageStore _images;
     private readonly AppConfig _config;
     private readonly BadgeLabel badge = Theme.CreateBadge();
@@ -25,14 +28,16 @@ public partial class ProductDetailForm : Form
     private int _productId;
     private ProductPage? _page;
 
-    public ProductDetailForm(int productId, AppConfig config)
+    public ProductDetailForm(int productId, User buyer, AppConfig config)
     {
         InitializeComponent();
         _productId = productId;
+        _buyer = buyer;
         _config = config;
         _products = new ProductRepository(config.ConnectionString);
         _reviews = new ReviewRepository(config.ConnectionString);
         _brands = new BrandRepository(config.ConnectionString);
+        _cart = new CartItemRepository(config.ConnectionString);
         _images = new ImageStore(AppContext.BaseDirectory);
 
         Theme.StyleSurface(this);
@@ -57,8 +62,12 @@ public partial class ProductDetailForm : Form
         lblQrUnavailable.Text = InputChecks.QrUnavailable;
         Theme.StyleMuted(lblQrUnavailable);
         Theme.StylePage(lblQrUnavailable);
+        Theme.StylePrimary(btnAddToCart);
         Theme.StyleSecondary(btnClose);
     }
+
+    /// <summary>Raised after an add changed the cart, so BuyerMainForm updates [Cart (n)] while this page stays open.</summary>
+    public event EventHandler? CartChanged;
 
     /// <summary>The product the page shows now; a card on the brand page can switch it.</summary>
     public int ProductId => _productId;
@@ -88,10 +97,12 @@ public partial class ProductDetailForm : Form
     {
         ProductPage? page;
         IReadOnlyList<ProductReview> reviews;
+        int inCart;
         try
         {
             page = _products.FindListed(productId);
             reviews = page is null ? [] : _reviews.ListForProduct(productId);
+            inCart = page is null ? 0 : _cart.QuantityOf(_buyer.UserId, productId);
         }
         catch (SqlException)
         {
@@ -118,7 +129,8 @@ public partial class ProductDetailForm : Form
         lblOrigin.Text = "Origin: " + ProductRules.OriginLine(item.OriginTag, item.MadeIn);
         lblMaterials.Text = "Materials: " + page.Materials;
         lblDescription.Text = page.Description;
-        lblStock.Text = Theme.Stock(item.Stock);
+        ShowStockAndLimit(item.Stock, inCart);
+        lblCartStatus.Text = "";
         picImage.AccessibleName = item.Name;
         ImageFiles.ShowIn(picImage, lblImageMissing, _images.Resolve(item.ImagePath));
         ShowOriginCard(page);
@@ -126,6 +138,67 @@ public partial class ProductDetailForm : Form
         ShowReviews(item.BrandName, reviews);
         pnlContent.AutoScrollPosition = Point.Empty;
         return true;
+    }
+
+    // FR-17, FR-11: the stock line, and numQty capped at the stock minus what this Buyer already holds.
+    // At stock 0 the stock line itself says "Out of stock", so no note sits beside the button.
+    private void ShowStockAndLimit(int stock, int inCart)
+    {
+        lblStock.Text = Theme.Stock(stock);
+        var limit = CartRules.AddLimitFor(stock, inCart);
+        numQty.Maximum = Math.Max(1, limit.Max);
+        numQty.Value = 1;
+        numQty.Enabled = limit.Max > 0;
+        Theme.ShowDisabledReason(btnAddToCart, lblAddNote, limit.Note);
+        btnAddToCart.Enabled = limit.Max > 0;
+        if (limit.Max == 0 && limit.Note is null)
+            btnAddToCart.AccessibleDescription = Theme.Stock(stock);
+    }
+
+    // US03-P2: the database caps the add again with the stock at this moment, and says what it added.
+    private void btnAddToCart_Click(object? sender, EventArgs e)
+    {
+        if (_page is null)
+            return;
+        var name = _page.Item.Name;
+
+        CartAddResult result;
+        btnAddToCart.Enabled = false;
+        UseWaitCursor = true;
+        Cursor.Current = Cursors.WaitCursor;
+        try
+        {
+            result = _cart.Add(_buyer.UserId, _page.Item.ProductId, (int)numQty.Value);
+        }
+        catch (SqlException)
+        {
+            Theme.ShowStatus(lblCartStatus, InputChecks.AddToCartFailed, failed: true);
+            btnAddToCart.Enabled = true;
+            return;
+        }
+        finally
+        {
+            UseWaitCursor = false;
+        }
+
+        switch (result)
+        {
+            case CartAddResult.Added added:
+                Theme.ShowStatus(lblCartStatus, InputChecks.AddedToCart(added.Quantity, name), failed: false);
+                ShowStockAndLimit(added.Stock, added.InCart);
+                CartChanged?.Invoke(this, EventArgs.Empty);
+                break;
+            case CartAddResult.NoneLeft none:
+                // The disabled note now explains it.
+                lblCartStatus.Text = "";
+                ShowStockAndLimit(none.Stock, none.InCart);
+                break;
+            case CartAddResult.NotListed:
+                ProductLeftCatalog = true;
+                ShowMessage(InputChecks.ProductNoLongerListed);
+                DialogResult = DialogResult.Abort;
+                break;
+        }
     }
 
     // US06-P1: a listed product's brand is Approved by definition, so the page's own read has every fact.
