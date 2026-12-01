@@ -323,7 +323,7 @@ Tatak Pinoy is a single-user desktop application with a layered design. The form
 ```
 ┌──────────────────────────────────────────────────────────┐
 │ Forms (Windows Forms)                                    │
-│ LoginForm, BuyerMainForm, CheckoutForm, SellerMainForm…   │
+│ LoginForm, BuyerMainForm, CheckoutForm, SellerMainForm...│
 └───────────────┬──────────────────────────┬───────────────┘
                 │                          │
 ┌───────────────▼──────────────┐ ┌─────────▼────────────────┐
@@ -331,7 +331,7 @@ Tatak Pinoy is a single-user desktop application with a layered design. The form
 │ PasswordHasher, FeeCalculator│ │ repositories)            │
 │ OrderStatusRules,            │ │ CheckoutService,         │
 │ ReviewQualityCheck,          │ │ OrderStatusService,      │
-│ OriginCardFormatter, …       │ │ one repository per table │
+│ OriginCardFormatter, ...     │ │ one repository per table │
 └──────────────────────────────┘ └─────────┬────────────────┘
                                            │ Microsoft.Data.SqlClient
                                  ┌─────────▼────────────────┐
