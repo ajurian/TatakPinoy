@@ -34,10 +34,12 @@ Build every Must before any Should. The Should groups are ordered so the items t
 | [x] | 4 | `add-qr-and-cart` | FR-32, FR-34, FR-17 | 2 |
 | [x] | 5 | `add-checkout-and-orders` | FR-18, FR-19, FR-21, FR-22, NFR-07 | 2 |
 | [x] | 6 | `add-reviews` | FR-23–27 | 2 |
-| [ ] | 7 | `add-seller-tools` | FR-31, FR-30, FR-33 (Should) | 3 |
-| [ ] | 8 | `add-marketplace-extras` | FR-28–29, FR-15, FR-36 (Should) | 3 |
-| [ ] | 9 | `add-could-features` | FR-20, FR-35 (Could) | 3 |
+| Skipped (out of time) | 7 | `add-seller-tools` | FR-31, FR-30, FR-33 (Should) | 3 |
+| Skipped (out of time) | 8 | `add-marketplace-extras` | FR-28–29, FR-15, FR-36 (Should) | 3 |
+| Skipped (out of time) | 9 | `add-could-features` | FR-20, FR-35 (Could) | 3 |
 | [ ] | — | Final pass | Every user story's checklist, final build, database rebuilt from the seed script | 3 |
+
+Changes 7–9 were skipped on 2026-12-02 so day 3 goes to the final pass; their FRs are listed as Deferred in the system documentation.
 
 Each day ends with the project, seed script and latest build copied off the laptop.
 
