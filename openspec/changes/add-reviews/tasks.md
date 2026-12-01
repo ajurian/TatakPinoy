@@ -107,7 +107,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 7. Manual checklist (US-05)
 
-- [ ] 7.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% scaling, noting each step ID's result in this task. An end-to-end harness in the session scratchpad may drive the real forms, as changes 4 and 5 did:
+- [x] 7.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% scaling, noting each step ID's result in this task. An end-to-end harness in the session scratchpad may drive the real forms, as changes 4 and 5 did:
   - **US-05 criterion 1:** a Buyer's Shipped (and Placed, Packed, Delivered, Cancelled) order shows no [Review] button (US05-D1, S2);
   - **US-05 criterion 2:** with both ratings chosen, "mabilis dumating, maayos packaging, salamat rider!" leaves [Submit] disabled with "Tell others about the fit, material or quality." (US05-P2, S5);
   - **US-05 criterion 3:** after a review is posted, the Seller sees [Reply] but no edit or delete option, and after replying the reply shows under the review and [Reply] is disabled (US05-S7 to X2);
@@ -118,6 +118,18 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - **NFR-08:** [Review] in 3 clicks, the Reviews tab in 1, the reply box in 3;
   - **NFR-09:** the only dialog is "Discard this review?";
   - **UI at 125%:** ReviewForm and the maximized Seller form fit the working area with nothing clipped, and long review text wraps in the detail.
+
+  **Results (2026-12-02):** the demo database was rebuilt, then the build had 0 warnings and `dotnet test` passed 860 of 860. A scratchpad harness at 125% (DPI 120, working area 1920 × 1020) drove the real forms with posted key and mouse messages, and answered the TaskDialog through UI Automation. It passed 124 of 124 checks for ReviewForm, StarRating and My Orders, and 65 of 65 for the Reviews tab, with no unhandled exceptions. The database was rebuilt before each run and after them. Fixed along the way: the Reviews grid's two rating headers were clipped, so their columns were widened and the header row no longer wraps.
+  - **US-05 criterion 1:** pass. Placed #25, Packed #23, Shipped #19, Delivered #17 and Cancelled #30 show no [Review]. [Confirm received] on #17 made it Completed, added "Completed" to the history and showed [Review] (US05-D1, S2, P1, S3).
+  - **US-05 criterion 2:** pass. With both ratings, the filler text kept [Submit] disabled with "Tell others about the fit, material or quality." (US05-P2, S5).
+  - **US-05 criterion 3:** pass. The Seller saw [Reply] and no edit or delete control. After posting, the reply showed under the review here and on the product page as "Reply from Habi Co.", and [Reply] was disabled with "Already replied" (US05-S7 to X2).
+  - **Flow steps:** pass. S4→S5 opened on "Rate both the product and the delivery." with [Submit] disabled. S6→P3→X1 posted the trimmed text, showed "Reviewed" and the green line, and the review appeared on the product page. X1 labeled the Buyer's older review "Earlier review". D3 showed "Write a reply before posting." beside the box. Edge cases: a Suspended Brand's product could be reviewed, 39 characters and "gandaaaaa" gave checks 2 and 3, clearing a rating fell back to check 1, Esc then Enter kept writing, [Discard] saved nothing, the clash gave "You've already reviewed this item from this order.", and a second reply gave "This review already has a reply." with the tab refreshed.
+  - **Section 5 "Reviews":** pass. A second review of one item was refused, a second order of the same product was reviewable, and nothing offers edit or delete. The average counted only each Buyer's Latest review, and after a post the card and the product page both read "5.0 ★ (1 buyer)".
+  - **Section 5 "Review quality check":** pass. The four hints, verbatim and in order, re-ran on every text and rating change.
+  - **NFR-05:** pass. No buyer email or phone in any label, cell, accessible name or description on the Reviews tab.
+  - **NFR-08:** pass. [Review] is 3 clicks from the catalog, the Reviews tab 1 click, the reply box 3.
+  - **NFR-09:** pass. "Discard this review?" was the only dialog; posting and the clash close without asking.
+  - **UI at 125%:** pass. ReviewForm (944 × 913 px) fits the working area, the maximized Seller form fits, and a 670-character review wraps inside the detail.
 
 ## Workflow follow-up
 
