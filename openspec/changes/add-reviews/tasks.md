@@ -6,9 +6,9 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 1. Review text limits (spec: review-posting, review-replies)
 
-- [ ] 1.1 Add the cases `{ "Reviews.Text", FieldLimits.ReviewText }` and `{ "Reviews.SellerReply", FieldLimits.SellerReply }` to `Tests/Rules/FieldLimitsTests` first. Then add `FieldLimits.ReviewText = 1000` and `SellerReply = 500`, and change `database/schema.sql` to `Text NVARCHAR(1000)` and `SellerReply NVARCHAR(500)` (design.md §8). Run `dotnet test` and verify that `FieldLimitsTests` passes and `SeedColumnLengthTests` now fails on the two Reviews columns.
-- [ ] 1.2 Change `SeedBuilder.MaxLengths` to `["Reviews.Text"] = 1000, ["Reviews.SellerReply"] = 500`. Verify that `SeedColumnLengthTests` and `SeedValidationTests` pass.
-- [ ] 1.3 Regenerate the script with `dotnet run --project TatakPinoy.SeedGenerator`. Check with `git diff database/` that `create-and-seed.sql` changes only in the two Reviews column sizes. Rebuild the demo database with `sqlcmd -S localhost -E -C -i database/create-and-seed.sql`. Verify that it runs without errors and that `SELECT COUNT(*) FROM Reviews` still returns 19.
+- [x] 1.1 Add the cases `{ "Reviews.Text", FieldLimits.ReviewText }` and `{ "Reviews.SellerReply", FieldLimits.SellerReply }` to `Tests/Rules/FieldLimitsTests` first. Then add `FieldLimits.ReviewText = 1000` and `SellerReply = 500`, and change `database/schema.sql` to `Text NVARCHAR(1000)` and `SellerReply NVARCHAR(500)` (design.md §8). Run `dotnet test` and verify that `FieldLimitsTests` passes and `SeedColumnLengthTests` now fails on the two Reviews columns.
+- [x] 1.2 Change `SeedBuilder.MaxLengths` to `["Reviews.Text"] = 1000, ["Reviews.SellerReply"] = 500`. Verify that `SeedColumnLengthTests` and `SeedValidationTests` pass.
+- [x] 1.3 Regenerate the script with `dotnet run --project TatakPinoy.SeedGenerator`. Check with `git diff database/` that `create-and-seed.sql` changes only in the two Reviews column sizes. Rebuild the demo database with `sqlcmd -S localhost -E -C -i database/create-and-seed.sql`. Verify that it runs without errors and that `SELECT COUNT(*) FROM Reviews` still returns 19.
 
 ## 2. Review rules and texts (spec: review-posting, review-replies)
 

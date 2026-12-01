@@ -24,6 +24,8 @@ public partial class FieldLimitsTests
         { "Products.Materials", FieldLimits.Materials },
         { "Products.MadeIn", FieldLimits.MadeIn },
         { "Orders.ShipAddress", FieldLimits.ShipAddress },
+        { "Reviews.Text", FieldLimits.ReviewText },
+        { "Reviews.SellerReply", FieldLimits.SellerReply },
     };
 
     [Theory]
