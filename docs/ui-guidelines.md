@@ -587,7 +587,7 @@ These are the extra points per form. Everything above still applies. Button and 
 
 | Form | Primary | Notes |
 | --- | --- | --- |
-| LoginForm | [Log in] | Two GroupBoxes side by side: "Log in" (email, password, [Log in], [Sign up] link) and "Check a product code" (US06-S2). The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
+| LoginForm | [Log in] | Two GroupBoxes, stacked and full width, sharing one label column: "Log in" (email, password, [Log in], [Sign up] link) above "Check a product code" (US06-S2). Side by side doesn't fit 800 px with two 280-px error columns. The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
 | SignUpForm | [Sign up] | Buyer and Seller radio buttons. `rdoSeller` shows the seller note under them. Email checked on Leave |
 | BuyerMainForm | none (filters act live) | Section 9.2. [Clear filters] becomes the primary only in the empty state |
 | ProductDetailForm | [Add to cart] | Image and QR panel on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |

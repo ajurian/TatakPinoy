@@ -242,6 +242,9 @@ public partial class ProductDetailForm : Form
     {
         lblCardText.Visible = !lblCardText.Visible;
         lnkShowCard.Text = lblCardText.Visible ? "Hide card text" : "Show card text";
+        // The card shows in its own full-width row under the image, so its seven lines never wrap.
+        if (lblCardText.Visible)
+            pnlContent.ScrollControlIntoView(lblCardText);
     }
 
     // The average from the same rule as the cards, then each review newest first (product-reviews spec).

@@ -33,10 +33,11 @@ public partial class BuyerMainForm : MainForm
 
     public BuyerMainForm(User user, AppConfig config)
     {
-        InitializeComponent();
-        ShowHeader("Tatak Pinoy", user);
+        // Before InitializeComponent, so the form's autoscale sizes [Cart (n)] exactly like [Log out].
         AddHeaderButton(btnCart);
         btnCart.Click += btnCart_Click;
+        InitializeComponent();
+        ShowHeader("Tatak Pinoy", user);
         _user = user;
         _config = config;
         _products = new ProductRepository(config.ConnectionString);

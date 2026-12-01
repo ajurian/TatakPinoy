@@ -36,7 +36,8 @@ public partial class CartForm : Form
         dgvCart.ReadOnly = false;
         dgvCart.RowHeadersVisible = true;
         dgvCart.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-        dgvCart.RowHeadersWidth = dgvCart.LogicalToDeviceUnits(32);
+        // Wide enough for the current-row arrow and the error icon side by side.
+        dgvCart.RowHeadersWidth = dgvCart.LogicalToDeviceUnits(48);
         dgvCart.EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
         Theme.StyleHeading(lblEmpty);
         lblEmpty.Text = InputChecks.CartEmpty;
@@ -108,6 +109,9 @@ public partial class CartForm : Form
         dgvCart.Visible = !empty;
         flowUnder.Visible = !empty;
         btnRemove.Visible = !empty;
+        // The empty state has one way out: [Browse products], which Esc also triggers.
+        btnContinue.Visible = !empty;
+        CancelButton = empty ? btnBrowse : btnContinue;
         if (empty)
         {
             layoutEmpty.BringToFront();

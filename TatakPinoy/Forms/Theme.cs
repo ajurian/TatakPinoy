@@ -182,6 +182,9 @@ internal static class Theme
         g.DefaultCellStyle.ForeColor = Text;
         g.DefaultCellStyle.SelectionBackColor = Selection;
         g.DefaultCellStyle.SelectionForeColor = Text;
+        g.RowHeadersDefaultCellStyle.BackColor = Surface;
+        g.RowHeadersDefaultCellStyle.SelectionBackColor = Selection;
+        g.RowHeadersDefaultCellStyle.SelectionForeColor = Text;
     }
 
     /// <summary>A grid cell's text in a status color, kept while the row is selected.</summary>

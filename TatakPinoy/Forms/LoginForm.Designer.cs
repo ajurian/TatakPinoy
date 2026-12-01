@@ -94,6 +94,7 @@ partial class LoginForm
         //
         // grpLogIn
         //
+        grpLogIn.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         grpLogIn.AutoSize = true;
         grpLogIn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         grpLogIn.Controls.Add(layoutLogIn);
@@ -109,7 +110,7 @@ partial class LoginForm
         layoutLogIn.AutoSize = true;
         layoutLogIn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layoutLogIn.ColumnCount = 3;
-        layoutLogIn.ColumnStyles.Add(new ColumnStyle());
+        layoutLogIn.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F));
         layoutLogIn.ColumnStyles.Add(new ColumnStyle());
         layoutLogIn.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
         layoutLogIn.Controls.Add(lblEmail, 0, 0);
@@ -218,6 +219,7 @@ partial class LoginForm
         //
         // grpCheckCode
         //
+        grpCheckCode.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         grpCheckCode.AutoSize = true;
         grpCheckCode.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         grpCheckCode.Controls.Add(layoutCheckCode);
@@ -233,7 +235,7 @@ partial class LoginForm
         layoutCheckCode.AutoSize = true;
         layoutCheckCode.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layoutCheckCode.ColumnCount = 3;
-        layoutCheckCode.ColumnStyles.Add(new ColumnStyle());
+        layoutCheckCode.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112F));
         layoutCheckCode.ColumnStyles.Add(new ColumnStyle());
         layoutCheckCode.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
         layoutCheckCode.Controls.Add(lblCheckIntro, 0, 0);

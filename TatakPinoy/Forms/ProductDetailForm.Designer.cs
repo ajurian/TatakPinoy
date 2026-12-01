@@ -91,11 +91,14 @@ partial class ProductDetailForm
         layoutContent.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         layoutContent.Controls.Add(flowLeft, 0, 0);
         layoutContent.Controls.Add(flowFacts, 1, 0);
-        layoutContent.Controls.Add(flowReviews, 0, 1);
+        layoutContent.Controls.Add(lblCardText, 0, 1);
+        layoutContent.SetColumnSpan(lblCardText, 2);
+        layoutContent.Controls.Add(flowReviews, 0, 2);
         layoutContent.SetColumnSpan(flowReviews, 2);
         layoutContent.Location = new Point(24, 24);
         layoutContent.Name = "layoutContent";
-        layoutContent.RowCount = 2;
+        layoutContent.RowCount = 3;
+        layoutContent.RowStyles.Add(new RowStyle());
         layoutContent.RowStyles.Add(new RowStyle());
         layoutContent.RowStyles.Add(new RowStyle());
         layoutContent.TabIndex = 0;
@@ -108,11 +111,10 @@ partial class ProductDetailForm
         flowLeft.Controls.Add(lblCode);
         flowLeft.Controls.Add(lblQrCaption);
         flowLeft.Controls.Add(lnkShowCard);
-        flowLeft.Controls.Add(lblCardText);
         flowLeft.FlowDirection = FlowDirection.TopDown;
         flowLeft.Margin = new Padding(0, 0, 24, 24);
         flowLeft.Name = "flowLeft";
-        flowLeft.TabIndex = 0;
+        flowLeft.TabIndex = 1;
         flowLeft.WrapContents = false;
         //
         // pnlImage
@@ -174,7 +176,7 @@ partial class ProductDetailForm
         // lnkShowCard
         //
         lnkShowCard.AutoSize = true;
-        lnkShowCard.Margin = new Padding(0, 0, 0, 8);
+        lnkShowCard.Margin = new Padding(0);
         lnkShowCard.Name = "lnkShowCard";
         lnkShowCard.TabIndex = 0;
         lnkShowCard.TabStop = true;
@@ -184,8 +186,7 @@ partial class ProductDetailForm
         // lblCardText
         //
         lblCardText.AutoSize = true;
-        lblCardText.Margin = new Padding(0);
-        lblCardText.MaximumSize = new Size(360, 0);
+        lblCardText.Margin = new Padding(0, 0, 0, 24);
         lblCardText.Name = "lblCardText";
         lblCardText.UseMnemonic = false;
         lblCardText.Visible = false;
@@ -307,7 +308,7 @@ partial class ProductDetailForm
         numQty.Margin = new Padding(0, 0, 8, 0);
         numQty.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
         numQty.Name = "numQty";
-        numQty.Size = new Size(72, 25);
+        numQty.Size = new Size(120, 25);
         numQty.TabIndex = 1;
         numQty.TextAlign = HorizontalAlignment.Right;
         numQty.Value = new decimal(new int[] { 1, 0, 0, 0 });
@@ -349,7 +350,7 @@ partial class ProductDetailForm
         flowReviews.FlowDirection = FlowDirection.TopDown;
         flowReviews.Margin = new Padding(0, 0, 0, 24);
         flowReviews.Name = "flowReviews";
-        flowReviews.TabIndex = 1;
+        flowReviews.TabIndex = 2;
         flowReviews.WrapContents = false;
         //
         // lblReviewsHeading
