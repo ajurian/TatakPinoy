@@ -76,7 +76,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 5. Replies and the Seller's Reviews tab (spec: review-replies)
 
-- [ ] 5.1 Extend `Tests/Data/ReviewRepositoryTests` with `ListForBrand` and `Reply` first (design.md §4, §5):
+- [x] 5.1 Extend `Tests/Data/ReviewRepositoryTests` with `ListForBrand` and `Reply` first (design.md §4, §5):
   - `ListForBrand` returns only the Brand's reviews, including a Hidden product's, newest first with the `ReviewId` tie-break. Each has the product name and the buyer's full name, and the reply when there is one;
   - `Reply` on an unanswered review of the Brand returns `Replied` and stores the trimmed text and `ReplyAt = now`. `ListForProduct` then shows the reply;
   - a second `Reply` returns `AlreadyReplied` and keeps the first text and time;
@@ -84,8 +84,8 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
   - a blank reply ("   ") and one of 501 characters each throw `ArgumentException`, and nothing changes.
 
   Then add `ReplyResult`, `ListForBrand` and `Reply`. Verify the tests pass.
-- [ ] 5.2 Build `Forms/ReviewsTab` (UserControl with a Designer file, design.md §9). It has `chkUnanswered`, the seven-column grid, the detail, [Reply] with "Already replied", the reply panel (`txtReply`, its error label, the note, [Cancel] and [Post reply]), the empty states and the status line. The open reply panel disables the grid and `chkUnanswered`, and `LoadReviews()` returns at once while it is open. In `SellerMainForm`, replace `lblReviewsSoon` with it, call `Initialize` in the constructor, and call `LoadReviews()` on tab selection. Verify with `dotnet build TatakPinoy.slnx`.
-- [ ] 5.3 Verify by hand at 125% every `review-replies` scenario:
+- [x] 5.2 Build `Forms/ReviewsTab` (UserControl with a Designer file, design.md §9). It has `chkUnanswered`, the seven-column grid, the detail, [Reply] with "Already replied", the reply panel (`txtReply`, its error label, the note, [Cancel] and [Post reply]), the empty states and the status line. The open reply panel disables the grid and `chkUnanswered`, and `LoadReviews()` returns at once while it is open. In `SellerMainForm`, replace `lblReviewsSoon` with it, call `Initialize` in the constructor, and call `LoadReviews()` on tab selection. Verify with `dotnet build TatakPinoy.slnx`.
+- [x] 5.3 Verify by hand at 125% every `review-replies` scenario:
   - only the Brand's reviews, newest first, with the top row selected, and the Reviews tab 1 click away;
   - the buyer's name with no email or phone in any label, cell or accessible name;
   - the full review with "Reply from <brand name>";

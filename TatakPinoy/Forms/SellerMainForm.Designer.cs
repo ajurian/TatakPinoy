@@ -32,7 +32,7 @@ partial class SellerMainForm
         tabOrders = new TabPage();
         ordersTab = new OrdersTab();
         tabReviews = new TabPage();
-        lblReviewsSoon = new Label();
+        reviewsTab = new ReviewsTab();
         tabDashboard = new TabPage();
         lblDashboardSoon = new Label();
         tabControl.SuspendLayout();
@@ -104,21 +104,18 @@ partial class SellerMainForm
         //
         // tabReviews
         //
-        tabReviews.Controls.Add(lblReviewsSoon);
+        tabReviews.Controls.Add(reviewsTab);
         tabReviews.Name = "tabReviews";
         tabReviews.Padding = new Padding(24);
         tabReviews.TabIndex = 3;
         tabReviews.Text = "Reviews";
         tabReviews.UseVisualStyleBackColor = true;
         //
-        // lblReviewsSoon
+        // reviewsTab
         //
-        lblReviewsSoon.AutoSize = true;
-        lblReviewsSoon.Location = new Point(24, 24);
-        lblReviewsSoon.Margin = new Padding(0);
-        lblReviewsSoon.Name = "lblReviewsSoon";
-        lblReviewsSoon.TabIndex = 0;
-        lblReviewsSoon.Text = "Coming in a later update.";
+        reviewsTab.Dock = DockStyle.Fill;
+        reviewsTab.Name = "reviewsTab";
+        reviewsTab.TabIndex = 0;
         //
         // tabDashboard
         //
@@ -152,7 +149,6 @@ partial class SellerMainForm
         tabOrders.ResumeLayout(false);
         tabOrders.PerformLayout();
         tabReviews.ResumeLayout(false);
-        tabReviews.PerformLayout();
         tabDashboard.ResumeLayout(false);
         tabDashboard.PerformLayout();
         ResumeLayout(false);
@@ -168,7 +164,7 @@ partial class SellerMainForm
     private TabPage tabOrders;
     private OrdersTab ordersTab;
     private TabPage tabReviews;
-    private Label lblReviewsSoon;
+    private ReviewsTab reviewsTab;
     private TabPage tabDashboard;
     private Label lblDashboardSoon;
 }
