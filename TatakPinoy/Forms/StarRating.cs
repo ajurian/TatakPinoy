@@ -20,6 +20,7 @@ internal sealed class StarRating : UserControl
 
     private int? _value;
     private int _hover; // the star under the pointer, 0 when none
+    private int _hoverPaused; // after a change, the star under the pointer previews nothing until the pointer moves off it
 
     public StarRating()
     {
@@ -97,12 +98,17 @@ internal sealed class StarRating : UserControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        SetHover(StarAt(e.Location));
+        var star = StarAt(e.Location);
+        if (star == _hoverPaused)
+            return;
+        _hoverPaused = 0;
+        SetHover(star);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
+        _hoverPaused = 0;
         SetHover(0);
     }
 
@@ -113,7 +119,10 @@ internal sealed class StarRating : UserControl
             return;
         Focus();
         if (StarAt(e.Location) is var star and > 0)
+        {
             Value = ReviewRules.Click(Value, star);
+            PauseHover();
+        }
     }
 
     private void SetHover(int star)
@@ -165,6 +174,16 @@ internal sealed class StarRating : UserControl
         }
         e.Handled = true;
         e.SuppressKeyPress = true;
+        PauseHover();
+    }
+
+    // Shows the value just chosen, not the preview under a pointer that hasn't moved (a cleared rating must look cleared).
+    private void PauseHover()
+    {
+        if (_hover == 0)
+            return;
+        _hoverPaused = _hover;
+        SetHover(0);
     }
 
     // A digit chooses that many stars; unlike a click, pressing it again keeps it.

@@ -435,6 +435,7 @@ public class InputChecksTests
     [Fact]
     public void Reply_box_texts_match_the_spec()
     {
+        Assert.Equal("Your reply", InputChecks.ReplyTextLabel);
         Assert.Equal("Replies are public and can't be changed after posting.", InputChecks.ReplyPermanent);
         Assert.Equal("Write a reply before posting.", InputChecks.WriteAReply);
         Assert.Equal("Reply posted.", InputChecks.ReplyPosted);

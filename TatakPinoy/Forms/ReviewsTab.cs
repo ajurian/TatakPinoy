@@ -1,3 +1,4 @@
+using System.Windows.Forms.Automation;
 using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
@@ -14,6 +15,8 @@ namespace TatakPinoy.Forms;
 /// </summary>
 public partial class ReviewsTab : UserControl
 {
+    private const int MaxLineWidth = 640;
+
     private int _sellerUserId;
     private BrandRepository? _brands;
     private ReviewRepository? _reviews;
@@ -44,6 +47,8 @@ public partial class ReviewsTab : UserControl
         lblFilterEmpty.Text = InputChecks.EveryReviewReplied;
         chkUnanswered.Text = InputChecks.OnlyUnanswered;
         lblReplyPermanent.Text = InputChecks.ReplyPermanent;
+        lblReplyLabel.Text = txtReply.AccessibleName = InputChecks.ReplyTextLabel;
+        lblReplyLabel.Font = Theme.BodyBold;
         txtReply.MaxLength = FieldLimits.SellerReply;
         lblStatus.Text = "";
         Theme.ShowFieldError(lblReplyError, txtReply, null);
@@ -154,8 +159,10 @@ public partial class ReviewsTab : UserControl
     {
         var width = Math.Max(0, pnlDetail.ClientSize.Width - SystemInformation.VerticalScrollBarWidth);
         layoutDetail.MinimumSize = layoutDetail.MaximumSize = new Size(width, 0);
-        lblText.MaximumSize = new Size(width, 0);
-        lblReply.MaximumSize = new Size(Math.Max(0, width - LogicalToDeviceUnits(Theme.Space4)), 0);
+        // Long text wraps at 640 at most (ui-guidelines 5), and narrower when the detail is narrower.
+        var text = Math.Min(width, LogicalToDeviceUnits(MaxLineWidth));
+        lblText.MaximumSize = new Size(text, 0);
+        lblReply.MaximumSize = new Size(Math.Max(0, text - LogicalToDeviceUnits(Theme.Space4)), 0);
     }
 
     // --- The reply box (US05-S8) ---
@@ -191,6 +198,15 @@ public partial class ReviewsTab : UserControl
         chkUnanswered.Enabled = !replying;
     }
 
+    // Esc in the box cancels it, as [Cancel] does; the main form has no CancelButton (ui-guidelines 12).
+    private void txtReply_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Escape || e.Modifiers != Keys.None)
+            return;
+        e.Handled = e.SuppressKeyPress = true;
+        btnCancelReply_Click(sender, e);
+    }
+
     // A field's error clears as soon as its value changes (ui-guidelines 11.1).
     private void txtReply_TextChanged(object? sender, EventArgs e)
     {
@@ -213,7 +229,7 @@ public partial class ReviewsTab : UserControl
         lblStatus.Text = "";
         btnPostReply.Enabled = false;
         UseWaitCursor = true;
-        ReplyResult result;
+        ReplyResult? result = null;
         try
         {
             result = _reviews.Reply(review.ReviewId, _brand.BrandId, txtReply.Text, DateTime.Now);
@@ -222,12 +238,19 @@ public partial class ReviewsTab : UserControl
         {
             // Nothing was saved: keep the box and its text.
             Theme.ShowStatus(lblStatus, InputChecks.ReplyPostFailed, failed: true);
-            return;
         }
         finally
         {
             btnPostReply.Enabled = true;
             UseWaitCursor = false;
+        }
+        if (result is null)
+        {
+            // Disabling [Post reply] moved focus out of the box; put it back, and say why.
+            txtReply.Focus();
+            lblStatus.AccessibilityObject.RaiseAutomationNotification(AutomationNotificationKind.Other,
+                AutomationNotificationProcessing.MostRecent, InputChecks.ReplyPostFailed);
+            return;
         }
 
         // Either way the review now has a reply: close the box and show it; a reload failure is the more urgent message.

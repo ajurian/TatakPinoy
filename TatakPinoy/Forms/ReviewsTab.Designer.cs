@@ -58,6 +58,7 @@ partial class ReviewsTab
         btnReply = new Button();
         lblReplyNote = new Label();
         layoutReplyBox = new TableLayoutPanel();
+        lblReplyLabel = new Label();
         txtReply = new TextBox();
         lblReplyError = new Label();
         lblReplyPermanent = new Label();
@@ -386,27 +387,36 @@ partial class ReviewsTab
         layoutReplyBox.AutoSize = true;
         layoutReplyBox.ColumnCount = 2;
         layoutReplyBox.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        layoutReplyBox.ColumnStyles.Add(new ColumnStyle());
-        layoutReplyBox.Controls.Add(txtReply, 0, 0);
-        layoutReplyBox.Controls.Add(lblReplyError, 1, 0);
-        layoutReplyBox.Controls.Add(lblReplyPermanent, 0, 1);
-        layoutReplyBox.Controls.Add(flowReplyActions, 0, 2);
+        layoutReplyBox.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280F));
+        layoutReplyBox.Controls.Add(lblReplyLabel, 0, 0);
+        layoutReplyBox.Controls.Add(txtReply, 0, 1);
+        layoutReplyBox.Controls.Add(lblReplyError, 1, 1);
+        layoutReplyBox.Controls.Add(lblReplyPermanent, 0, 2);
+        layoutReplyBox.Controls.Add(flowReplyActions, 0, 3);
         layoutReplyBox.Dock = DockStyle.Fill;
         layoutReplyBox.Margin = new Padding(0);
         layoutReplyBox.Name = "layoutReplyBox";
-        layoutReplyBox.RowCount = 3;
+        layoutReplyBox.RowCount = 4;
         layoutReplyBox.RowStyles.Add(new RowStyle());
         layoutReplyBox.RowStyles.Add(new RowStyle());
         layoutReplyBox.RowStyles.Add(new RowStyle());
+        layoutReplyBox.RowStyles.Add(new RowStyle());
+        layoutReplyBox.SetColumnSpan(lblReplyLabel, 2);
         layoutReplyBox.SetColumnSpan(lblReplyPermanent, 2);
         layoutReplyBox.SetColumnSpan(flowReplyActions, 2);
         layoutReplyBox.TabIndex = 1;
         layoutReplyBox.Visible = false;
         //
+        // lblReplyLabel
+        //
+        lblReplyLabel.AutoSize = true;
+        lblReplyLabel.Margin = new Padding(0, 0, 0, 4);
+        lblReplyLabel.Name = "lblReplyLabel";
+        lblReplyLabel.TabIndex = 0;
+        //
         // txtReply: 4 lines (ui-guidelines 6.2).
         //
         txtReply.AcceptsReturn = true;
-        txtReply.AccessibleName = "Reply";
         txtReply.Dock = DockStyle.Fill;
         txtReply.Margin = new Padding(0, 0, 8, 4);
         txtReply.MinimumSize = new Size(0, 96);
@@ -414,7 +424,8 @@ partial class ReviewsTab
         txtReply.Name = "txtReply";
         txtReply.ScrollBars = ScrollBars.Vertical;
         txtReply.Size = new Size(300, 96);
-        txtReply.TabIndex = 0;
+        txtReply.TabIndex = 1;
+        txtReply.KeyDown += txtReply_KeyDown;
         txtReply.TextChanged += txtReply_TextChanged;
         //
         // lblReplyError
@@ -437,7 +448,7 @@ partial class ReviewsTab
         flowReplyActions.Controls.Add(btnPostReply);
         flowReplyActions.Margin = new Padding(0);
         flowReplyActions.Name = "flowReplyActions";
-        flowReplyActions.TabIndex = 1;
+        flowReplyActions.TabIndex = 2;
         flowReplyActions.WrapContents = false;
         //
         // btnCancelReply
@@ -519,6 +530,7 @@ partial class ReviewsTab
     private Button btnReply;
     private Label lblReplyNote;
     private TableLayoutPanel layoutReplyBox;
+    private Label lblReplyLabel;
     private TextBox txtReply;
     private Label lblReplyError;
     private Label lblReplyPermanent;

@@ -131,6 +131,10 @@ public partial class ReviewForm : Form
             // Nothing was saved: keep the ratings and text, and let the Buyer try again.
             Theme.ShowStatus(lblStatus, InputChecks.ReviewPostFailed, failed: true);
             ValidateReview();
+            // Disabling [Submit] moved focus away; put it back so a stray key can't change a rating, and say why.
+            btnSubmit.Focus();
+            lblStatus.AccessibilityObject.RaiseAutomationNotification(AutomationNotificationKind.Other,
+                AutomationNotificationProcessing.MostRecent, InputChecks.ReviewPostFailed);
         }
         finally
         {

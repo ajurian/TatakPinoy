@@ -59,6 +59,8 @@ public static partial class InputChecks
     public const string ReviewsLoadFailed = "Couldn't load your reviews. Try again.";
 
     // --- The Seller's reply box ---
+    /// <summary>The reply box's label, as "Your review" labels the review box.</summary>
+    public const string ReplyTextLabel = "Your reply";
     public const string ReplyPermanent = "Replies are public and can't be changed after posting.";
     public const string WriteAReply = "Write a reply before posting.";
     public const string ReplyPosted = "Reply posted.";
