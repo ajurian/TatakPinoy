@@ -47,7 +47,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 4. ReviewForm and the Review column (spec: review-posting, order-tracking)
 
-- [ ] 4.1 Build `Forms/StarRating` (a UserControl drawn in code, design.md §7, ui-guidelines Section 9.4). It has `int? Value`, `ValueChanged`, hover preview, a focus cue, `IsInputKey` for the arrows, Home and End, and Delete and Backspace to clear. All value changes go through `ReviewRules.Click` and `Step`, and it sets `AccessibleRole.Slider` with "3 of 5 stars" or "Not rated". Verify by hand on ReviewForm in 4.2 at 125%:
+- [x] 4.1 Build `Forms/StarRating` (a UserControl drawn in code, design.md §7, ui-guidelines Section 9.4). It has `int? Value`, `ValueChanged`, hover preview, a focus cue, `IsInputKey` for the arrows, Home and End, and Delete and Backspace to clear. All value changes go through `ReviewRules.Click` and `Step`, and it sets `AccessibleRole.Slider` with "3 of 5 stars" or "Not rated". Verify by hand on ReviewForm in 4.2 at 125%:
   - the stars are crisp and 32 px logical;
   - Tab reaches each rating;
   - Right three times from unrated gives 3;
@@ -62,7 +62,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
   One `ValidateReview()` handles `Load`, `txtReview.TextChanged` and both `ValueChanged` events. The discard question lives in `FormClosing`. [Submit] calls `ReviewRepository.Post` and sets `Outcome`. Verify with `dotnet build TatakPinoy.slnx`. The form is checked by hand in 4.4.
 - [x] 4.3 Add the "Review" button column to `MyOrdersForm`'s items grid, filled through `ReviewRules.CellFor` (design.md §6). `CellContentClick` on a button cell opens ReviewForm, then the form handles its `Outcome`: it refreshes the detail with the selection kept, shows the status line, and sets `ReviewPosted`. In `BuyerMainForm.ShowMyOrders`, call `LoadRatings()` and then `ApplyFilters()` when `ReviewPosted` is set. Verify with `dotnet build TatakPinoy.slnx`.
-- [ ] 4.4 Verify by hand, on the rebuilt demo database at 125%, every `review-posting` scenario and the `order-tracking` items scenario:
+- [x] 4.4 Verify by hand, on the rebuilt demo database at 125%, every `review-posting` scenario and the `order-tracking` items scenario:
   - no [Review] on Placed, Packed, Shipped, Delivered or Cancelled orders. [Confirm received] then shows [Review] on each item;
   - "Reviewed" on a seeded reviewed item, and [Review] on the same product from a second order;
   - the form's title, image and "From order #… — …" line, with both ratings unrated, the count "0 characters (40 minimum)", and the hint "Rate both the product and the delivery.";
