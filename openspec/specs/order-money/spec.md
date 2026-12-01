@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Works out one order's money from its items and Shipping fee: Item subtotal, Platform fee, Net earnings and Order total (SRS Section 5, Money). The seed uses it now and checkout reuses it in change 5.
+Works out one order's money from its items and Shipping fee: Item subtotal, Platform fee, Net earnings and Order total (SRS Section 5, Money). The seed generator and Checkout both use it.
 
 ## Requirements
 

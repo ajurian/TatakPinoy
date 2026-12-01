@@ -130,6 +130,19 @@ A Seller whose Brand is Suspended or back to Pending SHALL still see and advance
 - **WHEN** its Seller clicks "Mark as Packed"
 - **THEN** the order becomes Packed
 
+### Requirement: Orders for a Hidden or Admin-suspended product carry on
+An Order holding a product that has since been Hidden by its Seller or Admin-suspended SHALL continue normally: the Seller SHALL still see and advance it, and the Buyer SHALL still see it and cancel it while Placed (Section 5 "Product visibility").
+
+#### Scenario: Hidden product's order ships
+- **GIVEN** a Placed order holds a product its Seller has since hidden
+- **WHEN** the Seller clicks "Mark as Packed"
+- **THEN** the order becomes Packed
+
+#### Scenario: Admin-suspended product's order can be cancelled
+- **GIVEN** a Placed order holds a product the Admin has since suspended
+- **WHEN** the Buyer cancels it in My Orders
+- **THEN** the order becomes Cancelled and the product's stock is restored
+
 ### Requirement: A change made on a stale screen is refused
 If the Order's status in the database is no longer the one the screen showed (for example, the Seller packed it while the Buyer clicked Cancel), the change SHALL be refused with nothing saved, the status line SHALL say "This order is now <status>." in red, and the screen SHALL refresh.
 

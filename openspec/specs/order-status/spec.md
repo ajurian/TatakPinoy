@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines which Order status changes are allowed, who makes each one, and what each does to the Payment status and stock (SRS Section 5, Order rules). The seed uses it now. The order forms and `OrderStatusService` use it from change 5.
+Defines which Order status changes are allowed, who makes each one, and what each does to the Payment status and stock (SRS Section 5, Order rules). The seed generator, `OrderStatusService` and the order forms all use it.
 
 ## Requirements
 

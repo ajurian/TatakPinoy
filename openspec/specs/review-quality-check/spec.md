@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Checks a Review's ratings and text against the four ordered Review quality checks and gives the hint for the first one that fails (FR-25, SRS Section 5). It is a nudge against padded reviews, not a detector. The seed uses it now, and ReviewForm uses it from change 6.
+Checks a Review's ratings and text against the four ordered Review quality checks and gives the hint for the first one that fails (FR-25, SRS Section 5). It is a nudge against padded reviews, not a detector. The seed generator uses it to refuse padded seed reviews, and ReviewForm uses it to enable Submit.
 
 ## Requirements
 

@@ -10,7 +10,7 @@ public sealed class ImageStore(string baseDirectory)
     public const string RootFolder = "Images";
 
     private static readonly HashSet<string> AllowedExtensions =
-        new([".png", ".jpg", ".jpeg", ".bmp"], StringComparer.OrdinalIgnoreCase);
+        new([".png", ".jpg", ".jpeg"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The Images subfolder name for a kind: products, logos, proofs or ids.</summary>
     public static string FolderFor(ImageKind kind) => kind switch
@@ -25,14 +25,14 @@ public sealed class ImageStore(string baseDirectory)
     /// <summary>
     /// Copies <paramref name="sourcePath"/> to Images/&lt;kind&gt;/&lt;new guid&gt;&lt;ext&gt; and returns that
     /// relative path. The original is left untouched. Throws <see cref="ArgumentException"/> for a
-    /// missing file or a type other than PNG, JPEG or BMP; the form's file dialog filter makes
+    /// missing file or a type other than PNG or JPEG; the form's file dialog filter makes
     /// either one a bug.
     /// </summary>
     public string Save(string sourcePath, ImageKind kind)
     {
         var extension = Path.GetExtension(sourcePath);
         if (!AllowedExtensions.Contains(extension))
-            throw new ArgumentException($"'{Path.GetFileName(sourcePath)}' is not a PNG, JPEG or BMP image.", nameof(sourcePath));
+            throw new ArgumentException($"'{Path.GetFileName(sourcePath)}' is not a PNG or JPEG image.", nameof(sourcePath));
         if (!File.Exists(sourcePath))
             throw new ArgumentException($"The file '{sourcePath}' doesn't exist.", nameof(sourcePath));
 
