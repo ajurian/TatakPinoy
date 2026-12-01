@@ -11,6 +11,7 @@ public sealed class SchemaTests(DatabaseFixture db)
 {
     private const int CheckViolation = 547;     // CHECK and FOREIGN KEY conflicts
     private const int UniqueViolation = 2627;   // UNIQUE / PRIMARY KEY constraint
+    private const int UniqueIndexViolation = 2601;  // UNIQUE index
 
     // --- Tables and columns (SRS Section 9, in order) ---
 
@@ -190,6 +191,25 @@ public sealed class SchemaTests(DatabaseFixture db)
         AssertFails(UniqueViolation, () => InsertUser("Buyer", email));
     }
 
+    [Fact]
+    public void Second_cart_line_for_one_product_is_refused()
+    {
+        var buyer = InsertUser("Buyer");
+        var product = InsertProduct(InsertBrand(InsertUser("Seller"), "Approved"));
+        InsertCartItem(buyer, product);
+
+        AssertFails(UniqueIndexViolation, () => InsertCartItem(buyer, product));
+    }
+
+    [Fact]
+    public void Same_product_in_two_buyers_carts_is_accepted()
+    {
+        var product = InsertProduct(InsertBrand(InsertUser("Seller"), "Approved"));
+        InsertCartItem(InsertUser("Buyer"), product);
+
+        Assert.True(InsertCartItem(InsertUser("Buyer"), product) > 0);
+    }
+
     // --- Stock and quantities ---
 
     [Fact]
@@ -236,6 +256,12 @@ public sealed class SchemaTests(DatabaseFixture db)
         OUTPUT INSERTED.ProductId
         VALUES (@b, N'Schema Product', N'Fashion', @price, @stock, N'Desc', N'Images/products/x.png', N'cotton', @o, N'Benguet')
         """, ("@b", brandId), ("@price", price), ("@stock", stock), ("@o", originTag));
+
+    private int InsertCartItem(int buyerUserId, int productId) => Insert("""
+        INSERT INTO CartItems (BuyerUserId, ProductId, Quantity)
+        OUTPUT INSERTED.CartItemId
+        VALUES (@u, @p, 1)
+        """, ("@u", buyerUserId), ("@p", productId));
 
     private (int OrderItemId, int ProductId, int BuyerId) InsertOrderItem()
     {

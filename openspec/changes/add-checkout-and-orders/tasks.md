@@ -6,14 +6,14 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `checkout`
 
 ## 1. One cart line per product (spec: database-schema)
 
-- [ ] 1.1 Extend `Tests/Data/SchemaTests` first:
+- [x] 1.1 Extend `Tests/Data/SchemaTests` first:
   - a second CartItems row for the same Buyer and product fails;
   - the same product for another Buyer succeeds.
 
   Then add `CREATE UNIQUE INDEX UQ_CartItems_Buyer_Product ON CartItems (BuyerUserId, ProductId);` to `database/schema.sql` (design.md §3). Verify the tests pass. The fixture rebuilds `TatakPinoy_Test` from `schema.sql`.
-- [ ] 1.2 Extend `Tests/Seed/SeedValidationTests` first: a `cart_items.csv` with the same BuyerEmail and ProductKey twice is rejected, with a message naming both. Then add the check to `SeedBuilder.CartItems`. Verify the tests pass.
-- [ ] 1.3 Regenerate the script with `dotnet run --project TatakPinoy.SeedGenerator`. Check with `git diff database/` that `create-and-seed.sql` changes only by the index. Rebuild the demo database with `sqlcmd -S localhost -E -C -i database/create-and-seed.sql`, and verify it runs without errors and `sys.indexes` lists `UQ_CartItems_Buyer_Product`. Run `dotnet test` and verify `CartItemRepositoryTests` still pass, since `Add` already keeps one line.
-- [ ] 1.4 Add ADR-0006's dated 2026-12-01 follow-up: the unique index replaces the change-4 sentence "There is no unique key on `CartItems`…", and why (design.md §3). Update the comment on `CartItemRepository` that says there is no unique key. Verify with `git diff docs/adr/ TatakPinoy/Data/CartItemRepository.cs`.
+- [x] 1.2 Extend `Tests/Seed/SeedValidationTests` first: a `cart_items.csv` with the same BuyerEmail and ProductKey twice is rejected, with a message naming both. Then add the check to `SeedBuilder.CartItems`. Verify the tests pass.
+- [x] 1.3 Regenerate the script with `dotnet run --project TatakPinoy.SeedGenerator`. Check with `git diff database/` that `create-and-seed.sql` changes only by the index. Rebuild the demo database with `sqlcmd -S localhost -E -C -i database/create-and-seed.sql`, and verify it runs without errors and `sys.indexes` lists `UQ_CartItems_Buyer_Product`. Run `dotnet test` and verify `CartItemRepositoryTests` still pass, since `Add` already keeps one line.
+- [x] 1.4 Add ADR-0006's dated 2026-12-01 follow-up: the unique index replaces the change-4 sentence "There is no unique key on `CartItems`…", and why (design.md §3). Update the comment on `CartItemRepository` that says there is no unique key. Verify with `git diff docs/adr/ TatakPinoy/Data/CartItemRepository.cs`.
 
 ## 2. Checkout quote (spec: checkout)
 

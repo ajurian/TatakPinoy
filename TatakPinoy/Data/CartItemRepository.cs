@@ -35,8 +35,9 @@ public abstract record CartChangeResult
 /// <summary>
 /// Reads and writes CartItems with parameterized SQL (ADR-0002, NFR-04). Every statement is limited to the
 /// given Buyer, so one Buyer never reads or touches another's cart. The stock cap (FR-17) is applied again
-/// here with the stock in the database at the moment of writing; CartRules holds the arithmetic. There is no
-/// unique key on (Buyer, product): Add keeps one line per product inside its transaction (design §6).
+/// here with the stock in the database at the moment of writing; CartRules holds the arithmetic. The unique
+/// index UQ_CartItems_Buyer_Product keeps one line per product per Buyer, and Add raises an existing line
+/// rather than inserting a second one (ADR-0006, 2026-12-01 change 5 note).
 /// </summary>
 public sealed class CartItemRepository(string connectionString)
 {
