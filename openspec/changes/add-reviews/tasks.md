@@ -103,7 +103,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `review-po
 
 ## 6. Docs (ADR-0006, flow, ui-guidelines)
 
-- [ ] 6.1 Add ADR-0006's dated 2026-12-01 note for change 6 and update its build-order row (design.md §10). Remove *(proposed)* from "Already replied" in ui-guidelines Section 11.2. Add a change-6 build note to the US-05 flow covering the trimmed count, the arrow keys not clearing a rating, "Reply posted." and the empty-tab texts. Verify with `git diff docs/` that only these lines changed and that every text matches the specs.
+- [x] 6.1 Add ADR-0006's dated 2026-12-01 note for change 6 and update its build-order row (design.md §10). Remove *(proposed)* from "Already replied" in ui-guidelines Section 11.2. Add a change-6 build note to the US-05 flow covering the trimmed count, the arrow keys not clearing a rating, "Reply posted." and the empty-tab texts. Verify with `git diff docs/` that only these lines changed and that every text matches the specs.
 
 ## 7. Manual checklist (US-05)
 
