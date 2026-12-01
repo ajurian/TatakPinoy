@@ -9,11 +9,13 @@ namespace TatakPinoy.Forms;
 /// My Orders (US05-E1, S1, S2, P1; FR-21, FR-22): the Buyer's own Orders newest Checkout first, the selected
 /// Order's ship-to, money, items and status history, and [Cancel order] and [Confirm received] as the Order rules
 /// allow. Each change goes through OrderStatusService with the status this screen showed, so a stale row is refused
-/// ("This order is now Packed."). <see cref="StockReturned"/> tells the catalog to refresh after a cancel.
+/// ("This order is now Packed."). A Completed Order's items offer [Review] (US05-S3, FR-23), which opens the
+/// ReviewForm. <see cref="StockReturned"/> and <see cref="ReviewPosted"/> tell the catalog to refresh.
 /// </summary>
 public partial class MyOrdersForm : Form
 {
     private readonly User _buyer;
+    private readonly AppConfig _config;
     private readonly OrderRepository _orders;
     private readonly OrderItemRepository _items;
     private readonly OrderStatusHistoryRepository _history;
@@ -28,6 +30,7 @@ public partial class MyOrdersForm : Form
     {
         InitializeComponent();
         _buyer = buyer;
+        _config = config;
         _orders = new OrderRepository(config.ConnectionString);
         _items = new OrderItemRepository(config.ConnectionString);
         _history = new OrderStatusHistoryRepository(config.ConnectionString);
@@ -54,6 +57,9 @@ public partial class MyOrdersForm : Form
 
     /// <summary>True once a cancel here returned stock, so the catalog should refresh (order-tracking spec).</summary>
     public bool StockReturned { get; private set; }
+
+    /// <summary>True once a review was posted here, so the catalog re-reads its ratings (review-posting spec).</summary>
+    public bool ReviewPosted { get; private set; }
 
     protected override void OnLoad(EventArgs e)
     {
@@ -118,11 +124,12 @@ public partial class MyOrdersForm : Form
     private void dgvOrders_SelectionChanged(object? sender, EventArgs e) => ShowDetail(Selected);
 
     // The selected Order's detail: ship-to, payment and money from the list row, then its items and history.
-    private void ShowDetail(OrderListItem? order)
+    // Returns false when the items or history couldn't be read (the status line then says so).
+    private bool ShowDetail(OrderListItem? order)
     {
         layoutDetail.Visible = order is not null;
         if (order is null)
-            return;
+            return true;
 
         lblDetailHeading.Text = $"Order #{order.OrderId} — {order.BrandName}";
         lblShipTo.Text = $"{order.ShipAddress}\n{order.ShipProvince}";
@@ -133,16 +140,18 @@ public partial class MyOrdersForm : Form
 
         dgvItems.Rows.Clear();
         dgvHistory.Rows.Clear();
+        var loaded = true;
         try
         {
             foreach (var line in _items.ListForOrder(order.OrderId))
-                dgvItems.Rows.Add(line.ProductName, line.Quantity, Theme.Money(line.UnitPrice));
+                AddItemRow(order, line);
             foreach (var entry in _history.ListForOrder(order.OrderId))
                 dgvHistory.Rows.Add(entry.Status.ToString(), Theme.DateTimeText(entry.ChangedAt));
         }
         catch (SqlException)
         {
             Theme.ShowStatus(lblStatus, InputChecks.OrdersLoadFailed, failed: true);
+            loaded = false;
         }
         Theme.FitGridToRows(dgvItems, MaxItemRows);
         dgvItems.ClearSelection();
@@ -156,6 +165,62 @@ public partial class MyOrdersForm : Form
         var note = InputChecks.BuyerOrderNote(order.Status);
         lblOrderNote.Text = note ?? "";
         lblOrderNote.Visible = note is not null;
+        return loaded;
+    }
+
+    // US05-D1: the Review cell is [Review], the grey "Reviewed", or empty before Completed (US-05 criterion 1).
+    private void AddItemRow(OrderListItem order, OrderLine line)
+    {
+        var row = dgvItems.Rows[dgvItems.Rows.Add(line.ProductName, line.Quantity, Theme.Money(line.UnitPrice))];
+        row.Tag = line;
+        var index = colItemReview.Index;
+        switch (ReviewRules.CellFor(order.Status, line.Reviewed))
+        {
+            case ReviewCell.Review:
+                row.Cells[index].Value = InputChecks.ReviewButton;
+                break;
+            case ReviewCell.Reviewed:
+                row.Cells[index] = new DataGridViewTextBoxCell { Value = InputChecks.Reviewed };
+                Theme.TintCell(row.Cells[index], Theme.TextMuted);
+                break;
+            default:
+                row.Cells[index] = new DataGridViewTextBoxCell { Value = "" };
+                break;
+        }
+    }
+
+    // US05-S3 → S4: only a [Review] button cell opens the form; the click and Space on it both land here.
+    private void dgvItems_CellContentClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || e.ColumnIndex != colItemReview.Index
+            || dgvItems.Rows[e.RowIndex].Cells[e.ColumnIndex] is not DataGridViewButtonCell
+            || dgvItems.Rows[e.RowIndex].Tag is not OrderLine line || Selected is not { } order)
+            return;
+
+        // Rebuilding the items grid inside its own click or key event is unsafe, so the form opens once it returns.
+        BeginInvoke(() => Review(order, line));
+    }
+
+    // US05-S4 → P3: the ReviewForm, then the item's new Review cell and the outcome on the status line.
+    private void Review(OrderListItem order, OrderLine line)
+    {
+        lblStatus.Text = "";
+        ReviewOutcome outcome;
+        using (var form = new ReviewForm(_buyer, _config, order, line))
+        {
+            form.ShowDialog(this);
+            outcome = form.Outcome;
+        }
+        if (outcome == ReviewOutcome.Cancelled)
+            return;
+
+        // The item now shows "Reviewed" either way; a reload failure is the more urgent message.
+        if (outcome == ReviewOutcome.Posted)
+            ReviewPosted = true;
+        if (ShowDetail(order))
+            Theme.ShowStatus(lblStatus, outcome == ReviewOutcome.Posted ? InputChecks.ReviewPosted : InputChecks.AlreadyReviewed,
+                failed: outcome != ReviewOutcome.Posted);
+        dgvItems.Focus();
     }
 
     // Cancel asks first, with [Keep order] as the default (ui-guidelines 11.4): cancelling takes the order away.

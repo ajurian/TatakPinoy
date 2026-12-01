@@ -49,7 +49,7 @@ public static class SeedBuilder
         ["Orders.ShipAddress"] = 200, ["Orders.ShipProvince"] = 50, ["Orders.PaymentMethod"] = 10,
         ["Orders.PaymentStatus"] = 10, ["Orders.Status"] = 10,
         ["OrderStatusHistory.Status"] = 10,
-        ["Reviews.Text"] = 2000, ["Reviews.SellerReply"] = 1000,
+        ["Reviews.Text"] = 1000, ["Reviews.SellerReply"] = 500,
         ["Reports.Note"] = 1000, ["Reports.Status"] = 10, ["Reports.AdminAction"] = 20,
     };
 

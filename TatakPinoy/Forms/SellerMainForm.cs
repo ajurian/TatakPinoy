@@ -13,11 +13,11 @@ public partial class SellerMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy — Seller", user);
-        foreach (var soon in new[] { lblReviewsSoon, lblDashboardSoon })
-            Theme.StyleMuted(soon);
+        Theme.StyleMuted(lblDashboardSoon);
         brandTab.Initialize(user.UserId, config);
         productsTab.Initialize(user.UserId, config);
         ordersTab.Initialize(user.UserId, config);
+        reviewsTab.Initialize(user.UserId, config);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -35,5 +35,7 @@ public partial class SellerMainForm : MainForm
             productsTab.LoadProducts();
         else if (tabControl.SelectedTab == tabOrders)
             ordersTab.LoadOrders();
+        else if (tabControl.SelectedTab == tabReviews)
+            reviewsTab.LoadReviews();
     }
 }

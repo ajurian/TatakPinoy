@@ -59,6 +59,7 @@ partial class MyOrdersForm
         colItemProduct = new DataGridViewTextBoxColumn();
         colItemQty = new DataGridViewTextBoxColumn();
         colItemPrice = new DataGridViewTextBoxColumn();
+        colItemReview = new DataGridViewButtonColumn();
         lblHistoryCaption = new Label();
         dgvHistory = new DataGridView();
         colHistoryStatus = new DataGridViewTextBoxColumn();
@@ -361,15 +362,16 @@ partial class MyOrdersForm
         // dgvItems
         //
         dgvItems.AccessibleName = "Items";
-        dgvItems.Columns.AddRange(new DataGridViewColumn[] { colItemProduct, colItemQty, colItemPrice });
+        dgvItems.Columns.AddRange(new DataGridViewColumn[] { colItemProduct, colItemQty, colItemPrice, colItemReview });
         dgvItems.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         dgvItems.Margin = new Padding(0, 0, 0, 8);
         dgvItems.Name = "dgvItems";
         dgvItems.TabIndex = 0;
+        dgvItems.CellContentClick += dgvItems_CellContentClick;
         //
         // colItemProduct
         //
-        colItemProduct.FillWeight = 60F;
+        colItemProduct.FillWeight = 45F;
         colItemProduct.HeaderText = "Product";
         colItemProduct.Name = "colItemProduct";
         colItemProduct.ReadOnly = true;
@@ -389,11 +391,20 @@ partial class MyOrdersForm
         //
         priceStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         colItemPrice.DefaultCellStyle = priceStyle;
-        colItemPrice.FillWeight = 25F;
+        colItemPrice.FillWeight = 20F;
         colItemPrice.HeaderText = "Unit price";
         colItemPrice.Name = "colItemPrice";
         colItemPrice.ReadOnly = true;
         colItemPrice.SortMode = DataGridViewColumnSortMode.NotSortable;
+        //
+        // colItemReview: [Review] on a Completed order's unreviewed item, "Reviewed" once reviewed, otherwise empty
+        // (ReviewRules.CellFor swaps the cell per row).
+        //
+        colItemReview.FillWeight = 20F;
+        colItemReview.HeaderText = "Review";
+        colItemReview.Name = "colItemReview";
+        colItemReview.ReadOnly = true;
+        colItemReview.SortMode = DataGridViewColumnSortMode.NotSortable;
         //
         // lblHistoryCaption
         //
@@ -548,6 +559,7 @@ partial class MyOrdersForm
     private DataGridViewTextBoxColumn colItemProduct;
     private DataGridViewTextBoxColumn colItemQty;
     private DataGridViewTextBoxColumn colItemPrice;
+    private DataGridViewButtonColumn colItemReview;
     private Label lblHistoryCaption;
     private DataGridView dgvHistory;
     private DataGridViewTextBoxColumn colHistoryStatus;
