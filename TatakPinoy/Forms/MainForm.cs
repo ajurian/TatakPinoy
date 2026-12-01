@@ -77,6 +77,20 @@ public class MainForm : Form
     /// <summary>True once [Log out] closed the form; false when the close box did, which ends the app.</summary>
     public bool LoggedOut { get; private set; }
 
+    /// <summary>
+    /// Styles <paramref name="button"/> as a header button and puts it directly left of [Log out]. A button
+    /// added later lands between the earlier one and [Log out]: Name · [Cart (n)] · [My Orders] · [Log out].
+    /// </summary>
+    protected void AddHeaderButton(Button button)
+    {
+        Theme.StyleHeaderButton(button);
+        button.Anchor = AnchorStyles.Right;
+        button.Margin = new Padding(Theme.Space2, 0, 0, 0);
+        flowHeaderRight.Controls.Add(button);
+        // RightToLeft: index 0 is [Log out] in the corner, so index 1 sits just left of it.
+        flowHeaderRight.Controls.SetChildIndex(button, 1);
+    }
+
     /// <summary>Sets the app name ("Tatak Pinoy — Seller"), the window title and the user's name.</summary>
     protected void ShowHeader(string appName, User user)
     {

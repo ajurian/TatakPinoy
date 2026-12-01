@@ -512,9 +512,9 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
   - Add custom buttons in **[Cancel] [Primary]** order (Section 7.3). Treat any result other than the primary button as Cancel, which covers Esc and the close box.
   - Use `TaskDialogIcon.Error` only for failures. Outcome and confirmation dialogs have no icon and therefore no system sound (NFR-09).
 - **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default.
-- **Two small dialogs are built in code** in `Forms/Dialogs.cs`, not as Designer forms, because a TaskDialog can't show them:
-  - `Dialogs.ShowOriginCard(owner, cardText)`: the 7 lines in Mono, then the note "This is the status today. A printed card shows the status on its 'Status as of' date.", then [Close] (US06-O1);
-  - `Dialogs.ShowImage(owner, path, caption)`: the image, Zoom-scaled, then [Close] (US02-O1).
+- **Two small dialogs exist because a TaskDialog can't show them:**
+  - `OriginCardDialog(cardText)`, a Designer form (change 4): the title "Origin card", the 7 lines in Mono, then the note "This is the status today. A printed card shows the status on its 'Status as of' date.", then [Close] (US06-O1);
+  - `Dialogs.ShowImage(owner, path, caption)`, built in code in `Forms/Dialogs.cs`: the image, Zoom-scaled, then [Close] (US02-O1).
 - **Busy feedback:** an action that can take more than about 300 ms (login's PBKDF2 hash, Place Order's transaction) disables its button and sets `UseWaitCursor = true` until it returns. This also stops a double click from placing an order twice (US04-P3).
 
 ---
@@ -525,7 +525,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 | Form | AcceptButton (Enter) | CancelButton (Esc) |
 | --- | --- | --- |
-| LoginForm | [Log in]. While `txtCode` has focus, [Check]: switch it in `txtCode.Enter` and `Leave` (US06-S2) | — (closing exits the app) |
+| LoginForm | [Log in]. Enter in `txtCode` runs [Check] instead: `txtCode.PreviewKeyDown` marks Enter an input key and `KeyDown` runs the check, as `txtPassword` does for [Log in] (US06-S2) | — (closing exits the app) |
 | SignUpForm | [Sign up] | [Cancel] |
 | ProductDetailForm | [Add to cart] | [Close] |
 | BrandStoryForm | — | [Close] |
@@ -587,7 +587,7 @@ These are the extra points per form. Everything above still applies. Button and 
 
 | Form | Primary | Notes |
 | --- | --- | --- |
-| LoginForm | [Log in] | Two GroupBoxes side by side: "Log in" (email, password, [Log in], [Sign up] link) and "Check a product code" (US06-S2). The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
+| LoginForm | [Log in] | Two GroupBoxes, stacked and full width, sharing one label column: "Log in" (email, password, [Log in], [Sign up] link) above "Check a product code" (US06-S2). Side by side doesn't fit 800 px with two 280-px error columns. The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
 | SignUpForm | [Sign up] | Buyer and Seller radio buttons. `rdoSeller` shows the seller note under them. Email checked on Leave |
 | BuyerMainForm | none (filters act live) | Section 9.2. [Clear filters] becomes the primary only in the empty state |
 | ProductDetailForm | [Add to cart] | Image and QR panel on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |

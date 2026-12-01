@@ -387,6 +387,7 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
         Assert.Equal(new CatalogItem(id, $"TP-{id:D6}", Draft.Name, Draft.Category, Draft.Price, Draft.Stock,
             Draft.ImagePath, Draft.OriginTag, Draft.MadeIn, brand, $"{token} Co.", Created), page.Item);
         Assert.Equal((Draft.Description, Draft.Materials), (page.Description, page.Materials));
+        Assert.Equal("CAR", page.BrandRegion);
     }
 
     [Theory]
@@ -404,6 +405,61 @@ public sealed class ProductRepositoryTests(DatabaseFixture db)
 
     [Fact]
     public void FindListed_returns_null_for_an_unknown_id() => Assert.Null(_products.FindListed(-1));
+
+    // --- FindOriginCard: no listed filter (FR-34, US06-P2) ---
+
+    [Fact]
+    public void FindOriginCard_returns_the_facts_for_an_exact_code()
+    {
+        var token = Token();
+        var brand = NewBrand(db.ConnectionString, brandName: $"{token} Co.", province: "Benguet");
+        var id = NewProduct(db.ConnectionString, brand, Draft with { OriginTag = OriginTag.PhDesigned, MadeIn = "Vietnam" });
+
+        var facts = _products.FindOriginCard($"TP-{id:D6}");
+
+        Assert.Equal(new OriginCardFacts($"TP-{id:D6}", $"{token} Co.", BrandStatus.Approved, OriginTag.PhDesigned,
+            "Vietnam", "CAR"), facts);
+    }
+
+    [Fact]
+    public void FindOriginCard_ignores_case()
+    {
+        var id = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString));
+
+        Assert.Equal($"TP-{id:D6}", _products.FindOriginCard($"tp-{id:D6}")?.ProductCode);
+    }
+
+    [Fact]
+    public void FindOriginCard_doesnt_expand_padding_or_the_short_form()
+    {
+        var id = NewProduct(db.ConnectionString, NewBrand(db.ConnectionString));
+
+        Assert.Null(_products.FindOriginCard($"TP-{id}"));
+        Assert.Null(_products.FindOriginCard($"{id}"));
+        Assert.Null(_products.FindOriginCard($"{id:D6}"));
+    }
+
+    [Theory]
+    [InlineData(BrandStatus.Approved, true, false)]
+    [InlineData(BrandStatus.Approved, false, true)]
+    [InlineData(BrandStatus.Pending, false, false)]
+    [InlineData(BrandStatus.Rejected, false, false)]
+    [InlineData(BrandStatus.Suspended, false, false)]
+    public void FindOriginCard_finds_Unlisted_products_with_the_real_brand_status(BrandStatus status, bool hidden,
+                                                                                  bool suspended)
+    {
+        var brand = NewBrand(db.ConnectionString, status, province: "Cebu");
+        var id = NewProduct(db.ConnectionString, brand, hidden: hidden, suspended: suspended);
+
+        var facts = _products.FindOriginCard($"TP-{id:D6}");
+
+        Assert.NotNull(facts);
+        Assert.Equal((status, "VII"), (facts.BrandStatus, facts.BrandRegion));
+    }
+
+    [Fact]
+    public void FindOriginCard_returns_null_for_an_unknown_code() =>
+        Assert.Null(_products.FindOriginCard("TP-999999"));
 
     [Fact]
     public void ListListedByBrand_returns_only_that_brands_listed_products_newest_first()

@@ -202,4 +202,41 @@ public class InputChecksTests
     [Fact]
     public void Blank_phone_asks_for_one() =>
         Assert.Equal("Enter your mobile number.", InputChecks.Phone(" "));
+
+    // --- Messages: the origin-card spec's exact text ---
+
+    [Fact]
+    public void Origin_card_messages_match_the_spec()
+    {
+        Assert.Equal("Enter a product code, for example TP-000123.", InputChecks.EnterProductCode);
+        Assert.Equal("Couldn't check the code. Try again.", InputChecks.CodeCheckFailed);
+        Assert.Equal("QR unavailable", InputChecks.QrUnavailable);
+        Assert.Equal("Scan with any phone camera to see where this product was made.", InputChecks.QrCaption);
+        Assert.Equal("Check the code printed under the QR. It starts with TP- and has 6 digits.",
+            InputChecks.CodeNotFoundHelp);
+        Assert.Equal("This is the status today. A printed card shows the status on its 'Status as of' date.",
+            InputChecks.OriginCardTodayNote);
+    }
+
+    // --- Messages: the shopping-cart spec's exact text ---
+
+    [Fact]
+    public void Cart_messages_match_the_spec()
+    {
+        Assert.Equal("Quantity must be at least 1. Use Remove to take it out.", InputChecks.QuantityAtLeastOne);
+        Assert.Equal("Only 3 left of Piña Barong.", InputChecks.OnlyLeftOf(3, "Piña Barong"));
+        Assert.Equal("Only 3 left", InputChecks.OnlyLeft(3));
+        Assert.Equal("Added 2 × Inabel Throw to your cart.", InputChecks.AddedToCart(2, "Inabel Throw"));
+        Assert.Equal("All 12 are already in your cart", InputChecks.AllInCart(12));
+        Assert.Equal("Couldn't add to your cart. Try again.", InputChecks.AddToCartFailed);
+        Assert.Equal("Couldn't load your cart. Try again.", InputChecks.CartLoadFailed);
+        Assert.Equal("Couldn't update your cart. Try again.", InputChecks.CartUpdateFailed);
+        Assert.Equal("Your cart is empty.", InputChecks.CartEmpty);
+        Assert.Equal("Shipping: calculated at checkout", InputChecks.ShippingAtCheckout);
+        Assert.Equal("Remove unavailable items to check out: Inabel Throw, Abaca Tote.",
+            InputChecks.RemoveUnavailable(["Inabel Throw", "Abaca Tote"]));
+        Assert.Equal("Remove items that are out of stock: Coco Bowl.", InputChecks.RemoveOutOfStock(["Coco Bowl"]));
+        Assert.Equal("Lower the quantity of: Piña Barong (only 3 left).",
+            InputChecks.LowerQuantity([("Piña Barong", 3)]));
+    }
 }

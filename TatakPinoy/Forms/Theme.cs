@@ -182,6 +182,9 @@ internal static class Theme
         g.DefaultCellStyle.ForeColor = Text;
         g.DefaultCellStyle.SelectionBackColor = Selection;
         g.DefaultCellStyle.SelectionForeColor = Text;
+        g.RowHeadersDefaultCellStyle.BackColor = Surface;
+        g.RowHeadersDefaultCellStyle.SelectionBackColor = Selection;
+        g.RowHeadersDefaultCellStyle.SelectionForeColor = Text;
     }
 
     /// <summary>A grid cell's text in a status color, kept while the row is selected.</summary>
@@ -191,6 +194,16 @@ internal static class Theme
             return;
         cell.Style.ForeColor = fore;
         cell.Style.SelectionForeColor = fore;
+    }
+
+    /// <summary>A grid row for something no longer available: UnavailableRow fill and TextMuted text (US04-S4).</summary>
+    public static void StyleUnavailableRow(DataGridViewRow row)
+    {
+        if (!Recolor)
+            return;
+        row.DefaultCellStyle.BackColor = UnavailableRow;
+        row.DefaultCellStyle.ForeColor = TextMuted;
+        row.DefaultCellStyle.SelectionForeColor = TextMuted;
     }
 
     // --- Labels (Section 5) ---

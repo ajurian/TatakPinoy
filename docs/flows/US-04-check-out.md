@@ -121,7 +121,7 @@ flowchart TD
 - **Purpose:** Check what's in the cart and change quantities before Checkout (FR-17).
 - **Screen sketch:**
   1. Title "Your cart"
-  2. `dgvCart` grouped by brand. The columns are Product · Brand · Unit price · Quantity (editable) · Line total.
+  2. `dgvCart` grouped by brand. The columns are Product · Brand · Unit price · Quantity (editable) · Note · Line total. The narrow read-only Note column holds a line's "Only 3 left" or "Out of stock" mark (US04-S4), so the Quantity cell stays a plain editable number.
   3. [Remove] (`btnRemove`, acts on the selected row) → US04-P1
   4. Totals: "Items: ₱2,480.00" and "Shipping: calculated at checkout" (Section 5)
   5. Footer: [Continue shopping] → US04-C1 · **[Checkout]** (primary) → US04-S5
@@ -132,7 +132,7 @@ flowchart TD
 - **Purpose:** Show which items stop Checkout and how to fix it (Section 5 "Product visibility", Placing an order step 1).
 - **Screen sketch:** US04-S2, plus:
   1. Each Unavailable row is greyed with "Unavailable" in the Quantity cell. Each row over stock shows "Only 3 left" in red beside its quantity (or "Out of stock").
-  2. [Checkout] is disabled, and a red note beside it names the items: "Remove unavailable items to check out: Inabel Throw, Abaca Tote." For stock, the note reads "Lower the quantity of: Piña Barong (only 3 left)."
+  2. [Checkout] is disabled, and a red note beside it names the items: "Remove unavailable items to check out: Inabel Throw, Abaca Tote." For a sold-out line it reads "Remove items that are out of stock: Coco Bowl." For stock, it reads "Lower the quantity of: Piña Barong (only 3 left)." With several kinds, the sentences follow in that order.
 - **Actions:** `Edit a quantity` → US04-D2 · `Remove` → US04-P1
 - **Rules:** An Unavailable line can't have its quantity edited, only removed. Orders already placed for that product are unaffected (Section 5).
 
@@ -327,7 +327,8 @@ Payment status: GCash and Card are Paid at Checkout, and COD becomes Paid at Del
 
 ## Build notes
 
-- US04-D1/D3: `CartItemRepository` with the listed-product definition and the current stock.
+- US04-D1/D3: `CartItemRepository` with the listed-product definition and the current stock. `CartRules` gives each line's state, the items total and the note.
+- Change 4 (`add-qr-and-cart`) builds US04-E1 to US04-P1 without [Checkout]: the red note sits under the totals, and nothing is disabled yet. [Checkout], its disabled state in US04-S4 and US04-S5 onward land in change 5 (`add-checkout-and-orders`).
 - US04-P2: `CheckoutQuote.For` (`FeeCalculator.ForOrder`, plus `ShippingZoneCalculator.FeeFor` from change 8).
 - US04-P3: `CheckoutService.PlaceOrder`, which calls `OrderStatusRules.Placed`.
 - The province dropdown and `ShippingZoneCalculator` read the same `Regions` list (85 entries, `docs/research/psgc-province-to-region.md`). The dropdown sorts it A–Z for display; the research table's region order is only for the code.
