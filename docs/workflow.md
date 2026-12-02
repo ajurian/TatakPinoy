@@ -35,7 +35,7 @@ Build every Must before any Should. The Should groups are ordered so the items t
 | [x] | 5 | `add-checkout-and-orders` | FR-18, FR-19, FR-21, FR-22, NFR-07 | 2 |
 | [x] | 6 | `add-reviews` | FR-23–27 | 2 |
 | [x] | 10 | `remove-qr` | FR-32 (reworded), FR-33 (withdrawn), FR-34: the QR removed after the instructor confirmed ADET doesn't require it (ADR-0008) | 3 |
-| [ ] | 7 | `add-seller-tools` | FR-31, FR-30 (Should) | 3 |
+| [x] | 7 | `add-seller-tools` | FR-31, FR-30 (Should) | 3 |
 | [ ] | 8 | `add-marketplace-extras` | FR-28–29, FR-15, FR-36 (Should) | 3 |
 | [ ] | 9 | `add-could-features` | FR-20, FR-35 (Could) | 3 |
 | [ ] | — | Final pass | Every user story's checklist, final build, database rebuilt from the seed script. Fix found earlier: the Cancelled status in TextMuted in the Orders tab and My Orders grids (ui-guidelines Section 4.2) | 3 |
