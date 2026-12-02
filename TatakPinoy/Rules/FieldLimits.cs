@@ -21,6 +21,7 @@ public static class FieldLimits
     public const int ShipAddress = 200;
     public const int ReviewText = 1000;
     public const int SellerReply = 500;
+    public const int ReportNote = 1000;
     public const int PasswordMin = 8;
     public const int PasswordMax = 128;
 }

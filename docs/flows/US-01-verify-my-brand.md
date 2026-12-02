@@ -5,7 +5,7 @@
 **Entry points:** US01-E1 the Seller logs in. SellerMainForm always opens on the Brand tab.
 **Success end state:** The brand has been submitted and shows as Pending (US01-S3). After the Admin approves it (US-02), Add Product is enabled (US01-X1).
 **Other end states:** The Seller cancels the form, and nothing is saved (they're back on the Brand tab). Story or logo saved with the Brand status unchanged (US01-X2). The Seller logs out from any tab.
-**Out of scope:** Sign-up (FR-01). The Admin's decision, in [US-02](US-02-approve-a-brand.md). Adding and editing products (change 3, FR-10). Suspension and reinstatement by the Admin (FR-29, change 8). The flow covers only what the Seller sees of them.
+**Out of scope:** Sign-up (FR-01). The Admin's decision, in [US-02](US-02-approve-a-brand.md). Adding and editing products (change 3, FR-10). Suspension and reinstatement by the Admin (FR-29), in the `report-resolution` spec. The flow covers only what the Seller sees of them.
 **SRS:** FR-05, FR-06, FR-08, FR-09; Section 5 "Brand verification states"; US-01; Section 8 SellerMainForm, BrandProfileForm.
 **Assumptions:**
 - Required fields: every Verified field (brand name, owner name, province, DTI no., BIR COR no., proof image, owner-ID image) plus the story. The logo is optional.

@@ -7,8 +7,8 @@ using TatakPinoy.Rules;
 namespace TatakPinoy.Forms;
 
 /// <summary>
-/// The Buyer's main form: the catalog (US03-S1, S2; FR-12 to FR-14). Every filter event calls one
-/// ApplyFilters(), which runs one query and shows cached cards in the returned order (ui-guidelines
+/// The Buyer's main form: the catalog (US03-S1, S2; FR-12 to FR-15). Every filter event calls one
+/// ApplyFilters(), which runs one query and shows cached cards in the picked sort (ui-guidelines
 /// Section 9.2, NFR-03). The header's [Cart (n)] shows the cart's total quantity and opens the cart
 /// (ui-guidelines Section 7.1). [My Orders] opens the Buyer's orders (US05-E1); a Checkout lands there (US04-X1).
 /// </summary>
@@ -70,8 +70,10 @@ public partial class BuyerMainForm : MainForm
         cboCategory.Items.AddRange(Categories.All.ToArray<object>());
         cboRegion.Items.Add(AnyRegion);
         cboRegion.Items.AddRange(Regions.All.Select(r => (object)Theme.RegionLabel(r)).ToArray());
+        cboSort.Items.AddRange(CatalogSorting.Choices.Select(c => (object)c.Label).ToArray());
         cboCategory.SelectedIndex = 0;
         cboRegion.SelectedIndex = 0;
+        cboSort.SelectedIndex = 0;
         _resetting = false;
         ActiveControl = txtSearch;
     }
@@ -117,8 +119,8 @@ public partial class BuyerMainForm : MainForm
         }
         catch (SqlException)
         {
-            // ApplyFilters shows the red line and retries on the next refresh, so cards never keep
-            // "No reviews yet" while the product page shows the real average.
+            // ApplyFilters tries again on every refresh, so cards don't keep "No reviews yet" while the product
+            // page shows the real average. Under "Highest rated" it also shows the red line.
         }
     }
 
@@ -136,8 +138,9 @@ public partial class BuyerMainForm : MainForm
     }
 
     /// <summary>
-    /// US03-P1: one query, then the cached cards in the returned order. Focus stays where it was, and
-    /// the grid scrolls back to the top only when the results changed. A failure keeps the last cards.
+    /// US03-P1: one query, then the cached cards in the picked sort (FR-15). Focus stays where it was, and the grid
+    /// scrolls back to the top only when the results or their order changed. A failure keeps the last cards, and so does
+    /// "Highest rated" without its ratings: newest first under that label would be wrong.
     /// </summary>
     private void ApplyFilters()
     {
@@ -152,9 +155,16 @@ public partial class BuyerMainForm : MainForm
             Theme.ShowStatus(lblStatus, InputChecks.CatalogRefreshFailed, failed: true);
             return;
         }
-        lblStatus.Text = "";
+        var sort = CatalogSorting.Choices[cboSort.SelectedIndex].Sort;
         if (!_ratingsLoaded)
             LoadRatings();
+        if (sort == CatalogSort.HighestRated && !_ratingsLoaded)
+        {
+            Theme.ShowStatus(lblStatus, InputChecks.CatalogRefreshFailed, failed: true);
+            return;
+        }
+        lblStatus.Text = "";
+        items = CatalogSorting.Apply(items, sort, _ratings);
 
         var ids = items.Select(i => i.ProductId).ToList();
         var changed = !ids.SequenceEqual(_shownIds);
@@ -172,8 +182,20 @@ public partial class BuyerMainForm : MainForm
         }).ToArray();
         if (changed)
         {
-            flowCards.Controls.Clear(); // the cards stay cached, so nothing is disposed
-            flowCards.Controls.AddRange(cards);
+            if (cards.Length == _shownIds.Count && ids.ToHashSet().SetEquals(_shownIds))
+            {
+                // A new sort of the same cards: moving them is much faster than re-adding them all (NFR-03).
+                for (var i = 0; i < cards.Length; i++)
+                    flowCards.Controls.SetChildIndex(cards[i], i);
+            }
+            else
+            {
+                flowCards.Controls.Clear(); // the cards stay cached, so nothing is disposed
+                flowCards.Controls.AddRange(cards);
+            }
+            // A card keeps the TabIndex of its first add, so Tab would follow the old order.
+            for (var i = 0; i < cards.Length; i++)
+                cards[i].TabIndex = i;
             flowCards.AutoScrollPosition = Point.Empty;
             _shownIds = ids;
         }
@@ -250,6 +272,7 @@ public partial class BuyerMainForm : MainForm
         ApplyFilters();
     }
 
+    // The sort isn't a filter, so it stays (product-catalog spec).
     private void btnClearFilters_Click(object? sender, EventArgs e)
     {
         _resetting = true;

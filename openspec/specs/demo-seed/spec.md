@@ -133,6 +133,17 @@ Seeded Rejected and Suspended Brands SHALL have a non-blank StatusReason. Pendin
 - **WHEN** a seeded Rejected Brand is read
 - **THEN** its StatusReason is not blank
 
+### Requirement: Seeded suspensions have their report
+Every seeded Suspended Brand SHALL have an Actioned report with SuspendBrand, and every seeded Admin-suspended product of an Approved Brand an Actioned report with SuspendProduct, as if the Admin had suspended them in the app (FR-29). The seed SHALL hold at least one Open report on a product of an Approved Brand.
+
+#### Scenario: Suspended brands
+- **WHEN** the seed is loaded
+- **THEN** Lakbay Shades and Sinag Skincare each have an Actioned report with SuspendBrand
+
+#### Scenario: Open report to demo
+- **WHEN** the seed is loaded
+- **THEN** there is an Open report on a product of an Approved Brand
+
 ### Requirement: The generator draws the seed images
 The seed generator SHALL draw a placeholder image for every seeded product, a logo, a proof image and an owner-ID specimen for every Brand. Each owner-ID specimen SHALL carry the text "SAMPLE — NOT A REAL ID" (NFR-11). The images SHALL be written to the app's Images folder and stored as relative paths (NFR-12).
 

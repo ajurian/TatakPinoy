@@ -72,7 +72,8 @@ public sealed class BrandService(string connectionString, ImageStore images)
     /// <summary>
     /// Applies an Admin decision, only while the Brand is still <paramref name="expected"/>. The form
     /// checks <see cref="BrandStatusRules.RequiresReason"/> first, so a blank reason here is a bug and
-    /// throws. Change 8 reuses this for Suspend and Reinstate.
+    /// throws. The Reports tab reinstates with it; a suspension goes through <see cref="ReportService"/>,
+    /// which resolves the reports in the same transaction.
     /// </summary>
     public BrandDecisionResult Decide(int brandId, BrandStatus expected, BrandDecision decision, string? reason,
                                       DateTime now)

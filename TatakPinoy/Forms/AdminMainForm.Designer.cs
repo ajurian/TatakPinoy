@@ -28,7 +28,7 @@ partial class AdminMainForm
         tabPendingBrands = new TabPage();
         pendingBrandsTab = new PendingBrandsTab();
         tabReports = new TabPage();
-        lblReportsSoon = new Label();
+        reportsTab = new ReportsTab();
         tabSummary = new TabPage();
         lblSummarySoon = new Label();
         tabControl.SuspendLayout();
@@ -66,21 +66,18 @@ partial class AdminMainForm
         //
         // tabReports
         //
-        tabReports.Controls.Add(lblReportsSoon);
+        tabReports.Controls.Add(reportsTab);
         tabReports.Name = "tabReports";
         tabReports.Padding = new Padding(24);
         tabReports.TabIndex = 1;
         tabReports.Text = "Reports";
         tabReports.UseVisualStyleBackColor = true;
         //
-        // lblReportsSoon
+        // reportsTab
         //
-        lblReportsSoon.AutoSize = true;
-        lblReportsSoon.Location = new Point(24, 24);
-        lblReportsSoon.Margin = new Padding(0);
-        lblReportsSoon.Name = "lblReportsSoon";
-        lblReportsSoon.TabIndex = 0;
-        lblReportsSoon.Text = "Coming in a later update.";
+        reportsTab.Dock = DockStyle.Fill;
+        reportsTab.Name = "reportsTab";
+        reportsTab.TabIndex = 0;
         //
         // tabSummary
         //
@@ -111,7 +108,6 @@ partial class AdminMainForm
         tabControl.ResumeLayout(false);
         tabPendingBrands.ResumeLayout(false);
         tabReports.ResumeLayout(false);
-        tabReports.PerformLayout();
         tabSummary.ResumeLayout(false);
         tabSummary.PerformLayout();
         ResumeLayout(false);
@@ -123,7 +119,7 @@ partial class AdminMainForm
     private TabPage tabPendingBrands;
     private PendingBrandsTab pendingBrandsTab;
     private TabPage tabReports;
-    private Label lblReportsSoon;
+    private ReportsTab reportsTab;
     private TabPage tabSummary;
     private Label lblSummarySoon;
 }

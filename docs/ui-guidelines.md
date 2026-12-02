@@ -113,6 +113,7 @@ internal static class Theme
     public static void ShowStatus(Label statusLine, string text, bool failed);
     public static void ShowDisabledReason(Control action, Label note, string? reason); // null enables it
     public static void ShowLoss(Label l, bool loss);    // Error below zero, else Text
+    public static Color CatalogStateColor(CatalogState state); // Products tab, Reports tab
     public static BadgeLabel CreateBadge();             // "✔ Verified Filipino-Owned"
     public static void StyleBrandStatus(BadgeLabel pill, BrandStatus status);
 
@@ -260,6 +261,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | MyOrdersForm | 1200 × 680 | Sizable |
 | BrandProfileForm, ProductEditForm | 960 × 680. The content panel has `AutoScroll = true` | Sizable |
 | ReviewForm | 720 × 640 | FixedDialog |
+| ReportDialog | 880 wide, height to fit | FixedDialog |
 | Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 680 | FixedDialog |
 
 Every secondary form opens with `ShowDialog(owner)` and `StartPosition = CenterParent`. Dialogs set `MinimizeBox = false`, `ShowInTaskbar = false` and `ShowIcon = false`.
@@ -323,6 +325,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | My Orders | "You haven't placed any orders yet." | [Browse products] |
 | Brand tab, no brand | "You haven't submitted your brand yet" + the US01-S1 text | [Set up my brand] (primary) |
 | Admin Pending brands | "No brands are waiting for verification." | — |
+| Admin Reports | "No reports yet." | — |
 | BrandStoryForm | "This brand has no products in the catalog right now." | — |
 
 ---
@@ -383,11 +386,11 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 ### 9.2 Catalog layout (BuyerMainForm, US03-S1)
 
 - **Filter panel** on the left: 260 wide, Surface, padding 16. It holds the "Category", "Brand from", "Origin" and "Price" groups (labels in BodyBold, 16 apart) and [Clear filters].
-- **Above the grid:** `txtSearch`, 480 wide, focused on load, then the result count ("24 products", or "1 product") in TextMuted.
+- **Above the grid:** `txtSearch`, 480 wide, focused on load, then the result count ("24 products", or "1 product") in TextMuted, then "Sort by" and `cboSort`, 200 wide (FR-15). The count has a minimum width, so the sort box stays still while the count changes. [Clear filters] leaves the sort alone.
 - **Filters refresh with no debounce, spinner or Apply button** (NFR-03, US03-P1):
-  - Every filter event calls one `ApplyFilters()`. It runs one query, then shows cached cards in the returned order: `SuspendLayout`, `Controls.Clear()` without disposing, `Controls.AddRange(cards)`, `ResumeLayout`.
+  - Every filter event calls one `ApplyFilters()`. It runs one query, then shows cached cards in the picked sort: `SuspendLayout`, `Controls.Clear()` without disposing, `Controls.AddRange(cards)`, `ResumeLayout`. When only the order changed, it moves the same cards with `SetChildIndex` instead, which takes about a third of the time. Either way each card's `TabIndex` is set to its place, so Tab follows the order on screen.
   - Create each ProductCard once, keep it in a `Dictionary<int, ProductCard>`, and load each image once as a 232 × 174 thumbnail. Building 100 cards and decoding 100 images on every keystroke would break the 1 second limit.
-  - Focus stays in the control being used. A refresh never moves focus. Scroll goes back to the top only when the results change.
+  - Focus stays in the control being used. A refresh never moves focus. Scroll goes back to the top only when the results or their order change.
   - **Budget:** under 400 ms per refresh, measured with a `Stopwatch` in a Debug build and 100 products. The hard limit is 1 second *(Doherty: below about 400 ms the app feels like it's keeping up; above it, users wait and lose their thread)*.
 
 ### 9.3 Product code and origin card (ProductDetailForm, US06-S1)
@@ -494,6 +497,8 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | [Reply], already replied | Already replied | US05-X2 |
 | [Cancel order] / [Confirm received] | One note line under the order buttons for the selected order. Placed "You can cancel until the brand packs it." · Packed, Shipped "Confirm received once it's Delivered." · Delivered "Got everything? Confirm to complete the order and review it." Completed and Cancelled hide both buttons and the note. | US05-S2 |
 | Seller's next-status button at Delivered, Completed, Cancelled | "Next status", disabled, with Delivered "Waiting for the buyer to confirm receipt." · Completed "Order completed." · Cancelled "Order cancelled." beside it | FR-22 |
+| "Suspend the product", product Admin-suspended | Already suspended by admin | FR-29 |
+| "Suspend the brand", brand not Approved | Only an Approved brand can be suspended | FR-29 |
 
 Texts marked *proposed* are defaults. The change that builds the screen fixes the final wording in its spec.
 
@@ -512,7 +517,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
   - It is stock, takes custom button text and a default button, and closes on Esc when `AllowCancel = true`.
   - Add custom buttons in **[Cancel] [Primary]** order (Section 7.3). Treat any result other than the primary button as Cancel, which covers Esc and the close box.
   - Use `TaskDialogIcon.Error` only for failures. Outcome and confirmation dialogs have no icon and therefore no system sound (NFR-09).
-- **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default.
+- **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default. On the Reports tab's "Suspend <product name>?" ([Cancel] [Suspend product]) and "Suspend <brand name>?" ([Cancel] [Suspend brand]), [Cancel] is the default (FR-29).
 - **Two small dialogs exist because a TaskDialog can't show them:**
   - `OriginCardDialog(cardText)`, a Designer form (change 4): the title "Origin card", the 6 lines in Mono, then the note "This is the status today.", then [Close] (US06-O1);
   - `Dialogs.ShowImage(owner, path, caption)`, built in code in `Forms/Dialogs.cs`: the image, Zoom-scaled, then [Close] (US02-O1).
@@ -534,6 +539,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 | CheckoutForm | [Place Order] | [Back to cart] |
 | MyOrdersForm | — (actions depend on the row) | [Close] |
 | ReviewForm | [Submit] | [Cancel] |
+| ReportDialog | [Send report] | [Cancel] |
 | BrandProfileForm | [Submit for verification] / [Save changes] | [Cancel] |
 | ProductEditForm | [Save product] | [Cancel] |
 | Main forms | — | — |
@@ -544,7 +550,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 **Tab order**
 
 - `TabIndex` follows reading order: header, then content top to bottom and left to right, then the footer.
-- Labels, help text and error labels are not tab stops.
+- Labels, help text and error labels are not tab stops. A scrolling area with no tab stops scrolls with PageUp and PageDown instead: the product page, and the report details on the Reports tab.
 - Set `ActiveControl` to the first field (LoginForm: email; BuyerMainForm: search; CheckoutForm: street address).
 - Check the order with the Designer's View → Tab Order before each screenshot review.
 
@@ -584,14 +590,14 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 ## 15. Form-by-form notes
 
-These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…] and "Mark as Packed".
+These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product] and "Mark as Packed".
 
 | Form | Primary | Notes |
 | --- | --- | --- |
 | LoginForm | [Log in] | Two GroupBoxes, stacked and full width, sharing one label column: "Log in" (email, password, [Log in], [Sign up] link) above "Check a product code" (US06-S2). Side by side doesn't fit 800 px with two 280-px error columns. The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
 | SignUpForm | [Sign up] | Buyer and Seller radio buttons. `rdoSeller` shows the seller note under them. Email checked on Leave |
 | BuyerMainForm | none (filters act live) | Section 9.2. [Clear filters] becomes the primary only in the empty state |
-| ProductDetailForm | [Add to cart] | Image, Product code and [Show origin card] on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |
+| ProductDetailForm | [Add to cart] | Image, Product code and [Show origin card] on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] is a secondary button in the footer, left of [Close]. It opens ReportDialog (FR-28), and "Report sent. The admin will check it." then shows under [Add to cart] |
 | BrandStoryForm | none | Logo 96, name, badge, "Based in <province>, <region name (code)>", story wrapped at 640, card grid |
 | CartForm | [Checkout] | Grid grouped by brand. Unavailable rows have UnavailableRow fill and "Unavailable" in the Quantity cell. "Shipping: calculated at checkout" under the totals |
 | CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading, pinned above the footer so it is always in view beside [Place Order]. Amounts show "—" until a province is picked |
@@ -601,7 +607,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
 | MarginCalculator | none (live) | Inputs (price, product cost, packaging cost) in the three-column grid, then the help line, then the results under the inputs, right-aligned in Heading: "Platform fee (5%)", "Net profit", "Margin". They show "—" until all three amounts are filled in and valid. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
-| AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
+| AdminMainForm | [Approve <brand name>] on Pending brands. [Resolve report] or [Reinstate <brand name>] on Reports | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports: the same layout, with one strip in three states. An Open report shows "Dismiss", "Suspend the product" and "Suspend the brand", the reason box (enabled only for the brand) and [Resolve report]. A resolved report of a Suspended brand shows its outcome, the reason box and [Reinstate …]. Any other resolved report shows its outcome only. The Summary tab follows the same layout |
 
 ---
 
