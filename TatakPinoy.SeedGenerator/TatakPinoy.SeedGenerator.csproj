@@ -9,10 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="QRCoder" Version="1.9.0" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\TatakPinoy\TatakPinoy.csproj" />
   </ItemGroup>
 

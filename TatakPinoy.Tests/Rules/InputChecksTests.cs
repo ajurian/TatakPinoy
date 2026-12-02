@@ -211,12 +211,9 @@ public class InputChecksTests
     {
         Assert.Equal("Enter a product code, for example TP-000123.", InputChecks.EnterProductCode);
         Assert.Equal("Couldn't check the code. Try again.", InputChecks.CodeCheckFailed);
-        Assert.Equal("QR unavailable", InputChecks.QrUnavailable);
-        Assert.Equal("Scan with any phone camera to see where this product was made.", InputChecks.QrCaption);
-        Assert.Equal("Check the code printed under the QR. It starts with TP- and has 6 digits.",
+        Assert.Equal("Check the code on the product page. It starts with TP- and has 6 digits.",
             InputChecks.CodeNotFoundHelp);
-        Assert.Equal("This is the status today. A printed card shows the status on its 'Status as of' date.",
-            InputChecks.OriginCardTodayNote);
+        Assert.Equal("This is the status today.", InputChecks.OriginCardTodayNote);
     }
 
     // --- Messages: the shopping-cart spec's exact text ---

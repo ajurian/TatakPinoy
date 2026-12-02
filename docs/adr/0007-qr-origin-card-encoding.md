@@ -1,5 +1,7 @@
 # QR origin card: plain UTF-8, no ECI header, no byte-order mark
 
+**Superseded by [ADR-0008](0008-remove-the-qr.md) on 2026-12-02.** The app no longer draws a QR. The rest of this record is kept as history, and its open iPhone scan no longer applies.
+
 The origin card QR is generated with QRCoder at ECC level M, as plain UTF-8 bytes. It uses `forceUtf8: true`, `utf8BOM: false` and `eciMode: Default`, so there is no ECI header (SRS FR-32, FR-33, Section 5). The card text keeps the "—" separators and joins its seven lines with `\n`, as `OriginCardFormatter` produces it (ADR-0006).
 
 ## Day 1 scan test (2026-11-29)
