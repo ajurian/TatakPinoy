@@ -439,4 +439,25 @@ public class InputChecksTests
         Assert.Equal("This review already has a reply.", InputChecks.ReviewAlreadyHasReply);
         Assert.Equal("Couldn't post your reply. Try again.", InputChecks.ReplyPostFailed);
     }
+
+    // --- Messages: the margin-calculator spec's exact text ---
+
+    [Fact]
+    public void Margin_calculator_texts_match_the_spec()
+    {
+        Assert.Equal("Enter an amount like 1,250.00.", InputChecks.AmountFormat);
+        Assert.Equal("Enter ₱100,000.00 or less.", InputChecks.AmountTooHigh);
+        Assert.Equal("Loss at this price", InputChecks.LossAtThisPrice);
+        Assert.Equal("Fill in all three amounts. Type 0 if there's no cost.", InputChecks.MarginHelp);
+    }
+
+    // --- Messages: the seller-dashboard spec's exact text ---
+
+    [Fact]
+    public void Dashboard_sales_texts_match_the_spec()
+    {
+        Assert.Equal("Every order except Cancelled, paid or not.", InputChecks.SalesHelp);
+        Assert.Equal("Passed on to the courier, not part of your earnings.", InputChecks.ShippingHelp);
+        Assert.Equal("Couldn't load your sales. Select the Dashboard tab again to retry.", InputChecks.SalesLoadFailed);
+    }
 }

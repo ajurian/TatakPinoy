@@ -1,14 +1,15 @@
 using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
 using TatakPinoy.Models;
+using TatakPinoy.Rules;
 using static TatakPinoy.Tests.Data.ProductTestData;
 
 namespace TatakPinoy.Tests.Data;
 
 /// <summary>
 /// OrderRepository, OrderItemRepository and OrderStatusHistoryRepository against TatakPinoy_Test: the writes
-/// CheckoutService and OrderStatusService make inside their transaction, and the lists My Orders and the
-/// Seller's Orders tab read.
+/// CheckoutService and OrderStatusService make inside their transaction, the lists My Orders and the
+/// Seller's Orders tab read, and the Dashboard tab's totals.
 /// </summary>
 [Collection("Database")]
 public sealed class OrderRepositoryTests(DatabaseFixture db)
@@ -255,5 +256,66 @@ public sealed class OrderRepositoryTests(DatabaseFixture db)
         var fields = typeof(OrderListItem).GetProperties().Select(p => p.Name).ToList();
 
         Assert.DoesNotContain(fields, f => f.Contains("Email") || f.Contains("Phone"));
+    }
+
+    // --- TotalsByStatus: the Dashboard tab's figures (FR-30) ---
+
+    private void InsertSale(int buyer, int brand, OrderStatus status, decimal subtotal, decimal fee, decimal shipping)
+    {
+        var order = NewOrder(buyer, brand);
+        order.Status = status;
+        order.Subtotal = subtotal;
+        order.PlatformFee = fee;
+        order.ShippingFee = shipping;
+        order.Total = subtotal + shipping;
+        Insert(order);
+    }
+
+    [Fact]
+    public void TotalsByStatus_gives_one_row_per_status_with_the_count_and_the_three_sums()
+    {
+        var buyer = NewBuyer(db.ConnectionString);
+        var brand = NewBrand(db.ConnectionString);
+        InsertSale(buyer, brand, OrderStatus.Completed, 2140m, 107m, 60m);
+        InsertSale(buyer, brand, OrderStatus.Placed, 499.50m, 24.98m, 90m);
+        InsertSale(buyer, brand, OrderStatus.Completed, 1150m, 57.50m, 130m);
+        InsertSale(buyer, brand, OrderStatus.Cancelled, 890m, 44.50m, 60m);
+
+        var totals = _orders.TotalsByStatus(brand);
+
+        Assert.Equal(
+            [
+                new StatusTotals(OrderStatus.Placed, 1, 499.50m, 24.98m, 90m),
+                new StatusTotals(OrderStatus.Completed, 2, 3290m, 164.50m, 190m),
+                new StatusTotals(OrderStatus.Cancelled, 1, 890m, 44.50m, 60m),
+            ],
+            totals.OrderBy(t => t.Status));
+    }
+
+    [Fact]
+    public void TotalsByStatus_leaves_out_other_brands_orders()
+    {
+        var buyer = NewBuyer(db.ConnectionString);
+        var brand = NewBrand(db.ConnectionString);
+        InsertSale(buyer, brand, OrderStatus.Placed, 1000m, 50m, 130m);
+        InsertSale(buyer, NewBrand(db.ConnectionString), OrderStatus.Placed, 840m, 42m, 60m);
+
+        Assert.Equal([new StatusTotals(OrderStatus.Placed, 1, 1000m, 50m, 130m)], _orders.TotalsByStatus(brand));
+    }
+
+    [Fact]
+    public void TotalsByStatus_of_a_brand_with_no_orders_is_empty() =>
+        Assert.Empty(_orders.TotalsByStatus(NewBrand(db.ConnectionString)));
+
+    [Fact]
+    public void TotalsByStatus_adds_the_stored_fees_and_keeps_each_orders_rounding()
+    {
+        // 5% of the ₱20.20 sum is ₱1.01; the two stored fees are ₱0.51 each (ADR-0004).
+        var buyer = NewBuyer(db.ConnectionString);
+        var brand = NewBrand(db.ConnectionString);
+        InsertSale(buyer, brand, OrderStatus.Placed, 10.10m, 0.51m, 60m);
+        InsertSale(buyer, brand, OrderStatus.Placed, 10.10m, 0.51m, 60m);
+
+        Assert.Equal([new StatusTotals(OrderStatus.Placed, 2, 20.20m, 1.02m, 120m)], _orders.TotalsByStatus(brand));
     }
 }

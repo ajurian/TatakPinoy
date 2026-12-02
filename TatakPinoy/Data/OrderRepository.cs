@@ -1,6 +1,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using TatakPinoy.Models;
+using TatakPinoy.Rules;
 
 namespace TatakPinoy.Data;
 
@@ -123,6 +124,29 @@ public sealed class OrderRepository(string connectionString)
             """, connection);
         command.Parameters.Add("@brand", SqlDbType.Int).Value = brandId;
         return ReadList(command);
+    }
+
+    /// <summary>
+    /// The Brand's order count and stored amounts per Order status, for the Dashboard tab (FR-30). A status with no
+    /// orders has no row. It adds up stored columns and never recomputes a fee (ADR-0004), and it reads only Orders,
+    /// so no buyer data can reach the tab (NFR-05).
+    /// </summary>
+    public IReadOnlyList<StatusTotals> TotalsByStatus(int brandId)
+    {
+        using var connection = Open();
+        using var command = new SqlCommand("""
+            SELECT Status, COUNT(*), SUM(Subtotal), SUM(PlatformFee), SUM(ShippingFee)
+            FROM Orders WHERE BrandId = @brand GROUP BY Status
+            """, connection);
+        command.Parameters.Add("@brand", SqlDbType.Int).Value = brandId;
+        using var r = command.ExecuteReader();
+        var totals = new List<StatusTotals>();
+        while (r.Read())
+        {
+            totals.Add(new StatusTotals(Enum.Parse<OrderStatus>(r.GetString(0)), r.GetInt32(1),
+                r.GetDecimal(2), r.GetDecimal(3), r.GetDecimal(4)));
+        }
+        return totals;
     }
 
     private static IReadOnlyList<OrderListItem> ReadList(SqlCommand command)

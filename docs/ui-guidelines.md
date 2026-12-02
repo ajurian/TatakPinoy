@@ -112,12 +112,14 @@ internal static class Theme
     public static void ShowFieldError(Label error, Control field, string? message); // null clears it
     public static void ShowStatus(Label statusLine, string text, bool failed);
     public static void ShowDisabledReason(Control action, Label note, string? reason); // null enables it
+    public static void ShowLoss(Label l, bool loss);    // Error below zero, else Text
     public static BadgeLabel CreateBadge();             // "✔ Verified Filipino-Owned"
     public static void StyleBrandStatus(BadgeLabel pill, BrandStatus status);
 
     // Display formats (Section 10), each calling Rules/DisplayFormat
     public static string Money(decimal amount);         // "₱1,250.00"
     public static string MoneyOrDash(decimal? amount);  // "—" while unknown (Checkout before a province)
+    public static string Percent(decimal? percent);     // "43.8%", "—" while unknown
     public static string DateTimeText(DateTime t);      // "2026-12-03 14:05"
     public static string DateText(DateOnly d);          // "2026-12-03"
     public static string Rating(decimal? average, int buyers); // "4.5 ★ (12 buyers)" or "No reviews yet"
@@ -149,7 +151,7 @@ Contrast ratios are WCAG 2.2, checked by script. Text needs at least 4.5:1 (AA).
 | OnPrimaryMuted | `#D6E0F5` | The user's name in the header, header-button border | 7.4:1 on Primary |
 | Selection | `#DCE6F7` | Selected grid row background | Text on it 12.6:1 |
 | DisabledFill | `#E1E4E8` | A disabled primary button's fill | Disabled controls are exempt |
-| Error | `#B3261E` | Field errors, Rejected and Suspended, blocked cart notes, failure status lines, the review hint while failing | 6.5:1 on white · 6.1:1 on Page · 5.7:1 on ErrorTint |
+| Error | `#B3261E` | Field errors, Rejected and Suspended, blocked cart notes, failure status lines, a loss in the margin calculator, the review hint while failing | 6.5:1 on white · 6.1:1 on Page · 5.7:1 on ErrorTint |
 | ErrorTint | `#FDECEA` | The Rejected banner and the admin's reason box background | — |
 | Pending | `#8A5300` | "Pending verification" | 6.3:1 on white · 5.8:1 on PendingTint |
 | PendingTint | `#FFF4DC` | The Pending pill background | — |
@@ -163,7 +165,7 @@ Contrast ratios are WCAG 2.2, checked by script. Text needs at least 4.5:1 (AA).
 Each status color keeps one meaning across the whole app *(Similarity: users learn a color once and read it everywhere)*:
 
 - **Blue (Primary)** means you can act: the primary button, links, the header and a focused card. Nothing that can't be clicked is blue.
-- **Red (Error)** means something is wrong or blocked: a field error, Rejected, Suspended, "Suspended by admin", a cart line over stock, a failed save. Red is never decoration. The flag's red stays reserved for this meaning.
+- **Red (Error)** means something is wrong or blocked: a field error, Rejected, Suspended, "Suspended by admin", a cart line over stock, a failed save, a loss in the margin calculator. Red is never decoration. The flag's red stays reserved for this meaning.
 - **Amber (Pending)** means waiting for someone else. It is used only for Pending verification.
 - **Green (Success)** means good to go: the "Verified Filipino-Owned" badge, "Ready to post." and a success status line.
 - **Grey (TextMuted, UnavailableRow)** means not available, or secondary information: Out of stock, Unavailable, Hidden, Not in catalog, Earlier review, Reviewed.
@@ -234,7 +236,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | --- | --- |
 | Button | Height 32. Min width 96. `AutoSize = true` with `Padding(12, 0, 12, 0)` so long names ("Approve Habi Co.", "Submit for verification") fit |
 | Header button | Height 32, inside the 56 px header bar |
-| TextBox, single line | Width 360 (`FieldWidth`). Its height follows the font (about 25). `MaxLength` set from the flow's limit |
+| TextBox, single line | Width 360 (`FieldWidth`), or 120 (`ShortFieldWidth`) for the MarginCalculator's amounts. Its height follows the font (about 25). `MaxLength` set from the flow's limit |
 | TextBox, multi-line | Width 360, or the full content width for review and story text. Height 96 (4 lines) or 144 (6 lines) for review and story. `ScrollBars = Vertical`, `AcceptsReturn = true` |
 | ComboBox | `DropDownStyle = DropDownList` for every fixed list (province, category, region, Origin tag). Width 360. `DropDownHeight = 320` for the 85 provinces. Type-to-jump comes built in |
 | NumericUpDown | Width 120. Price fields: `ThousandsSeparator = true`, `DecimalPlaces = 2`. Quantity: `DecimalPlaces = 0`, `Minimum = 1`. Catalog price filter: 0 to 100,000, `Increment = 100`, `DecimalPlaces = 0` |
@@ -424,12 +426,13 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | What | Format | Example |
 | --- | --- | --- |
 | Money | `"₱" + amount.ToString("#,##0.00", CultureInfo.InvariantCulture)` | ₱1,250.00 |
+| Money below zero | The minus sign (U+2212) before the peso sign | −₱25.00 |
 | Unknown amount | An em dash | Shipping — |
 | Date and time | `yyyy-MM-dd HH:mm`, 24-hour | 2026-12-03 14:05 |
 | Date | `yyyy-MM-dd` | 2026-12-03 |
 | Product rating | One decimal, the ★, then the buyer count | 4.5 ★ (12 buyers) · 5.0 ★ (1 buyer) · No reviews yet |
 | Counts | A number and a noun, singular for 1 | 24 products · 1 product · 12 in stock |
-| Margin % | One decimal | 18.4% |
+| Margin % | One decimal, rounded half away from zero, with the minus sign (U+2212) below zero. An em dash while unknown | 18.4% · −25.0% · — |
 | Product code | As stored | TP-000123 |
 | Region | "Name (Code)" in lists, the code alone on the origin card | Cordillera Administrative Region (CAR) |
 | Order number | "#" and the OrderId | Order #1042 |
@@ -581,7 +584,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 ## 15. Form-by-form notes
 
-These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…], "Mark as Packed" and "Loss at this price".
+These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…] and "Mark as Packed".
 
 | Form | Primary | Notes |
 | --- | --- | --- |
@@ -594,10 +597,10 @@ These are the extra points per form. Everything above still applies. Button and 
 | CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading, pinned above the footer so it is always in view beside [Place Order]. Amounts show "—" until a province is picked |
 | MyOrdersForm | none | Orders grid, detail with status history (oldest first), items grid with the per-row [Review]. A [Close] button in the footer |
 | ReviewForm | [Submit] | Two StarRatings with help text, `txtReview` full width with its live count "23 characters (40 minimum)", `lblHint`, the permanence note in Small TextMuted |
-| SellerMainForm | one per tab | Brand tab: the status pill and summary, primary [Set up my brand] or [Edit and resubmit] by state (US-01). Products: [Add Product]. Orders: the next-status button, named for the next status ("Mark as Packed"). Reviews: [Reply]. Product rows show "Hidden", "Not in catalog" (TextMuted) or "Suspended by admin" (Error) |
+| SellerMainForm | one per tab | Brand tab: the status pill and summary, primary [Set up my brand] or [Edit and resubmit] by state (US-01). Products: [Add Product]. Orders: the next-status button, named for the next status ("Mark as Packed"). Reviews: [Reply]. Dashboard: no primary button, because the tab has no action. Product rows show "Hidden", "Not in catalog" (TextMuted) or "Suspended by admin" (Error) |
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
-| MarginCalculator | none (live) | Inputs on the left (price, product cost, packaging cost), results on the right, right-aligned in Heading: Platform fee, net profit, margin %. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
+| MarginCalculator | none (live) | Inputs (price, product cost, packaging cost) in the three-column grid, then the help line, then the results under the inputs, right-aligned in Heading: "Platform fee (5%)", "Net profit", "Margin". They show "—" until all three amounts are filled in and valid. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
 | AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
 
 ---
@@ -618,7 +621,7 @@ For each new form, take screenshots at 125% in these states: **default**, **ever
 - [ ] Each field error is red text right beside its field, worded as in the flow, with the entries kept. No message box appears for a field error.
 - [ ] Every disabled button has its reason visible beside it, without hovering.
 - [ ] Each Brand status shows as its pill, with its word. The badge reads "✔ Verified Filipino-Owned" in green.
-- [ ] Red appears only for errors, Rejected, Suspended and blocked items. Amber only for Pending. Green only for the badge, "Ready to post." and success lines.
+- [ ] Red appears only for errors, Rejected, Suspended, blocked items and a loss in the margin calculator. Amber only for Pending. Green only for the badge, "Ready to post." and success lines.
 - [ ] Empty lists show the flow's empty-state text, and at most one button.
 - [ ] Success shows in the status line, not a dialog. Dialogs appear only for decisions and outcomes that move the user.
 

@@ -52,4 +52,46 @@ public class FeeCalculatorTests
     [Fact]
     public void Order_with_no_items_is_refused() =>
         Assert.Throws<ArgumentException>(() => FeeCalculator.ForOrder([], 60m));
+
+    // --- ForMargin: the margin-calculator spec's worked examples (FR-31) ---
+
+    [Fact]
+    public void Margin_takes_the_fee_and_both_costs_from_the_price() =>
+        Assert.Equal(new MarginResult(62.50m, 547.50m, 43.8m), FeeCalculator.ForMargin(1250m, 600m, 40m));
+
+    [Fact]
+    public void Margin_fee_rounds_half_away_from_zero()
+    {
+        var margin = FeeCalculator.ForMargin(10.10m, 0m, 0m);
+
+        Assert.Equal(0.51m, margin.PlatformFee);
+        Assert.Equal(9.59m, margin.NetProfit);
+    }
+
+    [Fact]
+    public void Margin_is_negative_at_a_loss() =>
+        Assert.Equal(new MarginResult(5m, -25m, -25m), FeeCalculator.ForMargin(100m, 100m, 20m));
+
+    [Fact]
+    public void Margin_is_zero_at_break_even() =>
+        Assert.Equal(new MarginResult(5m, 0m, 0m), FeeCalculator.ForMargin(100m, 90m, 5m));
+
+    [Theory]
+    [InlineData(100, 100, true)]
+    [InlineData(100, 95, false)]
+    [InlineData(100, 90, false)]
+    [InlineData(0, 10, true)]
+    public void Only_a_Net_profit_below_zero_is_a_loss(int price, int productCost, bool loss) =>
+        Assert.Equal(loss, FeeCalculator.ForMargin(price, productCost, 0m).IsLoss);
+
+    [Fact]
+    public void Margin_percent_is_unknown_at_price_0() =>
+        Assert.Equal(new MarginResult(0m, -10m, null), FeeCalculator.ForMargin(0m, 10m, 0m));
+
+    [Theory]
+    [InlineData(-1, 0, 0)]
+    [InlineData(100, -1, 0)]
+    [InlineData(100, 0, -1)]
+    public void Margin_refuses_a_negative_amount(int price, int productCost, int packagingCost) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => FeeCalculator.ForMargin(price, productCost, packagingCost));
 }

@@ -137,8 +137,20 @@ The marketplace's 5% of the Item subtotal, taken from the Seller's earnings and 
 _Avoid_: Commission, service fee, transaction fee
 
 **Net earnings**:
-What the Seller keeps from an order: Item subtotal minus Platform fee. Shipping is never part of it.
+What the Seller keeps from an order: Item subtotal minus Platform fee. Shipping is never part of it, and the Seller's own costs are not subtracted (that is Net profit).
 _Avoid_: Profit, revenue, income
+
+**Total sales**:
+The sum of a Brand's Item subtotals over every Order except Cancelled, whether Paid or Unpaid. Shipping is never part of it.
+_Avoid_: Revenue, gross sales, turnover
+
+**Net profit**:
+What one product leaves the Seller: its price minus the Platform fee, the product cost and the packaging cost. It is per item and subtracts the Seller's costs, while Net earnings is per order and does not.
+_Avoid_: Net earnings (for an item), earnings, gain
+
+**Margin %**:
+The Net profit as a percentage of the price. It is unknown at a price of 0. On screen its label is "Margin", because the value carries the % sign.
+_Avoid_: Markup, profit rate
 
 **Shipping fee**:
 The charge per order that passes through the Seller to the courier, fixed at checkout.
