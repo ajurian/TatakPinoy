@@ -21,8 +21,8 @@ The Shipping zone SHALL be Same region when the Brand region equals the delivery
 - **WHEN** an XI brand ships to Benguet
 - **THEN** the zone is Different island group
 
-### Requirement: Each zone has a fixed Shipping fee
-The Shipping fee per order SHALL be ₱60 for Same region, ₱90 for Same island group and ₱130 for Different island group. These placeholder rates SHALL be kept in one place in the code. The flat fee without FR-36 SHALL be ₱60.
+### Requirement: Each Shipping zone has its own Shipping fee
+The Shipping fee per order SHALL be ₱60 for Same region, ₱90 for Same island group and ₱130 for Different island group. These placeholder rates SHALL be kept in one place in the code.
 
 #### Scenario: Section 5 example
 - **GIVEN** a cart with items from a Benguet brand (CAR, Luzon) and a Davao del Sur brand (XI, Mindanao)
@@ -44,10 +44,6 @@ The Shipping fee per order SHALL be ₱60 for Same region, ₱90 for Same island
 #### Scenario: Metro Manila
 - **WHEN** an NCR brand ships to Metro Manila
 - **THEN** the Shipping fee is ₱60
-
-#### Scenario: Flat fee
-- **WHEN** the flat Shipping fee is read
-- **THEN** it is ₱60
 
 ### Requirement: Unknown places are refused
 Working out a fee for a province or region not in the Appendix A lists SHALL fail. Only a bug can cause this, because the province always comes from the dropdown and the Brand region from the map.
