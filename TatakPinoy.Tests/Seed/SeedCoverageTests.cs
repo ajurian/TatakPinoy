@@ -249,4 +249,23 @@ public class SeedCoverageTests
     [Fact]
     public void Reports_cover_every_status() =>
         Assert.All(Enum.GetValues<ReportStatus>(), s => Assert.Contains(Data.Reports, r => r.Status == s));
+
+    // As if the Admin had suspended them in the app, so [Reinstate …] is reachable for every Suspended brand (FR-29).
+    [Fact]
+    public void Every_seeded_suspension_has_the_report_behind_it()
+    {
+        var suspendedBrands = Data.Brands.Where(b => b.Status == BrandStatus.Suspended).ToList();
+        Assert.NotEmpty(suspendedBrands);
+        Assert.All(suspendedBrands, b => Assert.Contains(Data.Reports, r => r.BrandId == b.BrandId
+            && r is { Status: ReportStatus.Actioned, AdminAction: AdminAction.SuspendBrand }));
+
+        var approved = Data.Brands.Where(b => b.Status == BrandStatus.Approved).Select(b => b.BrandId).ToHashSet();
+        var suspendedProducts = Data.Products.Where(p => p.IsSuspended && approved.Contains(p.BrandId)).ToList();
+        Assert.NotEmpty(suspendedProducts);
+        Assert.All(suspendedProducts, p => Assert.Contains(Data.Reports, r => r.ProductId == p.ProductId
+            && r is { Status: ReportStatus.Actioned, AdminAction: AdminAction.SuspendProduct }));
+
+        Assert.Contains(Data.Reports, r => r is { Status: ReportStatus.Open, ProductId: not null }
+            && approved.Contains(r.BrandId));
+    }
 }

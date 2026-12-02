@@ -28,20 +28,16 @@ partial class AdminMainForm
         tabPendingBrands = new TabPage();
         pendingBrandsTab = new PendingBrandsTab();
         tabReports = new TabPage();
-        lblReportsSoon = new Label();
-        tabSummary = new TabPage();
-        lblSummarySoon = new Label();
+        reportsTab = new ReportsTab();
         tabControl.SuspendLayout();
         tabPendingBrands.SuspendLayout();
         tabReports.SuspendLayout();
-        tabSummary.SuspendLayout();
         SuspendLayout();
         //
         // tabControl
         //
         tabControl.Controls.Add(tabPendingBrands);
         tabControl.Controls.Add(tabReports);
-        tabControl.Controls.Add(tabSummary);
         tabControl.Dock = DockStyle.Fill;
         tabControl.Name = "tabControl";
         tabControl.Padding = new Point(16, 6);
@@ -66,39 +62,18 @@ partial class AdminMainForm
         //
         // tabReports
         //
-        tabReports.Controls.Add(lblReportsSoon);
+        tabReports.Controls.Add(reportsTab);
         tabReports.Name = "tabReports";
         tabReports.Padding = new Padding(24);
         tabReports.TabIndex = 1;
         tabReports.Text = "Reports";
         tabReports.UseVisualStyleBackColor = true;
         //
-        // lblReportsSoon
+        // reportsTab
         //
-        lblReportsSoon.AutoSize = true;
-        lblReportsSoon.Location = new Point(24, 24);
-        lblReportsSoon.Margin = new Padding(0);
-        lblReportsSoon.Name = "lblReportsSoon";
-        lblReportsSoon.TabIndex = 0;
-        lblReportsSoon.Text = "Coming in a later update.";
-        //
-        // tabSummary
-        //
-        tabSummary.Controls.Add(lblSummarySoon);
-        tabSummary.Name = "tabSummary";
-        tabSummary.Padding = new Padding(24);
-        tabSummary.TabIndex = 2;
-        tabSummary.Text = "Summary";
-        tabSummary.UseVisualStyleBackColor = true;
-        //
-        // lblSummarySoon
-        //
-        lblSummarySoon.AutoSize = true;
-        lblSummarySoon.Location = new Point(24, 24);
-        lblSummarySoon.Margin = new Padding(0);
-        lblSummarySoon.Name = "lblSummarySoon";
-        lblSummarySoon.TabIndex = 0;
-        lblSummarySoon.Text = "Coming in a later update.";
+        reportsTab.Dock = DockStyle.Fill;
+        reportsTab.Name = "reportsTab";
+        reportsTab.TabIndex = 0;
         //
         // AdminMainForm
         //
@@ -111,9 +86,6 @@ partial class AdminMainForm
         tabControl.ResumeLayout(false);
         tabPendingBrands.ResumeLayout(false);
         tabReports.ResumeLayout(false);
-        tabReports.PerformLayout();
-        tabSummary.ResumeLayout(false);
-        tabSummary.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -123,7 +95,5 @@ partial class AdminMainForm
     private TabPage tabPendingBrands;
     private PendingBrandsTab pendingBrandsTab;
     private TabPage tabReports;
-    private Label lblReportsSoon;
-    private TabPage tabSummary;
-    private Label lblSummarySoon;
+    private ReportsTab reportsTab;
 }

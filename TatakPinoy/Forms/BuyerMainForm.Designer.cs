@@ -37,6 +37,8 @@ partial class BuyerMainForm
         flowSearch = new FlowLayoutPanel();
         txtSearch = new TextBox();
         lblCount = new Label();
+        lblSort = new Label();
+        cboSort = new ComboBox();
         pnlFilters = new Panel();
         flowFilters = new FlowLayoutPanel();
         lblCategory = new Label();
@@ -147,6 +149,8 @@ partial class BuyerMainForm
         flowSearch.AutoSize = true;
         flowSearch.Controls.Add(txtSearch);
         flowSearch.Controls.Add(lblCount);
+        flowSearch.Controls.Add(lblSort);
+        flowSearch.Controls.Add(cboSort);
         flowSearch.Dock = DockStyle.Top;
         flowSearch.Name = "flowSearch";
         flowSearch.Padding = new Padding(8, 0, 0, 0);
@@ -163,12 +167,32 @@ partial class BuyerMainForm
         txtSearch.TabIndex = 0;
         txtSearch.TextChanged += Filter_Changed;
         //
-        // lblCount
+        // lblCount: its minimum width keeps "Sort by" still while the count changes.
         //
         lblCount.Anchor = AnchorStyles.Left;
         lblCount.AutoSize = true;
-        lblCount.Margin = new Padding(0);
+        lblCount.Margin = new Padding(0, 0, 16, 0);
+        lblCount.MinimumSize = new Size(96, 0);
         lblCount.Name = "lblCount";
+        //
+        // lblSort
+        //
+        lblSort.Anchor = AnchorStyles.Left;
+        lblSort.AutoSize = true;
+        lblSort.Margin = new Padding(0, 0, 8, 0);
+        lblSort.Name = "lblSort";
+        lblSort.TabIndex = 1;
+        lblSort.Text = "Sort by";
+        //
+        // cboSort
+        //
+        cboSort.AccessibleName = "Sort by";
+        cboSort.DropDownStyle = ComboBoxStyle.DropDownList;
+        cboSort.Margin = new Padding(0);
+        cboSort.Name = "cboSort";
+        cboSort.Size = new Size(200, 25);
+        cboSort.TabIndex = 2;
+        cboSort.SelectedIndexChanged += Filter_Changed;
         //
         // pnlFilters
         //
@@ -373,6 +397,8 @@ partial class BuyerMainForm
     private FlowLayoutPanel flowSearch;
     private TextBox txtSearch;
     private Label lblCount;
+    private Label lblSort;
+    private ComboBox cboSort;
     private Panel pnlFilters;
     private FlowLayoutPanel flowFilters;
     private Label lblCategory;

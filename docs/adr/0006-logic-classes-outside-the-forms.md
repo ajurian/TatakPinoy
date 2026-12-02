@@ -1,6 +1,6 @@
 # Logic classes outside the forms
 
-The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories. Change 3 added four pure classes for products and the catalog (`ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`) and `ProductService` (see the 2026-11-30 notes).
+The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Three transaction coordinators, `CheckoutService`, `OrderStatusService` and `ReportService` (change 8), sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories. Change 3 added four pure classes for products and the catalog (`ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`) and `ProductService` (see the 2026-11-30 notes).
 
 Each class has a small interface that hides one rule set. Forms read input, call a rule class or a coordinator, and show the result. Tests cross the same interface the forms use (ADR-0005): `TatakPinoy.Tests/Rules/` holds unit tests and `TatakPinoy.Tests/Data/` holds integration tests against `TatakPinoy_Test`.
 
@@ -55,7 +55,7 @@ public static class ReviewQualityCheck
   - "maayos ang tahi" and "quality seller" survive the filler check;
   - when several checks fail, the first one's hint shows.
 
-### FeeCalculator (Money rules, FR-20, FR-31)
+### FeeCalculator (Money rules, FR-31)
 
 ```csharp
 public sealed record OrderMoney(decimal ItemSubtotal, decimal PlatformFee, decimal NetEarnings,
@@ -76,7 +76,7 @@ public static class FeeCalculator
   - Order total = Item subtotal + Shipping fee, so the fee is never added to what the Buyer pays;
   - for the margin: the fee is on the price, net profit = price − fee − product cost − packaging cost, and margin % = net profit ÷ price × 100. Margin % is not rounded here (display rounds it) and is null when the price is 0.
 - **Errors:** a negative amount or a quantity below 1 throws `ArgumentOutOfRangeException`.
-- **Callers:** `CheckoutQuote`, the MarginCalculator panel and the FR-20 panel (the brand's 95% is `NetEarnings`; the platform's 5% is `PlatformFee`). The FR-30 dashboard reads the stored order columns and never recomputes them (ADR-0004).
+- **Callers:** `CheckoutQuote` and the MarginCalculator panel. The FR-20 panel was dropped with change 9; it would have read `NetEarnings` (the brand's 95%) and `PlatformFee` (the platform's 5%). The FR-30 dashboard reads the stored order columns and never recomputes them (ADR-0004).
 - **Tests (`Rules/FeeCalculatorTests`):** ₱10.10 gives a ₱0.51 fee; shipping is absent from net earnings; the total is subtotal plus shipping; the margin at price 0 is null.
 
 ### ShippingZoneCalculator (FR-36, Shipping zones)
@@ -84,7 +84,6 @@ public static class FeeCalculator
 ```csharp
 public static class ShippingZoneCalculator
 {
-    public const decimal FlatFee = 60m;
     public static decimal FeeFor(string brandRegion, string deliveryProvince);
 }
 ```
@@ -94,7 +93,7 @@ public static class ShippingZoneCalculator
   - the three zones;
   - the placeholder rates of ₱60, ₱90 and ₱130, which are constants in this one class only.
 - **Errors:** an unknown province or region throws `ArgumentException`. The checkout dropdown and the derived `Brands.Region` make that a bug, not a user mistake.
-- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Until change 8, `CheckoutQuote` charges `FlatFee`. Change 8 (FR-36) switches that one call to `FeeFor` and adds the checkout tests. If FR-36 is dropped, nothing else changes.
+- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Change 8 (FR-36) made `CheckoutQuote` call `FeeFor` too, so the seed and Checkout share one rule.
 - **Tests (`Rules/ShippingZoneCalculatorTests`):**
   - the Section 5 example: a CAR brand delivered to Benguet pays ₱60, and an XI brand delivered to Benguet pays ₱130;
   - a CAR brand delivered to Laguna pays ₱90;
@@ -267,7 +266,7 @@ public static class OriginCardFormatter
 - **Display caveat:** a multiline `TextBox` needs `\r\n`, so show the card in a `Label` or replace the line breaks at display time.
 - **Tests (`Rules/OriginCardFormatterTests`):** the exact Section 5 example string; the PH-Designed origin line; each non-Approved Brand line; `NotFound("TP-000999")`.
 
-### CheckoutQuote (FR-17, FR-18, FR-20, FR-36)
+### CheckoutQuote (FR-17, FR-18, FR-36)
 
 ```csharp
 public sealed record CartLine(int ProductId, string ProductName, int BrandId, string BrandName,
@@ -285,7 +284,7 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
 - **Hides:**
   - one Order per Brand, grouped by `BrandId` in the order each brand first appears;
   - Unlisted lines pulled out into `Unavailable` so the form can name them;
-  - the Shipping fee per order (`ShippingZoneCalculator`) and its money (`FeeCalculator`);
+  - the Shipping fee per order (`ShippingZoneCalculator.FeeFor` with the brand's region) and its money (`FeeCalculator`);
   - the Checkout total;
   - `CanPlace`: true only when a province is picked, nothing is Unavailable and the cart is not empty.
 
@@ -297,7 +296,7 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
   - with no province, `CanPlace` is false and totals are null;
   - an Unlisted line blocks and is named;
   - the Checkout total equals the sum of the Order totals;
-  - after change 8, the Benguet and Davao del Sur example gives ₱60 and ₱130.
+  - the Benguet and Davao del Sur example delivered to Benguet gives ₱60 and ₱130 (US-04 criterion 5), and several items of one brand pay once.
 
 ## Data (transaction coordinators, integration tested)
 
@@ -405,7 +404,7 @@ public sealed class BrandService
 }
 ```
 
-- **Hides:** a Seller's save: `BrandStatusRules.Save`, skipping an unchanged Approved or Suspended brand, copying newly chosen images with `ImageStore`, then one guarded insert or update. A stale form returns `StatusChanged`, and every failure deletes the copies it made. The Admin's decision: `BrandStatusRules.Decide`, then an update guarded on the expected status. Change 8 reuses `Decide` for Suspend and Reinstate.
+- **Hides:** a Seller's save: `BrandStatusRules.Save`, skipping an unchanged Approved or Suspended brand, copying newly chosen images with `ImageStore`, then one guarded insert or update. A stale form returns `StatusChanged`, and every failure deletes the copies it made. The Admin's decision: `BrandStatusRules.Decide`, then an update guarded on the expected status. Change 8 reuses `Decide` for Reinstate; a suspension goes through `ReportService`.
 - **Tests (`Data/BrandServiceTests`):** image copies and kept paths, the story-only edit, the no-change save, a stale status, a duplicate first submission, a failed write that leaves no files, and each decision.
 
 ## Build order
@@ -416,10 +415,10 @@ public sealed class BrandService
 | `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
 | `ProductRepository.ListedCondition` (the listed-product SQL definition), `ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`, `ProductService` | 3 `add-products-and-catalog` |
 | `OriginCardFormatter`, `OriginCardQr` (deleted by `remove-qr`), `ProductRepository.FindOriginCard`, `CartRules` with `CartLine`, `CartItemRepository` | 4 `add-qr-and-cart` |
-| `CheckoutQuote` (flat fee), `CheckoutService` with `PlacedOrder`, `OrderStatusService`, `OrderRepository`, `OrderItemRepository`, `OrderStatusHistoryRepository`, the unique index `UQ_CartItems_Buyer_Product` | 5 `add-checkout-and-orders` |
+| `CheckoutQuote` (a flat ₱60 until change 8), `CheckoutService` with `PlacedOrder`, `OrderStatusService`, `OrderRepository`, `OrderItemRepository`, `OrderStatusHistoryRepository`, the unique index `UQ_CartItems_Buyer_Product` | 5 `add-checkout-and-orders` |
 | `ReviewRules` with `ReviewCell` and `BrandReview`, `ReviewRepository.Post`/`Reply`/`ListForBrand`, ReviewForm and ReviewsTab wiring | 6 `add-reviews` |
-| `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
-| `CheckoutQuote` switched from `FlatFee` to `FeeFor` | 8 `add-marketplace-extras` |
+| `FeeCalculator.ForMargin`, `MarginChecks`, `SalesSummary` with `StatusTotals` and `StatusCount`, `OrderRepository.TotalsByStatus` | 7 `add-seller-tools` |
+| `ReportRules` with `ReportDecision` and `ReportFacts`, `ReportRepository`, `ReportService`, `ProductRepository.Suspend`, the transaction overload of `BrandRepository.ApplyDecision`, `CatalogSorting` with `CatalogSort`, `CatalogItem` moved to the Rules, `CheckoutQuote` charging the zone fee | 8 `add-marketplace-extras` |
 
 On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules` (from change 5) and `ReviewQualityCheck` (from change 6) into change 1. The seed generator needs them to write seeded orders and reviews (NFR-11) that follow the same rules as the app: money, Payment status, the status history and the Review quality check. Their interfaces are unchanged.
 
@@ -441,9 +440,19 @@ On 2026-12-02, change 6 (`add-reviews`) added `ReviewRules` to the Rules. It dec
 
 On 2026-12-02, change `remove-qr` deleted `OriginCardQr` and cut the origin card to six lines (ADR-0008). This replaces what the 2026-12-01 note says about `OriginCardQr`; the rest of that note still holds.
 
+Also on 2026-12-02, change 7 (`add-seller-tools`) built `FeeCalculator.ForMargin` and `MarginResult` as sketched above, plus `MarginResult.IsLoss` (a Net profit below zero), so the form doesn't decide what a loss is. `ForOrder` and `ForMargin` share one private fee method, so the 5% rule and its rounding stay in one place. The change added `MarginChecks` to the Rules: `Check(price, productCost, packagingCost)` takes the MarginCalculator's three texts and returns each box's error and, once all three are filled in and valid, the `MarginResult`. It ignores "₱", commas and spaces, treats a blank box as waiting rather than wrong, and caps each amount at `ProductChecks.MaxPrice`. `DisplayFormat` gained `Percent`, and `Money` now puts the minus sign (U+2212) before the peso sign. For the Dashboard tab's sales (FR-30), `OrderRepository.TotalsByStatus(brandId)` returns one `StatusTotals` per Order status that has orders: the count and the sums of the stored Item subtotals, Platform fees and Shipping fees. It adds up stored columns and never recomputes a fee (ADR-0004), and it reads only Orders (NFR-05). `SalesSummary.From` in the Rules decides what counts: all six statuses with their counts, and every status except Cancelled in the amounts, paid or not.
+
+Later on 2026-12-02, change 8 (`add-marketplace-extras`) added `ReportRules` to the Rules and `ReportRepository` to the Data classes for Rebrand reports. `ReportRules.CheckNote` is the Buyer's note check (FR-28). `ReportRepository.Send(reporterUserId, brandId, productId, note, now)` is one `INSERT ... SELECT` guarded by `NOT EXISTS` an Open report by the same Buyer on the same target, so a repeat returns `AlreadyOpen` and adds no row. It deliberately skips `ListedCondition`, so a Seller can't dodge a report by hiding the product. No Seller form gets a `ReportRepository` (NFR-05).
+
+For the Admin's Reports tab (FR-29), change 8 gave `ReportRules` the decisions: `Allows`, `BlockedNote` (the note beside a disabled choice), `RequiresReason`, `ActionFor` and `CanReinstate`. They take `ReportFacts` (the report's status, the brand's status and whether the product is Admin-suspended) and leave the Brand verification states to `BrandStatusRules`. `ReportDecision` is separate from `AdminAction` because Dismiss has no database action (ADR-0003). `ReportRepository.ListAll` reads the tab's `ReportListItem` with the reporter's full name only. A third transaction coordinator, `ReportService`, joins `CheckoutService` and `OrderStatusService` in `Data`: `Resolve(reportId, decision, reason, now)` locks the report, then dismisses that one, or suspends the product (`ProductRepository.Suspend`) or the brand (a transaction overload of `BrandRepository.ApplyDecision`) and sets every Open report the suspension answers to Actioned. It returns `Resolved(Reports)`, or `Changed` when the report, product or brand is no longer what the Admin saw. Running `BrandService.Decide` and then a separate reports UPDATE was rejected: a fault between them would leave a Suspended brand with Open reports. Reinstating writes one table and no report, so it stays `BrandService.Decide`.
+
+Change 8 also added `CatalogSorting` to the Rules for the catalog's sort (FR-15): `Choices` holds the four labels in order, and `Apply` sorts the newest-first list that `ProductRepository.Search` returns. LINQ's ordering is stable, so every tie stays newest first. "Highest rated" compares the average as `DisplayFormat.Rating` prints it, then the buyer count, so the order always agrees with the cards. An `ORDER BY` in SQL was rejected, because the rating sort would need the latest-review rule a second time. `CatalogItem` moved from `Data` to the Rules with its members unchanged, since no Rules class refers to `Data`.
+
+Last, change 8 switched `CheckoutQuote` from the flat ₱60 to `ShippingZoneCalculator.FeeFor(BrandRegion, province)` (FR-36). Every line of an Order has the same brand, so the first line's region is the Order's. CheckoutForm and `CheckoutService` didn't change: they already show and store the quote's numbers. The flat-fee constant and its test are deleted, so the three zone rates are the only ones.
+
 ## Considered Options
 
-- **Everything in Models, or a separate Services folder.** Models stays one class per table. The two coordinators are data code, so they sit with the repositories rather than in a folder of their own.
+- **Everything in Models, or a separate Services folder.** Models stays one class per table. The three coordinators are data code, so they sit with the repositories rather than in a folder of their own.
 - **The form adds up checkout totals itself.** That would put the grouping and pricing in the form and again in `CheckoutService`, so a preview could disagree with what is stored.
 - **Status changes in `OrderRepository`, or one `OrderService` for checkout and status changes.** The first bends one repository per table, since a cancel writes Products. The second joins two unrelated transactions under a name the glossary reserves for the Checkout event.
 - **Zone rates only from change 8.** The seed generator in change 1 already needs them for NFR-11. Typing each seeded fee into the CSV would repeat the zone rule by hand.

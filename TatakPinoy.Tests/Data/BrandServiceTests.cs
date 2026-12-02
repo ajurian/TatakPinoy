@@ -244,4 +244,45 @@ public sealed class BrandServiceTests : IDisposable
         Assert.Equal(BrandStatus.Rejected, saved.Status);
         Assert.Equal("Earlier decision", saved.StatusReason);
     }
+
+    // --- Reinstate (FR-29, Section 5) ---
+
+    [Fact]
+    public void Reinstate_returns_Applied_Approved_with_the_trimmed_reason_and_lists_its_products_again()
+    {
+        var (seller, brand) = SavedBrand(BrandStatus.Suspended);
+        var listed = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId);
+        var hidden = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId, hidden: true);
+        var adminSuspended = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId, suspended: true);
+        ReportTestData.NewReport(_db.ConnectionString, ProductTestData.NewBuyer(_db.ConnectionString), brand.BrandId,
+            status: ReportStatus.Actioned, action: AdminAction.SuspendBrand, resolvedAt: Submitted);
+
+        var result = _service.Decide(brand.BrandId, BrandStatus.Suspended, BrandDecision.Reinstate,
+            "  Listing corrected ", Later);
+
+        Assert.Equal(new BrandDecisionResult.Applied(BrandStatus.Approved), result);
+        var saved = _brands.FindBySeller(seller)!;
+        Assert.Equal((BrandStatus.Approved, "Listing corrected", Later),
+            (saved.Status, saved.StatusReason, saved.ReviewedAt));
+        var catalog = new ProductRepository(_db.ConnectionString).Search(CatalogFilter.Default).Select(i => i.ProductId).ToList();
+        Assert.Contains(listed, catalog);
+        Assert.DoesNotContain(hidden, catalog);
+        Assert.DoesNotContain(adminSuspended, catalog);
+        var report = Assert.Single(ReportTestData.ReportsOf(_db.ConnectionString, brand.BrandId));
+        Assert.Equal((ReportStatus.Actioned, AdminAction.SuspendBrand, Submitted),
+            (report.Status, report.AdminAction, report.ResolvedAt));
+    }
+
+    [Fact]
+    public void Reinstating_a_brand_that_is_no_longer_Suspended_returns_StatusChanged_and_is_unchanged()
+    {
+        var (seller, brand) = SavedBrand(BrandStatus.Approved);
+
+        var result = _service.Decide(brand.BrandId, BrandStatus.Suspended, BrandDecision.Reinstate, "Reason", Later);
+
+        Assert.IsType<BrandDecisionResult.StatusChanged>(result);
+        var saved = _brands.FindBySeller(seller)!;
+        Assert.Equal((BrandStatus.Approved, brand.StatusReason, brand.ReviewedAt),
+            (saved.Status, saved.StatusReason, saved.ReviewedAt));
+    }
 }

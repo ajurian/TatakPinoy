@@ -54,6 +54,7 @@ partial class ProductDetailForm
         lblAverage = new Label();
         flowFooter = new FlowLayoutPanel();
         btnClose = new Button();
+        btnReport = new Button();
         pnlContent.SuspendLayout();
         layoutContent.SuspendLayout();
         flowLeft.SuspendLayout();
@@ -333,6 +334,7 @@ partial class ProductDetailForm
         //
         flowFooter.AutoSize = true;
         flowFooter.Controls.Add(btnClose);
+        flowFooter.Controls.Add(btnReport);
         flowFooter.Dock = DockStyle.Bottom;
         flowFooter.FlowDirection = FlowDirection.RightToLeft;
         flowFooter.Name = "flowFooter";
@@ -344,8 +346,16 @@ partial class ProductDetailForm
         btnClose.DialogResult = DialogResult.Cancel;
         btnClose.Margin = new Padding(0);
         btnClose.Name = "btnClose";
-        btnClose.TabIndex = 0;
+        btnClose.TabIndex = 1;
         btnClose.Text = "Close";
+        //
+        // btnReport
+        //
+        btnReport.Margin = new Padding(0, 0, 8, 0);
+        btnReport.Name = "btnReport";
+        btnReport.TabIndex = 0;
+        btnReport.Text = "Report…";
+        btnReport.Click += btnReport_Click;
         //
         // ProductDetailForm
         //
@@ -417,4 +427,5 @@ partial class ProductDetailForm
     private Label lblAverage;
     private FlowLayoutPanel flowFooter;
     private Button btnClose;
+    private Button btnReport;
 }

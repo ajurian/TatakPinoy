@@ -3,7 +3,6 @@ namespace TatakPinoy.Rules;
 /// <summary>
 /// The Section 5 Money rules: Item subtotal, the 5% Platform fee, Net earnings and Order total.
 /// The fee is the only rounding step, half away from zero to match SQL ROUND (ADR-0004).
-/// ForMargin (FR-31) arrives in change 7.
 /// </summary>
 public static class FeeCalculator
 {
@@ -26,7 +25,7 @@ public static class FeeCalculator
         if (!any)
             throw new ArgumentException("An order needs at least one item.", nameof(items));
 
-        var fee = Math.Round(subtotal * PlatformRate, 2, MidpointRounding.AwayFromZero);
+        var fee = PlatformFee(subtotal);
         return new OrderMoney(
             ItemSubtotal: subtotal,
             PlatformFee: fee,
@@ -34,4 +33,22 @@ public static class FeeCalculator
             ShippingFee: shippingFee,
             OrderTotal: subtotal + shippingFee);
     }
+
+    /// <summary>
+    /// What one product sold at <paramref name="price"/> leaves the Seller after the Platform fee and both costs
+    /// (FR-31). Shipping is never part of it.
+    /// </summary>
+    public static MarginResult ForMargin(decimal price, decimal productCost, decimal packagingCost)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(price);
+        ArgumentOutOfRangeException.ThrowIfNegative(productCost);
+        ArgumentOutOfRangeException.ThrowIfNegative(packagingCost);
+
+        var fee = PlatformFee(price);
+        var profit = price - fee - productCost - packagingCost;
+        return new MarginResult(fee, profit, price == 0 ? null : profit / price * 100);
+    }
+
+    private static decimal PlatformFee(decimal amount) =>
+        Math.Round(amount * PlatformRate, 2, MidpointRounding.AwayFromZero);
 }

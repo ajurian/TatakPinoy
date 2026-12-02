@@ -238,6 +238,13 @@ internal static class Theme
             l.ForeColor = muted ? TextMuted : Text;
     }
 
+    /// <summary>Switches a label between Text and Error as its amount goes below zero.</summary>
+    public static void ShowLoss(Label l, bool loss)
+    {
+        if (Recolor)
+            l.ForeColor = loss ? Error : Text;
+    }
+
     /// <summary>Help text under a field: Small, TextMuted.</summary>
     public static void StyleHelp(Label l)
     {
@@ -260,6 +267,17 @@ internal static class Theme
         p.SizeMode = PictureBoxSizeMode.Zoom;
         StylePage(p);
     }
+
+    /// <summary>A catalog state's text color, on the Products tab and the Reports tab (Section 4.2).</summary>
+    public static Color CatalogStateColor(CatalogState state) => state switch
+    {
+        CatalogState.SuspendedByAdmin => Error,
+        CatalogState.Hidden or CatalogState.NotInCatalog => TextMuted,
+        _ => Text,
+    };
+
+    /// <summary>An Order status's text color in the order and history grids: only Cancelled is muted (Section 4.2).</summary>
+    public static Color OrderStatusColor(OrderStatus status) => status == OrderStatus.Cancelled ? TextMuted : Text;
 
     /// <summary>The Surface (white) background every form, dialog and panel uses.</summary>
     public static void StyleSurface(Control c)
@@ -337,6 +355,7 @@ internal static class Theme
 
     public static string Money(decimal amount) => DisplayFormat.Money(amount);
     public static string MoneyOrDash(decimal? amount) => DisplayFormat.MoneyOrDash(amount);
+    public static string Percent(decimal? percent) => DisplayFormat.Percent(percent);
     public static string DateTimeText(DateTime t) => DisplayFormat.DateTimeText(t);
     public static string DateText(DateOnly d) => DisplayFormat.DateText(d);
     public static string Rating(decimal? average, int buyers) => DisplayFormat.Rating(average, buyers);

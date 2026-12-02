@@ -7,7 +7,7 @@ One wireflow per SRS Section 7 user story. Each file has a Mermaid diagram and a
 | US-01 Verify my brand | [US-01-verify-my-brand.md](US-01-verify-my-brand.md) | Seller | 2 `add-accounts-and-verification` (the Products tab note lands in 3) |
 | US-02 Approve a brand | [US-02-approve-a-brand.md](US-02-approve-a-brand.md) | Admin | 2 `add-accounts-and-verification` |
 | US-03 Find genuine local products | [US-03-find-genuine-local-products.md](US-03-find-genuine-local-products.md) | Buyer | 3 `add-products-and-catalog`; Add to cart in 4 |
-| US-04 Check out | [US-04-check-out.md](US-04-check-out.md) | Buyer | 4 `add-qr-and-cart` (cart), 5 `add-checkout-and-orders`; zone fees in 8 |
+| US-04 Check out | [US-04-check-out.md](US-04-check-out.md) | Buyer | 4 `add-qr-and-cart` (cart), 5 `add-checkout-and-orders`, 8 `add-marketplace-extras` (zone fees) |
 | US-05 Leave an honest review | [US-05-leave-an-honest-review.md](US-05-leave-an-honest-review.md) | Buyer, Seller | 5 (Confirm received), 6 `add-reviews` |
 | US-06 Check a product's origin | [US-06-check-a-products-origin.md](US-06-check-a-products-origin.md) | Anyone | 4 `add-qr-and-cart`; the QR was removed in 10 `remove-qr` |
 
@@ -39,10 +39,14 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Seller | ProductEditForm | Products tab → [Add Product] or [Edit product] | 2 |
 | Seller | Orders tab, the selected order and its next-status button | Orders tab (top row selected) | 1 |
 | Seller | Reviews tab, reply box | Reviews tab → review row → [Reply] | 3 |
+| Seller | Dashboard tab, the Brand's sales and the margin calculator | Dashboard tab | 1 |
 | Admin | Brand detail with proof and owner-ID images | Pending brands tab (opens by default) → brand row | 1 |
+| Admin | Reports tab, the selected report and its decisions | Reports tab (first row selected) | 1 |
+| Admin | [Reinstate …] for a Suspended brand | Reports tab → report row | 2 |
 | Buyer | ProductDetailForm (with the Product code) | Product card | 1 |
 | Buyer | Origin card on the product page | Product card → [Show origin card] | 2 |
 | Buyer | BrandStoryForm | Product card → brand link | 2 |
+| Buyer | Report dialog | Product card → [Report…] | 2 |
 | Buyer | CartForm | [Cart (n)] | 1 |
 | Buyer | CheckoutForm | [Cart (n)] → [Checkout] | 2 |
 | Buyer | Simulated payment dialog | [Cart (n)] → [Checkout] → [Place Order] | 3 |

@@ -100,15 +100,7 @@ public partial class ProductsTab : UserControl
             OriginTagText.ToText(product.OriginTag), ProductRules.Label(state));
         var row = dgvProducts.Rows[index];
         row.Tag = product;
-        switch (state)
-        {
-            case CatalogState.SuspendedByAdmin:
-                Theme.TintCell(row.Cells[colCatalog.Index], Theme.Error);
-                break;
-            case CatalogState.Hidden or CatalogState.NotInCatalog:
-                Theme.TintCell(row.Cells[colCatalog.Index], Theme.TextMuted);
-                break;
-        }
+        Theme.TintCell(row.Cells[colCatalog.Index], Theme.CatalogStateColor(state));
     }
 
     private Product? Selected =>

@@ -5,7 +5,7 @@ public sealed record OrderQuote(int BrandId, string BrandName, IReadOnlyList<Car
                                 decimal ItemSubtotal, OrderMoney? Money);
 
 /// <summary>
-/// The Checkout preview and the numbers CheckoutService stores (FR-18, FR-20, ADR-0006): one Order per Brand in
+/// The Checkout preview and the numbers CheckoutService stores (FR-18, FR-36, ADR-0006): one Order per Brand in
 /// the order each brand first appears in the cart, Unlisted lines pulled out into <see cref="Unavailable"/>, each
 /// Order's money and the Checkout total. It does not check stock: the cart caps quantities and CheckoutService's
 /// guarded UPDATE is the real check.
@@ -39,10 +39,11 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
     private static OrderQuote Quote(IReadOnlyList<CartLine> lines, string? province)
     {
         var subtotal = lines.Sum(l => l.UnitPrice * l.Quantity);
-        // Change 8 (FR-36) replaces FlatFee with ShippingZoneCalculator.FeeFor(BrandRegion, province) here.
+        // Every line of an Order has the same brand, so the first line's region is the Order's (FR-36).
         var money = province is null
             ? null
-            : FeeCalculator.ForOrder(lines.Select(l => (l.UnitPrice, l.Quantity)), ShippingZoneCalculator.FlatFee);
+            : FeeCalculator.ForOrder(lines.Select(l => (l.UnitPrice, l.Quantity)),
+                ShippingZoneCalculator.FeeFor(lines[0].BrandRegion, province));
         return new OrderQuote(lines[0].BrandId, lines[0].BrandName, lines, subtotal, money);
     }
 }

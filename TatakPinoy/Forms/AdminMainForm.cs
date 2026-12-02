@@ -4,8 +4,7 @@ using TatakPinoy.Models;
 namespace TatakPinoy.Forms;
 
 /// <summary>
-/// The Admin's main form (SRS Section 8). It opens on the Pending brands tab; Reports and Summary
-/// come in changes 8 and 9.
+/// The Admin's main form (SRS Section 8). It opens on the Pending brands tab. The Summary tab (FR-35) was dropped.
 /// </summary>
 public partial class AdminMainForm : MainForm
 {
@@ -13,9 +12,8 @@ public partial class AdminMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy — Admin", user);
-        foreach (var soon in new[] { lblReportsSoon, lblSummarySoon })
-            Theme.StyleMuted(soon);
         pendingBrandsTab.Initialize(config);
+        reportsTab.Initialize(config);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -28,5 +26,7 @@ public partial class AdminMainForm : MainForm
     {
         if (tabControl.SelectedTab == tabPendingBrands)
             pendingBrandsTab.LoadPending();
+        else if (tabControl.SelectedTab == tabReports)
+            reportsTab.LoadReports();
     }
 }

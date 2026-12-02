@@ -439,4 +439,129 @@ public class InputChecksTests
         Assert.Equal("This review already has a reply.", InputChecks.ReviewAlreadyHasReply);
         Assert.Equal("Couldn't post your reply. Try again.", InputChecks.ReplyPostFailed);
     }
+
+    // --- Messages: the margin-calculator spec's exact text ---
+
+    [Fact]
+    public void Margin_calculator_texts_match_the_spec()
+    {
+        Assert.Equal("Enter an amount like 1,250.00.", InputChecks.AmountFormat);
+        Assert.Equal("Enter ₱100,000.00 or less.", InputChecks.AmountTooHigh);
+        Assert.Equal("Loss at this price", InputChecks.LossAtThisPrice);
+        Assert.Equal("Fill in all three amounts. Type 0 if there's no cost.", InputChecks.MarginHelp);
+    }
+
+    // --- Messages: the seller-dashboard spec's exact text ---
+
+    [Fact]
+    public void Dashboard_sales_texts_match_the_spec()
+    {
+        Assert.Equal("Every order except Cancelled, paid or not.", InputChecks.SalesHelp);
+        Assert.Equal("Passed on to the courier, not part of your earnings.", InputChecks.ShippingHelp);
+        Assert.Equal("Couldn't load your sales. Select the Dashboard tab again to retry.", InputChecks.SalesLoadFailed);
+    }
+
+    // --- Messages: the rebrand-reports spec's exact text ---
+
+    [Fact]
+    public void Report_dialog_texts_match_the_spec()
+    {
+        Assert.Equal("Report…", InputChecks.ReportButton);
+        Assert.Equal("Report a suspected rebrand", InputChecks.ReportTitle);
+        Assert.Equal("What's false?", InputChecks.ReportClaimGroup);
+        Assert.Equal("The origin tag of Salt & Shell Soap", InputChecks.ReportOriginTag("Salt & Shell Soap"));
+        Assert.Equal("Bakya Lab being Filipino-owned", InputChecks.ReportOwnership("Bakya Lab"));
+        Assert.Equal("Tagged: PH-Made — Laguna", InputChecks.ReportTagged(OriginTag.PhMade, "Laguna"));
+        Assert.Equal("Tagged: Disclosed Import — Made in China",
+            InputChecks.ReportTagged(OriginTag.DisclosedImport, "China"));
+        Assert.Equal("An honestly tagged Disclosed Import is allowed. Report a tag only if it's false.",
+            InputChecks.ReportTagHelp);
+        Assert.Equal("Note", InputChecks.ReportNoteLabel);
+        Assert.Equal("Only the admin sees your report.", InputChecks.ReportPrivate);
+        Assert.Equal("Send report", InputChecks.SendReport);
+    }
+
+    [Fact]
+    public void Report_outcome_texts_match_the_spec()
+    {
+        Assert.Equal("Tell the admin what you noticed.", InputChecks.EnterReportNote);
+        Assert.Equal("Report sent. The admin will check it.", InputChecks.ReportSent);
+        Assert.Equal("You already reported Espadrille Flats. The admin hasn't decided yet.",
+            InputChecks.AlreadyReported("Espadrille Flats"));
+        Assert.Equal("You already reported Habi Co. The admin hasn't decided yet.",
+            InputChecks.AlreadyReported("Habi Co."));
+        Assert.Equal("Couldn't send your report. Try again.", InputChecks.SendReportFailed);
+    }
+
+    // --- Messages: the report-resolution spec's exact text ---
+
+    [Fact]
+    public void Suspend_and_reinstate_outcomes_name_the_brand()
+    {
+        Assert.Equal("Habi Co. suspended.", InputChecks.Decided(BrandDecision.Suspend, "Habi Co."));
+        Assert.Equal("Habi Co. reinstated.", InputChecks.Decided(BrandDecision.Reinstate, "Habi Co."));
+        Assert.Equal("Couldn't suspend Habi Co. Try again.", InputChecks.DecisionFailed(BrandDecision.Suspend, "Habi Co."));
+        Assert.Equal("Couldn't reinstate Habi Co. Try again.",
+            InputChecks.DecisionFailed(BrandDecision.Reinstate, "Habi Co."));
+        Assert.Equal("Couldn't reinstate Lakbay Shades. Try again.",
+            InputChecks.DecisionFailed(BrandDecision.Reinstate, "Lakbay Shades"));
+    }
+
+    [Fact]
+    public void Reports_tab_list_and_detail_texts_match_the_spec()
+    {
+        Assert.Equal("No reports yet.", InputChecks.NoReports);
+        Assert.Equal("Couldn't load the reports. Select the Reports tab again to retry.", InputChecks.ReportsLoadFailed);
+        Assert.Equal("The origin tag is false", InputChecks.ReportClaim(isProductReport: true));
+        Assert.Equal("The brand isn't Filipino-owned", InputChecks.ReportClaim(isProductReport: false));
+    }
+
+    [Fact]
+    public void Report_decision_texts_match_the_spec()
+    {
+        Assert.Equal("Dismiss", InputChecks.DismissReport);
+        Assert.Equal("Suspend the product", InputChecks.SuspendTheProduct);
+        Assert.Equal("Suspend the brand", InputChecks.SuspendTheBrand);
+        Assert.Equal("Resolve report", InputChecks.ResolveReport);
+        Assert.Equal("Reason (required to suspend the brand; the seller sees it)", InputChecks.SuspendReasonLabel);
+        Assert.Equal("Enter a reason for suspending this brand.", InputChecks.EnterSuspendReason);
+        Assert.Equal("Reason (required to reinstate)", InputChecks.ReinstateReasonLabel);
+        Assert.Equal("Enter a reason for reinstating this brand.", InputChecks.EnterReinstateReason);
+        Assert.Equal("Reinstate Lakbay Shades", InputChecks.ReinstateButton("Lakbay Shades"));
+    }
+
+    [Fact]
+    public void The_suspension_questions_match_the_spec()
+    {
+        Assert.Equal("Suspend Espadrille Flats?", InputChecks.SuspendQuestion("Espadrille Flats"));
+        Assert.Equal("Buyers won't see it any more. This can't be undone in the app. Existing orders continue.",
+            InputChecks.SuspendProductEffect);
+        Assert.Equal("Suspend product", InputChecks.SuspendProductButton);
+        Assert.Equal("Its products leave the catalog and its badge disappears. Existing orders continue. "
+                     + "You can reinstate it later.", InputChecks.SuspendBrandEffect);
+        Assert.Equal("Suspend brand", InputChecks.SuspendBrandButton);
+        Assert.Equal("Cancel", InputChecks.CancelSuspend);
+    }
+
+    [Fact]
+    public void Report_resolution_outcomes_match_the_spec()
+    {
+        Assert.Equal("Report dismissed.", InputChecks.ReportDismissed);
+        Assert.Equal("Espadrille Flats suspended. 2 reports resolved.", InputChecks.SuspendedAndResolved("Espadrille Flats", 2));
+        Assert.Equal("Habi Co. suspended. 1 report resolved.", InputChecks.SuspendedAndResolved("Habi Co.", 1));
+        Assert.Equal("This report or its brand has changed. The list has been refreshed.", InputChecks.ReportChanged);
+        Assert.Equal("This brand is no longer Suspended. The list has been refreshed.", InputChecks.NoLongerSuspended);
+        Assert.Equal("Couldn't resolve the report. Try again.", InputChecks.ResolveFailed);
+    }
+
+    [Fact]
+    public void A_resolved_report_says_its_outcome_and_time()
+    {
+        var resolved = new DateTime(2026, 12, 2, 14, 5, 59);
+
+        Assert.Equal("Dismissed 2026-12-02 14:05", InputChecks.ReportOutcome(null, resolved));
+        Assert.Equal("Product suspended 2026-12-02 14:05",
+            InputChecks.ReportOutcome(AdminAction.SuspendProduct, resolved));
+        Assert.Equal("Brand suspended 2026-12-02 14:05", InputChecks.ReportOutcome(AdminAction.SuspendBrand, resolved));
+    }
 }

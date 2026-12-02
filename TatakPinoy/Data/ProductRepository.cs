@@ -5,11 +5,6 @@ using TatakPinoy.Rules;
 
 namespace TatakPinoy.Data;
 
-/// <summary>A listed product as a catalog card shows it (FR-12), with its brand's name.</summary>
-public sealed record CatalogItem(int ProductId, string ProductCode, string Name, string Category, decimal Price,
-                                 int Stock, string ImagePath, OriginTag OriginTag, string MadeIn,
-                                 int BrandId, string BrandName, DateTime CreatedAt);
-
 /// <summary>
 /// A listed product as its product page shows it (FR-16), with the brand's region code for the origin
 /// card (FR-32). The brand page re-reads the Brand with BrandRepository.FindById, because it must re-check
@@ -291,6 +286,20 @@ public sealed class ProductRepository(string connectionString)
             """, connection, transaction);
         command.Parameters.Add("@order", SqlDbType.Int).Value = orderId;
         command.ExecuteNonQuery();
+    }
+
+    // --- Resolving a Rebrand report: inside ReportService's transaction (ADR-0002) ---
+
+    /// <summary>
+    /// Takes the product off the catalog as the Admin (FR-29) and leaves its Hidden flag alone (Section 5). Nothing in
+    /// the app lifts it again. Returns false, changing nothing, when it was already Admin-suspended.
+    /// </summary>
+    public static bool Suspend(SqlConnection connection, SqlTransaction transaction, int productId)
+    {
+        using var command = new SqlCommand(
+            "UPDATE Products SET IsSuspended = 1 WHERE ProductId = @id AND IsSuspended = 0", connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = productId;
+        return command.ExecuteNonQuery() == 1;
     }
 
     private SqlConnection Open()

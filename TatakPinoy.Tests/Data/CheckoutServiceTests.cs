@@ -154,6 +154,29 @@ public sealed class CheckoutServiceTests(DatabaseFixture db)
         Assert.Equal(2149.50m, placed.CheckoutTotal);
     }
 
+    // US-04 criterion 5, stored: a Benguet and a Davao del Sur brand delivered to Benguet (FR-36).
+    [Fact]
+    public void Each_order_stores_its_zone_fee_and_keeps_it_when_the_brand_moves()
+    {
+        var buyer = NewBuyer(Cs);
+        var habi = NewBrand(Cs, brandName: "Habi Co.");
+        var kalinaw = NewBrand(Cs, brandName: "Kalinaw Botanicals", province: "Davao del Sur");
+        AddToCart(buyer, Product(habi, "Inabel Throw", 1200m), 1);
+        AddToCart(buyer, Product(kalinaw, "Calendula Serum", 1430m), 1);
+
+        var placed = Assert.IsType<PlaceOrderResult.Placed>(Place(buyer));
+
+        Assert.Equal([1260m, 1560m], placed.Orders.Select(o => o.OrderTotal));
+        Assert.Equal(2820m, placed.CheckoutTotal);
+        Assert.Equal([60m, 130m], placed.Orders.Select(o => StoredOrder(o.OrderId).ShippingFee));
+
+        var brands = new BrandRepository(Cs);
+        var moved = BrandRepository.ProfileOf(brands.FindById(habi)!) with { Province = "Davao del Sur" };
+        Assert.True(brands.Update(habi, BrandStatus.Approved, moved, new BrandSave(BrandStatus.Pending, true), Now));
+        Assert.Equal("XI", brands.FindById(habi)!.Region);
+        Assert.Equal((60m, 1260m), (StoredOrder(placed.Orders[0].OrderId).ShippingFee, StoredOrder(placed.Orders[0].OrderId).Total));
+    }
+
     [Fact]
     public void An_order_item_stores_the_current_price_after_a_price_change()
     {

@@ -34,7 +34,7 @@ partial class SellerMainForm
         tabReviews = new TabPage();
         reviewsTab = new ReviewsTab();
         tabDashboard = new TabPage();
-        lblDashboardSoon = new Label();
+        dashboardTab = new DashboardTab();
         tabControl.SuspendLayout();
         tabBrand.SuspendLayout();
         tabProducts.SuspendLayout();
@@ -119,21 +119,18 @@ partial class SellerMainForm
         //
         // tabDashboard
         //
-        tabDashboard.Controls.Add(lblDashboardSoon);
+        tabDashboard.Controls.Add(dashboardTab);
         tabDashboard.Name = "tabDashboard";
         tabDashboard.Padding = new Padding(24);
         tabDashboard.TabIndex = 4;
         tabDashboard.Text = "Dashboard";
         tabDashboard.UseVisualStyleBackColor = true;
         //
-        // lblDashboardSoon
+        // dashboardTab
         //
-        lblDashboardSoon.AutoSize = true;
-        lblDashboardSoon.Location = new Point(24, 24);
-        lblDashboardSoon.Margin = new Padding(0);
-        lblDashboardSoon.Name = "lblDashboardSoon";
-        lblDashboardSoon.TabIndex = 0;
-        lblDashboardSoon.Text = "Coming in a later update.";
+        dashboardTab.Dock = DockStyle.Fill;
+        dashboardTab.Name = "dashboardTab";
+        dashboardTab.TabIndex = 0;
         //
         // SellerMainForm
         //
@@ -150,7 +147,6 @@ partial class SellerMainForm
         tabOrders.PerformLayout();
         tabReviews.ResumeLayout(false);
         tabDashboard.ResumeLayout(false);
-        tabDashboard.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -166,5 +162,5 @@ partial class SellerMainForm
     private TabPage tabReviews;
     private ReviewsTab reviewsTab;
     private TabPage tabDashboard;
-    private Label lblDashboardSoon;
+    private DashboardTab dashboardTab;
 }
