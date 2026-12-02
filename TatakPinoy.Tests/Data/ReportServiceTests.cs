@@ -161,8 +161,10 @@ public sealed class ReportServiceTests(DatabaseFixture db)
 
     // --- A fault saves nothing ---
 
-    [Fact]
-    public void A_fault_after_the_brand_update_leaves_it_Approved_and_every_report_Open()
+    [Theory]
+    [InlineData(ReportDecision.SuspendProduct)]
+    [InlineData(ReportDecision.SuspendBrand)]
+    public void A_fault_after_the_suspension_undoes_it_and_leaves_every_report_Open(ReportDecision decision)
     {
         var brand = NewBrand(Cs);
         var report = NewReport(Cs, NewBuyer(Cs), brand, NewProduct(Cs, brand));
@@ -177,7 +179,7 @@ public sealed class ReportServiceTests(DatabaseFixture db)
             """);
         try
         {
-            Assert.Throws<SqlException>(() => Resolve(report, ReportDecision.SuspendBrand, "Reason"));
+            Assert.Throws<SqlException>(() => Resolve(report, decision, "Reason"));
         }
         finally
         {

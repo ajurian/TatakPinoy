@@ -254,6 +254,8 @@ public sealed class BrandServiceTests : IDisposable
         var listed = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId);
         var hidden = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId, hidden: true);
         var adminSuspended = ProductTestData.NewProduct(_db.ConnectionString, brand.BrandId, suspended: true);
+        ReportTestData.NewReport(_db.ConnectionString, ProductTestData.NewBuyer(_db.ConnectionString), brand.BrandId,
+            status: ReportStatus.Actioned, action: AdminAction.SuspendBrand, resolvedAt: Submitted);
 
         var result = _service.Decide(brand.BrandId, BrandStatus.Suspended, BrandDecision.Reinstate,
             "  Listing corrected ", Later);
@@ -266,6 +268,9 @@ public sealed class BrandServiceTests : IDisposable
         Assert.Contains(listed, catalog);
         Assert.DoesNotContain(hidden, catalog);
         Assert.DoesNotContain(adminSuspended, catalog);
+        var report = Assert.Single(ReportTestData.ReportsOf(_db.ConnectionString, brand.BrandId));
+        Assert.Equal((ReportStatus.Actioned, AdminAction.SuspendBrand, Submitted),
+            (report.Status, report.AdminAction, report.ResolvedAt));
     }
 
     [Fact]

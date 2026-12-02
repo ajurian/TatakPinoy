@@ -114,7 +114,7 @@ public sealed class BrandRepository(string connectionString)
         return ApplyDecision(connection, null, brandId, expected, change, now);
     }
 
-    /// <summary>The same guarded write inside ReportService's transaction (ADR-0002).</summary>
+    /// <summary>The same guarded write, inside ReportService's transaction when one is given (ADR-0002).</summary>
     public static bool ApplyDecision(SqlConnection connection, SqlTransaction? transaction, int brandId,
                                      BrandStatus expected, BrandStatusChange change, DateTime now)
     {

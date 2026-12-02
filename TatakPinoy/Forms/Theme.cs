@@ -268,6 +268,14 @@ internal static class Theme
         StylePage(p);
     }
 
+    /// <summary>A catalog state's text color, on the Products tab and the Reports tab (Section 4.2).</summary>
+    public static Color CatalogStateColor(CatalogState state) => state switch
+    {
+        CatalogState.SuspendedByAdmin => Error,
+        CatalogState.Hidden or CatalogState.NotInCatalog => TextMuted,
+        _ => Text,
+    };
+
     /// <summary>The Surface (white) background every form, dialog and panel uses.</summary>
     public static void StyleSurface(Control c)
     {

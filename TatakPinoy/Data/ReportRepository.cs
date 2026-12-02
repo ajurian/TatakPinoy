@@ -49,12 +49,12 @@ public sealed class ReportRepository(string connectionString)
             throw new ArgumentException(problem, nameof(note));
 
         using var connection = Open();
-        using var command = new SqlCommand("""
+        using var command = new SqlCommand($"""
             INSERT INTO Reports (ReporterUserId, BrandId, ProductId, Note, Status, CreatedAt)
-            SELECT @reporter, @brand, @product, @note, N'Open', @now
+            SELECT @reporter, @brand, @product, @note, N'{nameof(ReportStatus.Open)}', @now
             WHERE (@product IS NULL OR EXISTS (SELECT 1 FROM Products WHERE ProductId = @product AND BrandId = @brand))
               AND NOT EXISTS (SELECT 1 FROM Reports
-                              WHERE ReporterUserId = @reporter AND BrandId = @brand AND Status = N'Open'
+                              WHERE ReporterUserId = @reporter AND BrandId = @brand AND Status = N'{nameof(ReportStatus.Open)}'
                                 AND (ProductId = @product OR (ProductId IS NULL AND @product IS NULL)))
             """, connection);
         command.Parameters.Add("@reporter", SqlDbType.Int).Value = reporterUserId;
@@ -80,7 +80,7 @@ public sealed class ReportRepository(string connectionString)
     public IReadOnlyList<ReportListItem> ListAll()
     {
         using var connection = Open();
-        using var command = new SqlCommand("""
+        using var command = new SqlCommand($"""
             SELECT r.ReportId, r.Status, r.AdminAction, r.Note, r.CreatedAt, r.ResolvedAt, u.FullName,
                    b.BrandId, b.BrandName, b.Status, b.StatusReason,
                    p.ProductId, p.ProductCode, p.Name, p.OriginTag, p.MadeIn, p.IsHidden, p.IsSuspended
@@ -88,8 +88,8 @@ public sealed class ReportRepository(string connectionString)
             JOIN Users u ON u.UserId = r.ReporterUserId
             JOIN Brands b ON b.BrandId = r.BrandId
             LEFT JOIN Products p ON p.ProductId = r.ProductId
-            ORDER BY CASE WHEN r.Status = N'Open' THEN 0 ELSE 1 END,
-                     CASE WHEN r.Status = N'Open' THEN r.CreatedAt END,
+            ORDER BY CASE WHEN r.Status = N'{nameof(ReportStatus.Open)}' THEN 0 ELSE 1 END,
+                     CASE WHEN r.Status = N'{nameof(ReportStatus.Open)}' THEN r.CreatedAt END,
                      r.ResolvedAt DESC, r.ReportId
             """, connection);
         using var reader = command.ExecuteReader();
@@ -131,31 +131,34 @@ public sealed class ReportRepository(string connectionString)
     /// <summary>Sets this one report to Dismissed with no action.</summary>
     public static void Dismiss(SqlConnection connection, SqlTransaction transaction, int reportId, DateTime now)
     {
-        using var command = new SqlCommand(
-            "UPDATE Reports SET Status = N'Dismissed', ResolvedAt = @now WHERE ReportId = @id AND Status = N'Open'",
-            connection, transaction);
+        using var command = new SqlCommand($"""
+            UPDATE Reports SET Status = N'{nameof(ReportStatus.Dismissed)}', ResolvedAt = @now
+            WHERE ReportId = @id AND Status = N'{nameof(ReportStatus.Open)}'
+            """, connection, transaction);
         command.Parameters.Add("@id", SqlDbType.Int).Value = reportId;
         command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
         command.ExecuteNonQuery();
     }
 
-    /// <summary>Sets every Open report on the product to Actioned with SuspendProduct; returns how many.</summary>
-    public static int ResolveForProduct(SqlConnection connection, SqlTransaction transaction, int productId, DateTime now) =>
-        SetActioned(connection, transaction, "ProductId = @target", productId, AdminAction.SuspendProduct, now);
+    /// <summary>Sets every Open report on the product to Actioned with the action; returns how many.</summary>
+    public static int ResolveForProduct(SqlConnection connection, SqlTransaction transaction, int productId,
+                                        AdminAction action, DateTime now) =>
+        SetActioned(connection, transaction, "ProductId = @target", productId, action, now);
 
     /// <summary>
-    /// Sets every Open report on the brand or any of its products to Actioned with SuspendBrand; returns how many.
+    /// Sets every Open report on the brand or any of its products to Actioned with the action; returns how many.
     /// Product reports carry their BrandId too, so this needs no join.
     /// </summary>
-    public static int ResolveForBrand(SqlConnection connection, SqlTransaction transaction, int brandId, DateTime now) =>
-        SetActioned(connection, transaction, "BrandId = @target", brandId, AdminAction.SuspendBrand, now);
+    public static int ResolveForBrand(SqlConnection connection, SqlTransaction transaction, int brandId,
+                                      AdminAction action, DateTime now) =>
+        SetActioned(connection, transaction, "BrandId = @target", brandId, action, now);
 
     private static int SetActioned(SqlConnection connection, SqlTransaction transaction, string target, int targetId,
                                    AdminAction action, DateTime now)
     {
         using var command = new SqlCommand($"""
-            UPDATE Reports SET Status = N'Actioned', AdminAction = @action, ResolvedAt = @now
-            WHERE {target} AND Status = N'Open'
+            UPDATE Reports SET Status = N'{nameof(ReportStatus.Actioned)}', AdminAction = @action, ResolvedAt = @now
+            WHERE {target} AND Status = N'{nameof(ReportStatus.Open)}'
             """, connection, transaction);
         command.Parameters.Add("@target", SqlDbType.Int).Value = targetId;
         command.Parameters.Add("@action", SqlDbType.NVarChar).Value = action.ToString();

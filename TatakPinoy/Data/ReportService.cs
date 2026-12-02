@@ -7,7 +7,7 @@ namespace TatakPinoy.Data;
 /// <summary>What happened when the Admin resolved a report.</summary>
 public abstract record ResolveResult
 {
-    /// <summary>Saved. <paramref name="Reports"/> is how many reports the decision closed.</summary>
+    /// <summary>Saved. <paramref name="Reports"/> is how many reports the decision resolved.</summary>
     public sealed record Resolved(int Reports) : ResolveResult;
 
     /// <summary>The report, its product or its brand is no longer what the Admin saw. Nothing was saved.</summary>
@@ -37,7 +37,8 @@ public sealed class ReportService(string connectionString)
         if (report.Status != ReportStatus.Open)
             return new ResolveResult.Changed();
 
-        var closed = 1;
+        var action = ReportRules.ActionFor(decision);
+        var resolved = 1;
         switch (decision)
         {
             case ReportDecision.Dismiss:
@@ -49,20 +50,20 @@ public sealed class ReportService(string connectionString)
                     throw new InvalidOperationException($"Report {reportId} is about a brand, not a product.");
                 if (!ProductRepository.Suspend(connection, transaction, productId))
                     return new ResolveResult.Changed();
-                closed = ReportRepository.ResolveForProduct(connection, transaction, productId, now);
+                resolved = ReportRepository.ResolveForProduct(connection, transaction, productId, action!.Value, now);
                 break;
 
             case ReportDecision.SuspendBrand:
                 var change = BrandStatusRules.Decide(BrandStatus.Approved, BrandDecision.Suspend, reason);
                 if (!BrandRepository.ApplyDecision(connection, transaction, report.BrandId, BrandStatus.Approved, change, now))
                     return new ResolveResult.Changed();
-                closed = ReportRepository.ResolveForBrand(connection, transaction, report.BrandId, now);
+                resolved = ReportRepository.ResolveForBrand(connection, transaction, report.BrandId, action!.Value, now);
                 break;
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(decision), decision, "Unknown decision.");
         }
         transaction.Commit();
-        return new ResolveResult.Resolved(closed);
+        return new ResolveResult.Resolved(resolved);
     }
 }

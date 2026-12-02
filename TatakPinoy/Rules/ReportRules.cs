@@ -36,14 +36,17 @@ public static class ReportRules
             _ => throw new ArgumentOutOfRangeException(nameof(decision), decision, "Unknown decision."),
         };
 
-    /// <summary>The reason beside a disabled choice on an Open report, or null when the choice isn't blocked.</summary>
-    public static string? BlockedNote(ReportFacts report, ReportDecision decision) => decision switch
-    {
-        ReportDecision.SuspendProduct when report.ProductSuspended == true => InputChecks.ProductAlreadySuspended,
-        ReportDecision.SuspendBrand when !BrandStatusRules.Allows(report.Brand, BrandDecision.Suspend) =>
-            InputChecks.OnlyApprovedSuspended,
-        _ => null,
-    };
+    /// <summary>
+    /// The reason beside a disabled choice on an Open report: null when <see cref="Allows"/> allows it, and for
+    /// SuspendProduct on a brand report, which the form hides.
+    /// </summary>
+    public static string? BlockedNote(ReportFacts report, ReportDecision decision) =>
+        report.Status != ReportStatus.Open || Allows(report, decision) ? null : decision switch
+        {
+            ReportDecision.SuspendProduct when report.ProductSuspended is not null => InputChecks.ProductAlreadySuspended,
+            ReportDecision.SuspendBrand => InputChecks.OnlyApprovedSuspended,
+            _ => null,
+        };
 
     /// <summary>Only suspending a brand, which the Seller sees the reason for.</summary>
     public static bool RequiresReason(ReportDecision decision) =>

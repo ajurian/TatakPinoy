@@ -110,8 +110,8 @@ public sealed class ReportService(string connectionString)
 
 ### 5. `ReportDialog` (Designer form)
 
-- It is a small dialog like `OriginCardDialog`, not one of the SRS's 13 forms. FixedDialog, 880 wide, height to fit, with the three-column grid of ui-guidelines Section 7.2.
-- **Contents:** the GroupBox "What's false?" with `rdoProduct` (checked) and `rdoBrand`, `UseMnemonic = false`; the "Tagged: …" line from `ProductRules.OriginLine`; the help line; the GroupBox "Note" with `txtNote` (360 × 144, `MaxLength` 1000) and its error label; "Only the admin sees your report."; a status line; the footer [Cancel] [Send report].
+- It is a small dialog like `OriginCardDialog`, not one of the SRS's 13 forms. FixedDialog, 880 wide, height to fit. The note uses the field and error columns of ui-guidelines Section 7.2, with its GroupBox caption as the label.
+- **Contents:** the GroupBox "What's false?" with the "Tagged: …" line from `ProductRules.OriginLine`, the help line, then `rdoProduct` (checked) and `rdoBrand`, `UseMnemonic = false`; the GroupBox "Note" with `txtNote` (360 × 144, `MaxLength` 1000) and its error label; "Only the admin sees your report."; a status line; the footer [Cancel] [Send report].
 - `AcceptButton` is [Send report] and `CancelButton` is [Cancel]. `txtNote` takes Enter as a new line.
 - It takes the product page's `CatalogItem` and the Buyer. [Send report] is disabled, with the wait cursor, while `Send` runs. It closes with OK when the report was sent, and `ProductDetailForm` then shows the green line in `lblCartStatus`, the page's existing status line.
 - `btnReport` goes in `flowFooter` after `btnClose`. The panel runs right to left, so it lands left of [Close].
@@ -124,6 +124,8 @@ public sealed class ReportService(string connectionString)
 - `btnResolveReport` checks the reason first, then asks (a TaskDialog with [Cancel] as the default, for the two suspensions only), then calls `ReportService.Resolve`.
 - `LoadReports(int? select)` keeps the selected report, as `OrdersTab.LoadOrders` does. Keeping it selected shows the outcome at once, and [Reinstate …] if the brand was just suspended. That button needs a typed reason, so a stray Enter can't undo a suspension.
 - The catalog state in the detail is `ProductRules.Label(ProductRules.StateFor(…))`, the same words as the Seller's Products tab.
+- Both saves run with their button disabled and the wait cursor. A failure gives the button its focus back.
+- The details have no tab stops, so PageUp and PageDown scroll them while they overflow, as on the product page. In the reason box the keys stay the box's own.
 - `AdminMainForm` calls `LoadReports()` when the tab is selected. `LoadPending()` already runs on its own tab.
 
 ### 7. Sorting in a pure class over the newest-first query
@@ -142,7 +144,7 @@ public static class CatalogSorting
 - `Search` keeps its `ORDER BY`. LINQ's `OrderBy` is stable, so every tie stays newest first with no extra key.
 - "Highest rated" compares the average rounded to one decimal away from zero, as `DisplayFormat.Rating` prints it, then the buyer count. The order on screen then always agrees with the cards. Unrated products come last.
 - **`CatalogItem` moves from `Data/ProductRepository.cs` to `Rules/CatalogItem.cs`.** It is a plain read model like `CartLine` and `BrandReview`, and no Rules class refers to `Data`. Its members don't change.
-- **`BuyerMainForm`:** `cboSort` (DropDownList, 200 wide) and a "Sort by" label follow `lblCount` in `flowSearch`. Its `SelectedIndexChanged` runs `ApplyFilters()`, which sorts after the query. The existing `SequenceEqual` on ids already notices an order change, re-adds the cached cards and scrolls to the top. `btnClearFilters_Click` doesn't touch `cboSort`.
+- **`BuyerMainForm`:** `cboSort` (DropDownList, 200 wide) and a "Sort by" label follow `lblCount` in `flowSearch`. Its `SelectedIndexChanged` runs `ApplyFilters()`, which sorts after the query. The existing `SequenceEqual` on ids already notices an order change, moves the cached cards with `SetChildIndex` (re-adding 100 took up to 532 ms), sets each `TabIndex` to its place and scrolls to the top. `btnClearFilters_Click` doesn't touch `cboSort`.
 - If the ratings still aren't loaded and the sort is "Highest rated", `ApplyFilters()` keeps the last cards and shows the red line. Otherwise it would silently show newest first under the wrong label.
 - **Alternative rejected: `ORDER BY` in SQL.** Price would be easy, but rating would need the latest-review rule written a second time in SQL, which ADR-0006 already rejected.
 
@@ -165,6 +167,7 @@ public static class CatalogSorting
 - [A report sent at the moment its brand is suspended stays Open] → The Admin can still dismiss it. `ReportRules` disables the suspensions with their notes.
 - [Two copies of the app with the same Buyer could send two reports at the same instant, because `NOT EXISTS` takes no range lock] → A duplicate row is harmless, and suspending resolves both. The double click in one copy is blocked by the disabled button.
 - [Two Admin copies resolving two reports of one brand at once could deadlock] → SQL Server rolls one back, and the form says "Couldn't resolve the report. Try again." There is one Admin.
+- [A Buyer's send and a suspension of the same brand or product at the same instant could deadlock: each holds a row the other needs] → SQL Server rolls one back, and its form says "Try again." Nothing is half saved.
 - [A suspended product can't come back] → The question says so and [Cancel] is its default. The demo database is rebuilt before each demo.
 - [A brand that moves region while Checkout is open is charged its new region's fee] → Moving region sends it to Pending, which blocks Checkout. Only a re-approval in the same minutes gets through, and "Orders placed" shows the stored amounts, as for a changed price.
 - [The search row is tight at the 1280 minimum width] → Search 480, the count, "Sort by" and 200 need about 850 of the 970 available. Check it at 100% and 125%.

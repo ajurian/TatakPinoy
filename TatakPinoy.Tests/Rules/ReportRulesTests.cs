@@ -92,4 +92,14 @@ public class ReportRulesTests
         Assert.All(AllFacts(), facts => Assert.Equal(
             facts is { Status: ReportStatus.Dismissed or ReportStatus.Actioned, Brand: BrandStatus.Suspended },
             ReportRules.CanReinstate(facts)));
+
+    // The form disables a choice by its note, so on every Open report the note and Allows must agree.
+    [Fact]
+    public void On_an_Open_report_every_refused_choice_has_a_note_except_the_hidden_one() =>
+        Assert.All(AllFacts().Where(f => f.Status == ReportStatus.Open), facts =>
+            Assert.All(Enum.GetValues<ReportDecision>(), decision =>
+            {
+                var hidden = decision == ReportDecision.SuspendProduct && facts.ProductSuspended is null;
+                Assert.Equal(ReportRules.Allows(facts, decision) || hidden, ReportRules.BlockedNote(facts, decision) is null);
+            }));
 }

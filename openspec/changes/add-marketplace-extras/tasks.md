@@ -105,6 +105,8 @@ Only FR-36 has a Section 7 acceptance criterion. The rest walks the FRs, the Sec
   - **Failures:** pass for the send, the list, the resolve, the reinstate and the sort, on the harness database set OFFLINE rather than the demo one.
   - **UI:** pass. Nothing was clipped, maximized or at the minimum sizes. At 125% WinForms scales the 1280 × 720 minimum to 1918 × 1018 pixels.
   - **Fixed along the way:** long names in ReportDialog's choices were cut instead of wrapping; a long note gave the Reports tab a horizontal scroll bar at 1280 × 720; sorting 100 products took up to 532 ms, so the same cards are now moved instead of re-added; after a sort, Tab followed the old card order.
+  - **After the UI review (2026-12-02):** the Reports tab's saves disable their button and show the wait cursor, PageUp and PageDown scroll its details, and the brand's latest reason sits under its status. ReportDialog shows the origin line above the choices. The report and Reports tab walks passed again, 48 of 48 and 92 of 92, at 125% and at 100%.
+  - **After the code review (2026-12-02):** the status names in `ReportRepository` come from `ReportStatus`, `BlockedNote` follows `Allows`, `ReportService` takes the action from `ActionFor`, and the Products and Reports tabs share one catalog-state color. Tests now force a fault after a product suspension too, and check that a reinstatement changes no report. The whole checklist was walked again on the final code: 185 of 185 harness checks at 125% and at 100%, and `dotnet test` 986 of 986. Nothing failed.
 
 ## Workflow follow-up
 

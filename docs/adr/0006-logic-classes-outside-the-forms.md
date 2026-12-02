@@ -1,6 +1,6 @@
 # Logic classes outside the forms
 
-The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Two transaction coordinators, `CheckoutService` and `OrderStatusService`, sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories. Change 3 added four pure classes for products and the catalog (`ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`) and `ProductService` (see the 2026-11-30 notes).
+The Section 5 rules live in eight pure static classes in a new `Rules` folder (namespace `TatakPinoy.Rules`). They reference neither WinForms nor `Microsoft.Data.SqlClient`. Three transaction coordinators, `CheckoutService`, `OrderStatusService` and `ReportService` (change 8), sit in `Data` beside the repositories because they open a `SqlTransaction` across several tables (ADR-0002). So the project has NFR-10's Forms, Models and Data folders plus `Rules`. Change 2 added three more pure classes for field checks and display text (`InputChecks`, `FieldLimits`, `DisplayFormat`) and two services, `AccountService` and `BrandService`, beside the repositories. Change 3 added four pure classes for products and the catalog (`ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`) and `ProductService` (see the 2026-11-30 notes).
 
 Each class has a small interface that hides one rule set. Forms read input, call a rule class or a coordinator, and show the result. Tests cross the same interface the forms use (ADR-0005): `TatakPinoy.Tests/Rules/` holds unit tests and `TatakPinoy.Tests/Data/` holds integration tests against `TatakPinoy_Test`.
 
@@ -404,7 +404,7 @@ public sealed class BrandService
 }
 ```
 
-- **Hides:** a Seller's save: `BrandStatusRules.Save`, skipping an unchanged Approved or Suspended brand, copying newly chosen images with `ImageStore`, then one guarded insert or update. A stale form returns `StatusChanged`, and every failure deletes the copies it made. The Admin's decision: `BrandStatusRules.Decide`, then an update guarded on the expected status. Change 8 reuses `Decide` for Suspend and Reinstate.
+- **Hides:** a Seller's save: `BrandStatusRules.Save`, skipping an unchanged Approved or Suspended brand, copying newly chosen images with `ImageStore`, then one guarded insert or update. A stale form returns `StatusChanged`, and every failure deletes the copies it made. The Admin's decision: `BrandStatusRules.Decide`, then an update guarded on the expected status. Change 8 reuses `Decide` for Reinstate; a suspension goes through `ReportService`.
 - **Tests (`Data/BrandServiceTests`):** image copies and kept paths, the story-only edit, the no-change save, a stale status, a duplicate first submission, a failed write that leaves no files, and each decision.
 
 ## Build order
@@ -452,7 +452,7 @@ Last, change 8 switched `CheckoutQuote` from the flat ₱60 to `ShippingZoneCalc
 
 ## Considered Options
 
-- **Everything in Models, or a separate Services folder.** Models stays one class per table. The two coordinators are data code, so they sit with the repositories rather than in a folder of their own.
+- **Everything in Models, or a separate Services folder.** Models stays one class per table. The three coordinators are data code, so they sit with the repositories rather than in a folder of their own.
 - **The form adds up checkout totals itself.** That would put the grouping and pricing in the form and again in `CheckoutService`, so a preview could disagree with what is stored.
 - **Status changes in `OrderRepository`, or one `OrderService` for checkout and status changes.** The first bends one repository per table, since a cancel writes Products. The second joins two unrelated transactions under a name the glossary reserves for the Checkout event.
 - **Zone rates only from change 8.** The seed generator in change 1 already needs them for NFR-11. Typing each seeded fee into the CSV would repeat the zone rule by hand.

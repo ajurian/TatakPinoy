@@ -151,12 +151,7 @@ public partial class ReportsTab : UserControl
         // The same words and colors as the Seller's Products tab.
         var state = ProductRules.StateFor(brand, product.IsHidden, product.IsSuspended);
         lblCatalog.Text = ProductRules.Label(state);
-        Theme.StyleTinted(lblCatalog, state switch
-        {
-            CatalogState.SuspendedByAdmin => Theme.Error,
-            CatalogState.Hidden or CatalogState.NotInCatalog => Theme.TextMuted,
-            _ => Theme.Text,
-        }, Theme.Surface);
+        Theme.StyleTinted(lblCatalog, Theme.CatalogStateColor(state), Theme.Surface);
     }
 
     // The strip's three states, so at most one primary button shows.
