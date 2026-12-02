@@ -84,7 +84,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
 
 Only FR-36 has a Section 7 acceptance criterion. The rest walks the FRs, the Section 5 rules and the Section 8 events.
 
-- [ ] 5.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% and note each result in this task. A harness in the session scratchpad may drive the real forms on its own database, as in change 7:
+- [x] 5.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% and note each result in this task. A harness in the session scratchpad may drive the real forms on its own database, as in change 7:
   - **US-04 criterion 5 (US04-P2 → S6):** Habi Co. (Benguet) and Kalinaw Botanicals (Davao del Sur) items delivered to Benguet show ₱60.00 and ₱130.00 and the total updates; then the other four US-04 criteria still pass (2 orders, GCash Paid, quantity above stock refused, no province);
   - **FR-28, `btnReport.Click`:** a product report, a brand report, a blank note, a repeat report, Cancel;
   - **FR-29, `btnResolveReport.Click` and `btnReinstate.Click`:** dismiss, suspend a product, suspend a brand, a blank reason for each, [Cancel] as the default, and a reinstatement. After each, check the catalog, a cart line, an existing order, the Seller's tabs and the origin card;
@@ -94,6 +94,17 @@ Only FR-36 has a Section 7 acceptance criterion. The rest walks the FRs, the Sec
   - **NFR-06, NFR-08, NFR-09:** errors beside the field, the click budgets, and no pop-up the user didn't ask for;
   - **Failures:** the demo database set OFFLINE for the send, the list, the resolve and the reinstate;
   - **UI:** maximized and at 1280 × 720, at 100% and 125%, with nothing clipped, and the tab order of the three changed forms, `ReportDialog` and the Reports tab.
+
+  **Results (2026-12-02):** the demo database was rebuilt, then the build had 0 warnings and `dotnet test` passed 984 of 984. A scratchpad harness drove the real forms on its own database `TatakPinoy_Harness`, rebuilt from the seed script before each walk. It passed 183 of 183 checks at 125% (DPI 120) and 183 of 183 at 100%, with no unhandled exceptions: 48 for the report dialog, 90 for the Reports tab, 28 for the sort and 17 for Checkout. The 100% run was the harness in DPI-unaware mode (96 DPI) on the same display. TaskDialogs were read and answered through UI Automation and posted keys.
+  - **US-04 criterion 5:** pass. Benguet gives ₱60.00 and ₱130.00 and ₱2,820.00, Davao del Sur ₱130.00 and ₱60.00, Metro Manila ₱90.00 and ₱130.00 and ₱2,850.00. "Pick a province" blanks them. The payment dialog, "Orders placed", My Orders and both Sellers' Orders tabs show the stored fees. The other four criteria pass.
+  - **FR-28:** pass, with each saved row read back. Enter in the note is a new line, the box takes no 1001st character, and a double click saves one report.
+  - **FR-29:** pass. Enter and Esc back out of the product question, and Enter out of the brand question. After each decision the catalog, a cart line, the Seller's tabs, the origin card and an existing order (Seller advances, Buyer cancels) were right.
+  - **Section 5:** pass. The Admin-suspended product stayed out of the catalog through the reinstatement, with the Seller's [Hide] disabled.
+  - **FR-15 and NFR-03:** pass. With 100 products each sort took 94 to 149 ms on the Debug `Stopwatch` line.
+  - **NFR-05, NFR-06, NFR-08, NFR-09:** pass. No Seller tab mentions a report, and the Reports tab has no image, email or phone.
+  - **Failures:** pass for the send, the list, the resolve, the reinstate and the sort, on the harness database set OFFLINE rather than the demo one.
+  - **UI:** pass. Nothing was clipped, maximized or at the minimum sizes. At 125% WinForms scales the 1280 × 720 minimum to 1918 × 1018 pixels.
+  - **Fixed along the way:** long names in ReportDialog's choices were cut instead of wrapping; a long note gave the Reports tab a horizontal scroll bar at 1280 × 720; sorting 100 products took up to 532 ms, so the same cards are now moved instead of re-added; after a sort, Tab followed the old card order.
 
 ## Workflow follow-up
 
