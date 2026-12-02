@@ -37,7 +37,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
 
 ## 2. Sales on the Dashboard (spec: seller-dashboard, FR-30)
 
-- [ ] 2.1 Write `Tests/Rules/SalesSummaryTests` first (design.md §3):
+- [x] 2.1 Write `Tests/Rules/SalesSummaryTests` first (design.md §3):
   - an empty input gives the six statuses in order, each 0, and four zero amounts;
   - Placed 1, Delivered 1 and Completed 2 with the Habi Co. amounts give ₱4,679.50, ₱233.98, ₱4,445.52 and shipping ₱310.00 (₱60 + ₱130 + ₱120);
   - a Cancelled row adds to its count and to none of the amounts;
@@ -45,16 +45,16 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
   - shipping is in neither Total sales nor Net earnings.
 
   Then add `Rules/SalesSummary.cs` with `StatusTotals` and `StatusCount`. Verify the tests pass.
-- [ ] 2.2 Write the `TotalsByStatus` tests in `Tests/Data/OrderRepositoryTests` first (design.md §4):
+- [x] 2.2 Write the `TotalsByStatus` tests in `Tests/Data/OrderRepositoryTests` first (design.md §4):
   - a Brand's orders in three statuses give one row each, with the count and the three sums;
   - another Brand's orders are left out;
   - a Brand with no orders gives an empty list;
   - two orders of ₱10.10 with a stored fee of ₱0.51 sum to ₱1.02.
 
   Then add `OrderRepository.TotalsByStatus`. Verify the tests pass.
-- [ ] 2.3 Add the sales texts to `InputChecks.Dashboard.cs`, with exact-text tests first in `InputChecksTests`: "Every order except Cancelled, paid or not.", "Passed on to the courier, not part of your earnings." and "Couldn't load your sales. Select the Dashboard tab again to retry." Verify the tests pass.
-- [ ] 2.4 Add the "Sales" group, the status line, `Initialize` and `LoadSales()` to `DashboardTab` (design.md §7). Call `LoadSales()` from `SellerMainForm.tabControl_SelectedIndexChanged`. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `seller-dashboard` scenario: Habi Co.'s figures against `sqlcmd`, the Suspended Lakbay Shades, a Seller with no Brand, an order advanced on the Orders tab, a Buyer's cancellation, and SQL Server stopped then started.
-- [ ] 2.5 Update the docs for FR-30:
+- [x] 2.3 Add the sales texts to `InputChecks.Dashboard.cs`, with exact-text tests first in `InputChecksTests`: "Every order except Cancelled, paid or not.", "Passed on to the courier, not part of your earnings." and "Couldn't load your sales. Select the Dashboard tab again to retry." Verify the tests pass.
+- [x] 2.4 Add the "Sales" group, the status line, `Initialize` and `LoadSales()` to `DashboardTab` (design.md §7). Call `LoadSales()` from `SellerMainForm.tabControl_SelectedIndexChanged`. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `seller-dashboard` scenario: Habi Co.'s figures against `sqlcmd`, the Suspended Lakbay Shades, a Seller with no Brand, an order advanced on the Orders tab, a Buyer's cancellation, and SQL Server stopped then started.
+- [x] 2.5 Update the docs for FR-30:
   - `GLOSSARY.md` gains Total sales (design.md §9);
   - ADR-0006's note and build-order row gain `SalesSummary` and `TotalsByStatus`;
   - ui-guidelines Section 15's SellerMainForm row says the Dashboard has no primary button;

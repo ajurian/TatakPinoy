@@ -13,7 +13,10 @@ public partial class MarginCalculator : UserControl
         InitializeComponent();
         Theme.StyleHelp(lblHelp);
         foreach (var value in new[] { lblFee, lblProfit, lblMargin })
+        {
             Theme.StyleHeading(value);
+            Theme.ShowLoss(value, false);
+        }
         Theme.ShowLoss(lblLoss, true);
         lblHelp.Text = InputChecks.MarginHelp;
         Recalculate();

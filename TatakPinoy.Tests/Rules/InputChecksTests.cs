@@ -450,4 +450,14 @@ public class InputChecksTests
         Assert.Equal("Loss at this price", InputChecks.LossAtThisPrice);
         Assert.Equal("Fill in all three amounts. Type 0 if there's no cost.", InputChecks.MarginHelp);
     }
+
+    // --- Messages: the seller-dashboard spec's exact text ---
+
+    [Fact]
+    public void Dashboard_sales_texts_match_the_spec()
+    {
+        Assert.Equal("Every order except Cancelled, paid or not.", InputChecks.SalesHelp);
+        Assert.Equal("Passed on to the courier, not part of your earnings.", InputChecks.ShippingHelp);
+        Assert.Equal("Couldn't load your sales. Select the Dashboard tab again to retry.", InputChecks.SalesLoadFailed);
+    }
 }

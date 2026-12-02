@@ -140,6 +140,10 @@ _Avoid_: Commission, service fee, transaction fee
 What the Seller keeps from an order: Item subtotal minus Platform fee. Shipping is never part of it, and the Seller's own costs are not subtracted (that is Net profit).
 _Avoid_: Profit, revenue, income
 
+**Total sales**:
+The sum of a Brand's Item subtotals over every Order except Cancelled, whether Paid or Unpaid. Shipping is never part of it.
+_Avoid_: Revenue, gross sales, turnover
+
 **Net profit**:
 What one product leaves the Seller: its price minus the Platform fee, the product cost and the packaging cost. It is per item and subtracts the Seller's costs, while Net earnings is per order and does not.
 _Avoid_: Net earnings (for an item), earnings, gain

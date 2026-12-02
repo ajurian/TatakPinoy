@@ -17,6 +17,7 @@ public partial class SellerMainForm : MainForm
         productsTab.Initialize(user.UserId, config);
         ordersTab.Initialize(user.UserId, config);
         reviewsTab.Initialize(user.UserId, config);
+        dashboardTab.Initialize(user.UserId, config);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -36,5 +37,7 @@ public partial class SellerMainForm : MainForm
             ordersTab.LoadOrders();
         else if (tabControl.SelectedTab == tabReviews)
             reviewsTab.LoadReviews();
+        else if (tabControl.SelectedTab == tabDashboard)
+            dashboardTab.LoadSales();
     }
 }

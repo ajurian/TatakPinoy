@@ -418,7 +418,7 @@ public sealed class BrandService
 | `OriginCardFormatter`, `OriginCardQr` (deleted by `remove-qr`), `ProductRepository.FindOriginCard`, `CartRules` with `CartLine`, `CartItemRepository` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService` with `PlacedOrder`, `OrderStatusService`, `OrderRepository`, `OrderItemRepository`, `OrderStatusHistoryRepository`, the unique index `UQ_CartItems_Buyer_Product` | 5 `add-checkout-and-orders` |
 | `ReviewRules` with `ReviewCell` and `BrandReview`, `ReviewRepository.Post`/`Reply`/`ListForBrand`, ReviewForm and ReviewsTab wiring | 6 `add-reviews` |
-| `FeeCalculator.ForMargin`, `MarginChecks` | 7 `add-seller-tools` |
+| `FeeCalculator.ForMargin`, `MarginChecks`, `SalesSummary` with `StatusTotals` and `StatusCount`, `OrderRepository.TotalsByStatus` | 7 `add-seller-tools` |
 | `CheckoutQuote` switched from `FlatFee` to `FeeFor` | 8 `add-marketplace-extras` |
 
 On 2026-11-29 the developer moved `FeeCalculator.ForOrder` and `OrderStatusRules` (from change 5) and `ReviewQualityCheck` (from change 6) into change 1. The seed generator needs them to write seeded orders and reviews (NFR-11) that follow the same rules as the app: money, Payment status, the status history and the Review quality check. Their interfaces are unchanged.
@@ -441,7 +441,7 @@ On 2026-12-02, change 6 (`add-reviews`) added `ReviewRules` to the Rules. It dec
 
 On 2026-12-02, change `remove-qr` deleted `OriginCardQr` and cut the origin card to six lines (ADR-0008). This replaces what the 2026-12-01 note says about `OriginCardQr`; the rest of that note still holds.
 
-Also on 2026-12-02, change 7 (`add-seller-tools`) built `FeeCalculator.ForMargin` and `MarginResult` as sketched above. `ForOrder` and `ForMargin` share one private fee method, so the 5% rule and its rounding stay in one place. The change added `MarginChecks` to the Rules: `Check(price, productCost, packagingCost)` takes the MarginCalculator's three texts and returns each box's error and, once all three are filled in and valid, the `MarginResult`. It ignores "₱", commas and spaces, treats a blank box as waiting rather than wrong, and caps each amount at `ProductChecks.MaxPrice`. `DisplayFormat` gained `Percent`, and `Money` now puts the minus sign (U+2212) before the peso sign.
+Also on 2026-12-02, change 7 (`add-seller-tools`) built `FeeCalculator.ForMargin` and `MarginResult` as sketched above. `ForOrder` and `ForMargin` share one private fee method, so the 5% rule and its rounding stay in one place. The change added `MarginChecks` to the Rules: `Check(price, productCost, packagingCost)` takes the MarginCalculator's three texts and returns each box's error and, once all three are filled in and valid, the `MarginResult`. It ignores "₱", commas and spaces, treats a blank box as waiting rather than wrong, and caps each amount at `ProductChecks.MaxPrice`. `DisplayFormat` gained `Percent`, and `Money` now puts the minus sign (U+2212) before the peso sign. For the Dashboard tab's sales (FR-30), `OrderRepository.TotalsByStatus(brandId)` returns one `StatusTotals` per Order status that has orders: the count and the sums of the stored Item subtotals, Platform fees and Shipping fees. It adds up stored columns and never recomputes a fee (ADR-0004), and it reads only Orders (NFR-05). `SalesSummary.From` in the Rules decides what counts: all six statuses with their counts, and every status except Cancelled in the amounts, paid or not.
 
 ## Considered Options
 
