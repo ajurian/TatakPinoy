@@ -89,10 +89,10 @@ partial class ReportDialog
         // flowClaim
         //
         flowClaim.AutoSize = true;
-        flowClaim.Controls.Add(rdoProduct);
-        flowClaim.Controls.Add(rdoBrand);
         flowClaim.Controls.Add(lblTagged);
         flowClaim.Controls.Add(lblTagHelp);
+        flowClaim.Controls.Add(rdoProduct);
+        flowClaim.Controls.Add(rdoBrand);
         flowClaim.Dock = DockStyle.Fill;
         flowClaim.FlowDirection = FlowDirection.TopDown;
         flowClaim.Name = "flowClaim";
@@ -115,7 +115,7 @@ partial class ReportDialog
         // rdoBrand
         //
         rdoBrand.AutoSize = true;
-        rdoBrand.Margin = new Padding(0, 0, 0, 16);
+        rdoBrand.Margin = new Padding(0);
         rdoBrand.MinimumSize = new Size(0, 24);
         rdoBrand.Name = "rdoBrand";
         rdoBrand.TabIndex = 1;
@@ -133,7 +133,7 @@ partial class ReportDialog
         // lblTagHelp
         //
         lblTagHelp.AutoSize = true;
-        lblTagHelp.Margin = new Padding(0);
+        lblTagHelp.Margin = new Padding(0, 0, 0, 16);
         lblTagHelp.MaximumSize = new Size(800, 0);
         lblTagHelp.Name = "lblTagHelp";
         //

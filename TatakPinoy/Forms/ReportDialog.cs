@@ -30,6 +30,7 @@ public partial class ReportDialog : Form
         rdoBrand.Text = InputChecks.ReportOwnership(item.BrandName);
         lblTagged.Text = InputChecks.ReportTagged(item.OriginTag, item.MadeIn);
         lblTagHelp.Text = InputChecks.ReportTagHelp;
+        rdoProduct.AccessibleDescription = $"{lblTagged.Text}. {lblTagHelp.Text}";
         grpNote.Text = txtNote.AccessibleName = InputChecks.ReportNoteLabel;
         txtNote.MaxLength = FieldLimits.ReportNote;
         lblPrivate.Text = InputChecks.ReportPrivate;

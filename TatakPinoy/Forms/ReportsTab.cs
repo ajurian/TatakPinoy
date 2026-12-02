@@ -219,19 +219,10 @@ public partial class ReportsTab : UserControl
         if (!Confirmed(report, decision))
             return;
 
-        lblStatus.Text = "";
-        ResolveResult result;
-        try
-        {
-            result = _service.Resolve(report.ReportId, decision, txtReason.Text, DateTime.Now);
-        }
-        catch (SqlException)
-        {
-            // Nothing was saved: the report stays selected with the decision and reason kept.
-            Theme.ShowStatus(lblStatus, InputChecks.ResolveFailed, failed: true);
+        var result = Save(btnResolveReport, InputChecks.ResolveFailed,
+            () => _service.Resolve(report.ReportId, decision, txtReason.Text, DateTime.Now));
+        if (result is null)
             return;
-        }
-
         if (result is ResolveResult.Resolved resolved)
             ShowOutcome(report, decision switch
             {
@@ -270,23 +261,45 @@ public partial class ReportsTab : UserControl
         if (!HasReason(InputChecks.EnterReinstateReason))
             return;
 
-        lblStatus.Text = "";
-        BrandDecisionResult result;
-        try
-        {
-            result = _brandService.Decide(report.BrandId, BrandStatus.Suspended, BrandDecision.Reinstate, txtReason.Text,
-                DateTime.Now);
-        }
-        catch (SqlException)
-        {
-            Theme.ShowStatus(lblStatus, InputChecks.DecisionFailed(BrandDecision.Reinstate, report.BrandName), failed: true);
+        var result = Save(btnReinstate, InputChecks.DecisionFailed(BrandDecision.Reinstate, report.BrandName),
+            () => _brandService.Decide(report.BrandId, BrandStatus.Suspended, BrandDecision.Reinstate, txtReason.Text,
+                DateTime.Now));
+        if (result is null)
             return;
-        }
-
         if (result is BrandDecisionResult.Applied)
             ShowOutcome(report, InputChecks.Decided(BrandDecision.Reinstate, report.BrandName));
         else
             ShowRefreshed(InputChecks.NoLongerSuspended);
+    }
+
+    /// <summary>
+    /// Runs one save with the button disabled and the wait cursor (ui-guidelines 11.4). Returns null after a database
+    /// fault: nothing was saved, <paramref name="whenFailed"/> shows in red, and the report, decision and reason stay.
+    /// </summary>
+    private T? Save<T>(Button button, string whenFailed, Func<T> save) where T : class
+    {
+        lblStatus.Text = "";
+        button.Enabled = false;
+        UseWaitCursor = true;
+        Cursor.Current = Cursors.WaitCursor;
+        T? result = null;
+        try
+        {
+            result = save();
+        }
+        catch (SqlException)
+        {
+            Theme.ShowStatus(lblStatus, whenFailed, failed: true);
+        }
+        finally
+        {
+            UseWaitCursor = false;
+            button.Enabled = true;
+        }
+        // Disabling the button moved focus away, so it goes back for another try.
+        if (result is null)
+            button.Focus();
+        return result;
     }
 
     // The reload keeps the report selected, so its outcome shows at once. The button that had focus may be gone.
@@ -310,5 +323,19 @@ public partial class ReportsTab : UserControl
         });
         LoadReports();
         dgvReports.Focus();
+    }
+
+    // The details have no tab stops, so PageUp and PageDown scroll them from the list and the decisions, as on the
+    // product page (ui-guidelines Section 12). In the reason box the keys stay the box's own.
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData is not (Keys.PageDown or Keys.PageUp) || txtReason.Focused || !layoutRight.Visible
+            || !pnlDetail.VerticalScroll.Visible)
+            return base.ProcessCmdKey(ref msg, keyData);
+
+        var page = pnlDetail.ClientSize.Height * 9 / 10;
+        var y = -pnlDetail.AutoScrollPosition.Y + (keyData == Keys.PageDown ? page : -page);
+        pnlDetail.AutoScrollPosition = new Point(0, Math.Max(0, y));
+        return true;
     }
 }

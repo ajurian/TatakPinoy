@@ -549,7 +549,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 **Tab order**
 
 - `TabIndex` follows reading order: header, then content top to bottom and left to right, then the footer.
-- Labels, help text and error labels are not tab stops.
+- Labels, help text and error labels are not tab stops. A scrolling area with no tab stops scrolls with PageUp and PageDown instead: the product page, and the report details on the Reports tab.
 - Set `ActiveControl` to the first field (LoginForm: email; BuyerMainForm: search; CheckoutForm: street address).
 - Check the order with the Designer's View → Tab Order before each screenshot review.
 
