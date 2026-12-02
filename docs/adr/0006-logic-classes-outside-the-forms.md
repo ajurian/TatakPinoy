@@ -256,17 +256,15 @@ public static class OriginCardFormatter
 ```
 
 - **Hides:**
-  - the fixed seven-line layout with "—" separators;
+  - the fixed six-line layout with "—" separators;
   - the status labels: Approved shows "Verified Filipino-Owned", Pending "Pending verification", and the others their own name;
   - the origin line: "PH-Made — Benguet" against "PH-Designed — Made in Vietnam";
   - the Origin tag display text (the ADR-0003 mapping);
   - an invariant `yyyy-MM-dd` date, and lines joined with `\n`;
   - the not-found message.
-- **The date:** `statusAsOf` is the date the QR is drawn or saved, and today for the "Check a product code" box.
+- **The date:** `statusAsOf` is today, on the product page and in the "Check a product code" dialog.
 - **Code lookup:** the entered code is only trimmed. Lookup is case-insensitive through the database's default CI collation.
-- **Display caveats:**
-  - The card contains "—", so QRCoder must encode it as UTF-8. The Day 1 two-phone scan test in change 1 must use a real card with the dash.
-  - A multiline `TextBox` needs `\r\n`, so show the card in a `Label` or replace the line breaks at display time.
+- **Display caveat:** a multiline `TextBox` needs `\r\n`, so show the card in a `Label` or replace the line breaks at display time.
 - **Tests (`Rules/OriginCardFormatterTests`):** the exact Section 5 example string; the PH-Designed origin line; each non-Approved Brand line; `NotFound("TP-000999")`.
 
 ### CheckoutQuote (FR-17, FR-18, FR-20, FR-36)
@@ -417,7 +415,7 @@ public sealed class BrandService
 | `Regions`, `ShippingZoneCalculator` (full zones), `PasswordHasher`, `FeeCalculator.ForOrder`, `OrderStatusRules`, `ReviewQualityCheck` (the seed needs all six) | 1 `setup-foundation` |
 | `BrandStatusRules` (all decisions and the field diff; Suspend and Reinstate get their UI in change 8), `InputChecks`, `FieldLimits`, `DisplayFormat`, `AccountService`, `BrandService` | 2 `add-accounts-and-verification` |
 | `ProductRepository.ListedCondition` (the listed-product SQL definition), `ProductRules`, `ProductChecks`, `ProductRatings`, `CatalogFilter`, `ProductService` | 3 `add-products-and-catalog` |
-| `OriginCardFormatter`, `OriginCardQr`, `ProductRepository.FindOriginCard`, `CartRules` with `CartLine`, `CartItemRepository` | 4 `add-qr-and-cart` |
+| `OriginCardFormatter`, `OriginCardQr` (deleted by `remove-qr`), `ProductRepository.FindOriginCard`, `CartRules` with `CartLine`, `CartItemRepository` | 4 `add-qr-and-cart` |
 | `CheckoutQuote` (flat fee), `CheckoutService` with `PlacedOrder`, `OrderStatusService`, `OrderRepository`, `OrderItemRepository`, `OrderStatusHistoryRepository`, the unique index `UQ_CartItems_Buyer_Product` | 5 `add-checkout-and-orders` |
 | `ReviewRules` with `ReviewCell` and `BrandReview`, `ReviewRepository.Post`/`Reply`/`ListForBrand`, ReviewForm and ReviewsTab wiring | 6 `add-reviews` |
 | `FeeCalculator.ForMargin` | 7 `add-seller-tools` |
@@ -440,6 +438,8 @@ Change 5's design also settled `CheckoutService`'s details. `PlaceOrder` takes `
 Change 5 also settled `OrderStatusService`, superseding its sketch above. The call is `Change(orderId, OrderStatus expected, OrderAction action, DateTime now)`. `Advance` is relative, so without `expected` a Seller's double click on "Mark as Packed", or a click on a stale row, would succeed twice and move the order from Packed to Shipped; with it, the second call returns `NotAllowed(Packed)` and changes nothing, the same guard `BrandService.Decide` puts on its expected status. `now` lets the tests assert each history row's `ChangedAt` exactly, as with `PlaceOrder`. `Changed` carries the payment status as well, `Changed(Status, Payment)`, so the Seller's status line and the tests see a COD order turn Paid at Delivered without another read. Inside the transaction, `OrderRepository.ReadForChange` reads the row `WITH (UPDLOCK)` as `OrderForChange(Status, Method, Payment)` (an unknown id throws `InvalidOperationException`), and `OrderRepository.SetStatus` writes it, still guarded on the status it read. While the update lock is held that guard can't miss, so a miss throws `InvalidOperationException` instead of being reported as `NotAllowed`. The test above, "a status changed underneath the call returns `NotAllowed`", becomes "a stale `expected` returns `NotAllowed` and changes nothing". **Lock order:** the Orders row, then Products (Cancel's `ReturnStock`, which returns stock even to a Hidden product). Checkout never waits on an existing Orders row, so the two can't deadlock.
 
 On 2026-12-02, change 6 (`add-reviews`) added `ReviewRules` to the Rules. It decides an order item's Review cell (`ReviewCell`: none before Completed, [Review], or "Reviewed"), whether cancelling the ReviewForm must ask "Discard this review?" (`HasEntries`), the blank-reply check (`CheckReply`), whether a review can still be replied to (`CanReply`), the "Only reviews without a reply" filter and the grid's first line of text. It also holds the StarRating control's value logic, `Click` (the chosen star again clears) and `Step` (the arrows clamp to 1 to 5 and never clear), so the keyboard and mouse rules are unit tested without WinForms. `BrandReview`, the Reviews tab's read model, lives in the Rules beside `ProductReview` and carries the buyer's full name only, never Email or Phone (NFR-05). `ReviewRepository` gained three methods. `Post(ReviewDraft, now)` runs `ReviewQualityCheck.Evaluate` and the `FieldLimits.ReviewText` length check again as a backstop just before the insert, then inserts with one guarded `INSERT ... SELECT` that takes the ProductId from the order item and succeeds only for the Buyer's own Completed order; `UQ_Reviews_OrderItemId` turns a second review of the same item into `AlreadyReviewed`. `Reply(reviewId, brandId, reply, now)` is one UPDATE guarded on `SellerReply IS NULL` and the Seller's own Brand; when it changes no row, one read after it tells `AlreadyReplied` apart from a request no screen can make. `ListForBrand` lists every review of the Brand's products, whatever their catalog state, newest first. `Post` and `Reply` both throw `InvalidOperationException` for a request no screen can make (a review that isn't for the Buyer's own Completed order, or a reply to a review that isn't the Brand's) and `ArgumentException` for input the forms never send; integration tests pin both guards. `OrderItemRepository.ListForOrder`'s `OrderLine` gained `OrderItemId`, `ProductId`, `ImagePath` and `Reviewed`, so My Orders draws the Review column and opens the ReviewForm from one query. `Reviews.Text` shrank to NVARCHAR(1000) and `SellerReply` to NVARCHAR(500), the US-05 flow's limits, keeping the rule that a form's limit equals its column size (`FieldLimits.ReviewText`, `FieldLimits.SellerReply`).
+
+On 2026-12-02, change `remove-qr` deleted `OriginCardQr` and cut the origin card to six lines (ADR-0008). This replaces what the 2026-12-01 note says about `OriginCardQr`; the rest of that note still holds.
 
 ## Considered Options
 

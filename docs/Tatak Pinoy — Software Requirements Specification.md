@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.7, revised Dec 1, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.8, revised Dec 2, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -14,7 +14,7 @@ Tatak Pinoy is a C# Windows Forms desktop marketplace where shoppers buy only fr
 - Small Filipino-owned brands that want a place to sell where being local is visible and verified.
 - One platform admin who verifies brands and handles reports.
 
-**Scope in one line.** Verified seller onboarding, origin-tagged catalog with local filters, cart and simulated checkout, order tracking, trustworthy reviews, and a QR origin card per product.
+**Scope in one line.** Verified seller onboarding, origin-tagged catalog with local filters, cart and simulated checkout, order tracking, trustworthy reviews, and an origin card per product.
 
 **Constraints and assumptions**
 
@@ -62,7 +62,7 @@ The admin account is pre-seeded. Buyers and sellers sign up themselves. A seller
 
 ## 4. Functional requirements
 
-The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before starting any Should.
+The app has 35 requirements: 27 Must, 6 Should, 2 Could. FR-33 is withdrawn. Build every Must before starting any Should.
 
 | ID | Module | Requirement | Priority |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before
 | FR-05 | Verification | Seller submits brand profile: brand name, owner name, province, story, an optional logo, DTI business name no., BIR COR no., proof image, owner-ID image (sample only). Region is filled from the province | Must |
 | FR-06 | Verification | Brand stays Pending until Admin decides; seller cannot list products until Approved | Must |
 | FR-07 | Verification | Admin views pending brands, opens the proof and owner-ID images, approves or rejects with a reason | Must |
-| FR-08 | Verification | Approved brands show a "Verified Filipino-Owned" badge on product cards, the product detail page, the brand story page, the seller's Brand tab and the QR origin card. Carts and orders do not show it, since their brand may no longer be Approved | Must |
+| FR-08 | Verification | Approved brands show a "Verified Filipino-Owned" badge on product cards, the product detail page, the brand story page, the seller's Brand tab and the origin card. Carts and orders do not show it, since their brand may no longer be Approved | Must |
 | FR-09 | Verification | Rejected seller sees the reason, edits the profile and resubmits. A Pending seller can also edit and resubmit. Editing a verified field of an Approved brand sends it back to Pending (Section 5) | Must |
 | FR-10 | Products | Seller adds, edits and hides products: name, category, price, stock, description, image, materials, origin tag (required) with its province or "Made in" country | Must |
 | FR-11 | Products | Stock drops when an order is placed and returns if cancelled; at 0 the product shows "Out of stock" | Must |
@@ -97,13 +97,11 @@ The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before
 | FR-29 | Reports | Admin dismisses a report or acts on it: suspend the product or suspend the brand. Admin can reinstate a Suspended brand with a reason | Should |
 | FR-30 | Seller dashboard | Orders by status, total sales, and net earnings (item subtotal minus the 5% fee; shipping shown separately) | Should |
 | FR-31 | Seller dashboard | Margin calculator: price, product cost and packaging cost give fee, net profit and margin %, updated live | Should |
-| FR-32 | QR origin card | Each product detail page shows a generated QR code holding the origin card text: product code, brand, verification status as of the print date, origin tag with province or country made in, and brand region (format in Section 5) | Must |
-| FR-33 | QR origin card | Seller saves a product's QR as a PNG to print on packaging | Should |
-| FR-34 | QR origin card | A "Check a product code" box on the login form shows the current origin card for any entered code, with no login needed | Must |
+| FR-32 | Origin card | Each product detail page shows the product code and, on request, the origin card text: product code, brand, verification status as of today, origin tag with province or country made in, and brand region (format in Section 5) | Must |
+| FR-33 | Origin card | Withdrawn in v1.8 with the QR code. It read: Seller saves a product's QR as a PNG to print on packaging | Withdrawn |
+| FR-34 | Origin card | A "Check a product code" box on the login form shows the current origin card for any entered code, with no login needed | Must |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could |
 | FR-36 | Checkout | Zone-based shipping: each brand order's shipping depends on the brand's region and the delivery province (rules in Section 5) and updates when the province changes. Without FR-36, shipping is the flat ₱60 | Should |
-
-**Why the QR card is the emerging-tech element.** Scanning the printed QR with any phone camera shows the product's origin details as text, with no app or internet needed. It ties the ADET requirement to the app's main promise: proof that a product is local. A printed card can only show the status on the day it was printed, so it carries that date; the "Check a product code" box always shows the current status.
 
 ## 5. Business rules
 
@@ -216,9 +214,9 @@ The checks run in this order. The hint label shows the first check that fails:
 - The check re-runs whenever the text or either rating changes.
 - Submit is enabled only when every check passes.
 
-**QR origin card format (FR-32, FR-34)**
+**Origin card format (FR-32, FR-34)**
 
-The QR holds plain text in this fixed format, so any phone camera shows it without internet:
+The origin card is plain text in this fixed format:
 
 ```
 TATAK PINOY ORIGIN CARD
@@ -227,11 +225,10 @@ Brand: Habi Co. — Verified Filipino-Owned
 Origin: PH-Made — Benguet
 Brand region: CAR
 Status as of: 2026-12-03
-Check this code in the Tatak Pinoy app for the current status.
 ```
 
 - For PH-Designed and Disclosed Import, the origin line reads, for example, "Origin: PH-Designed — Made in Vietnam".
-- "Status as of" is the date the QR was generated or saved.
+- "Status as of" is the date the card is shown.
 - The Brand line shows the brand's status: "Verified Filipino-Owned" when Approved, otherwise "Pending verification", "Rejected" or "Suspended", for example "Brand: Habi Co. — Suspended".
 - The "Check a product code" box shows the same card with today's status. An unknown code shows "No product has the code TP-000999." with the entered code.
 - The product code is "TP-" followed by the product ID padded to 6 digits, computed by the database (Section 9).
@@ -290,7 +287,7 @@ These six stories cover the demo path. Each acceptance criterion is a test case 
 
 **US-06 Check a product's origin (anyone).** As a shopper holding the product, I want to confirm where it came from.
 
-- Given a product page, then a QR code shows; scanning it with a phone camera shows the brand, verification status with its date, origin tag with where it was made, and the brand's region.
+- Given a product page, then the product code shows; clicking "Show origin card" shows the brand, verification status with its date, origin tag with where it was made, and the brand's region.
 - Given I enter that product code in "Check a product code" on the login form, then the same origin card opens with the current status.
 
 ## 8. Forms and key events
@@ -302,7 +299,7 @@ The app has 13 forms and one calculator panel. This table shows where event-driv
 | LoginForm | Log in, link to sign-up, check a product code | `btnLogin.Click` checks credentials and opens the role's main form; `txtPassword.KeyDown` (Enter) logs in; `btnCheckCode.Click` opens the current origin card for the entered code, no login needed |
 | SignUpForm | Create Buyer or Seller account | `rdoSeller.CheckedChanged` shows the seller note; `txtEmail.Leave` validates format; `btnSignUp.Click` saves |
 | BuyerMainForm | Catalog grid with filters | `txtSearch.TextChanged`, `cboCategory.SelectedIndexChanged`, `cboRegion.SelectedIndexChanged` ("Brand from"), `chkPhMade` / `chkPhDesigned` / `chkImport.CheckedChanged`, `numMinPrice` / `numMaxPrice.ValueChanged` all re-run one `ApplyFilters()`; product card `Click` opens detail |
-| ProductDetailForm | Product info, reviews, QR | `Load` draws the QR; `numQty.ValueChanged` caps at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` opens the brand page; `btnReport.Click` |
+| ProductDetailForm | Product info, reviews, origin card | `lnkShowCard.LinkClicked` shows or hides the origin card; `numQty.ValueChanged` caps at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` opens the brand page; `btnReport.Click` |
 | BrandStoryForm | Brand story and its products | `Load` fills story and product list; a brand with no logo shows no logo area |
 | CartForm | Edit cart, see totals | `dgvCart.CellValueChanged` recalculates totals; `btnRemove.Click`; `btnCheckout.Click` |
 | CheckoutForm | Address, delivery province, payment, place order | `cboProvince.SelectedIndexChanged` recalculates each brand order's shipping and the grand total, and enables `btnPlaceOrder`; `rdoGCash.CheckedChanged` / `rdoCod.CheckedChanged` change the payment note; `btnPlaceOrder.Click` runs the order transaction (Section 5) and shows the payment dialog |
@@ -310,7 +307,7 @@ The app has 13 forms and one calculator panel. This table shows where event-driv
 | ReviewForm | Write a review | `txtReview.TextChanged`, `ratingProduct` and `ratingDelivery` changes all run one `ValidateReview()`, which updates the hint and enables `btnSubmit` |
 | SellerMainForm | Tabs: Brand, Products, Orders, Reviews, Dashboard | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click` advances an order; `btnReply.Click`; products suspended by the admin show "Suspended by admin" and cannot be unhidden |
 | BrandProfileForm | Submit, resubmit or edit brand and proof | `btnBrowseProof.Click` and `btnBrowseId.Click` open a file dialog and preview the image (ID label: "Demo only — upload a sample image, never a real ID"); `btnSubmit.Click` saves and sets Pending when a verified field changed |
-| ProductEditForm | Add or edit a product | `cboOriginTag.SelectedIndexChanged` shows the province field (PH-Made) or the "Made in" country field (PH-Designed and Disclosed Import refuse "Philippines"); `btnSaveQr.Click` saves the QR PNG |
+| ProductEditForm | Add or edit a product | `cboOriginTag.SelectedIndexChanged` shows the province field (PH-Made) or the "Made in" country field (PH-Designed and Disclosed Import refuse "Philippines") |
 | MarginCalculator (panel) | Seller profit check | `txtPrice.TextChanged`, `txtCost.TextChanged`, `txtPackaging.TextChanged` recompute fee, profit and margin live |
 | AdminMainForm | Tabs: Pending brands, Reports, Summary | `dgvPending.SelectionChanged` shows the proof and owner-ID images; `btnApprove.Click`; `btnReject.Click` requires a reason; `btnResolveReport.Click` dismisses, suspends the product or suspends the brand; `btnReinstate.Click` reinstates a Suspended brand with a reason |
 
@@ -362,17 +359,18 @@ These are excluded on purpose. If a panelist asks, the reason column is the answ
 
 ## 11. Team and three-day plan
 
-One developer builds and documents everything alone, in two to three days. The developer also writes the demo content as CSV files in `seed/`, writes the automated tests, follows a short manual checklist for each change, and keeps the UI guidelines and user flows in `docs/`. The build is split into nine OpenSpec changes, tracked in `docs/workflow.md`.
+One developer builds and documents everything alone, in two to three days. The developer also writes the demo content as CSV files in `seed/`, writes the automated tests, follows a short manual checklist for each change, and keeps the UI guidelines and user flows in `docs/`. The build is split into ten OpenSpec changes, tracked in `docs/workflow.md`.
 
 | Day | Changes | Covers |
 | --- | --- | --- |
 | 1 | Foundation: database script, seed generator with CSV content and drawn images, connection config, province-to-region list, QR test scanned on two phones | NFR-02, NFR-10, NFR-11, NFR-12 |
 | 1 | Accounts and brand verification | FR-01–09 |
 | 1 | Products and catalog | FR-10–14, FR-16 |
-| 2 | QR origin card and cart | FR-32, FR-34, FR-17 |
+| 2 | QR origin card and cart (the QR was removed on Day 3) | FR-32, FR-34, FR-17 |
 | 2 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 |
 | 2 | Reviews | FR-23–27 |
-| 3 | Seller tools (Should) | FR-31, FR-30, FR-33 |
+| 3 | Remove the QR | FR-32, FR-33, FR-34 |
+| 3 | Seller tools (Should) | FR-31, FR-30 |
 | 3 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 |
 | 3 | Could items | FR-20, FR-35 |
 | 3 | Final test pass, final build, database rebuilt from the seed script | All |
@@ -385,17 +383,16 @@ The biggest risk is one developer on a two-to-three-day build; the fallback is t
 
 | Risk | Fallback |
 | --- | --- |
-| Build falls behind | Drop Should and Could items in this order: FR-35, FR-20, FR-36, FR-15, FR-28 and FR-29 together, FR-33, FR-30, FR-31. Suspended brands are seeded directly, so that state can still be shown. Dropping FR-36 leaves the flat ₱60, and the seeded orders keep their stored fees |
+| Build falls behind | Drop Should and Could items in this order: FR-35, FR-20, FR-36, FR-15, FR-28 and FR-29 together, FR-30, FR-31. Suspended brands are seeded directly, so that state can still be shown. Dropping FR-36 leaves the flat ₱60, and the seeded orders keep their stored fees |
 | Demo content takes too long to write | The seed generator works with as few as 5 brands; more are added only if time remains |
 | SQL Server connection fails on the laptop | Checked at the start of Day 1; the create-and-seed script rebuilds the database in minutes |
-| QR library fails or phones do not show plain-text QR | QRCoder is a small NuGet package; tested with two phones on Day 1, leaving time to change the format |
 | No separate tester | Automated tests cover the Section 5 rules and the order transaction; each change ends with a manual checklist from Section 7 and `docs/flows/` |
 | Laptop fails before the demo | Daily copy of the project, seed script and build off the laptop |
 | Demo database holds test junk | Rebuild from the seed script before the demo |
 
 **Open questions**
 
-- [x] ADET and the QR origin card: the build assumes ADET accepts it; confirm with the instructor before the QR work on Day 2.
+- [x] ADET and the QR origin card: resolved in v1.8. The instructor confirmed ADET doesn't require an emerging-tech element, so the QR is removed.
 - [x] Deadline: the build must finish within two to three days; the exact demo date does not change the plan.
 - [x] .NET version: resolved in v1.3. The app targets .NET 10, the current long-term release, because .NET 8 support ended on November 10, 2026.
 
@@ -470,6 +467,12 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.8 — Dec 2, 2026.** Removed the QR code. The instructor confirmed ADET doesn't require an emerging-tech element (ADR-0008):
+
+- **Origin card (FR-32, FR-08, Section 5, US-06, Section 8).** The product page shows the product code and the origin card as text, with no QR. The card has six lines: the line pointing to the app is gone, since the card now appears only in the app.
+- **FR-33.** Withdrawn, which leaves 35 requirements (Section 4). Its ID is not reused.
+- **Plan and risks (Sections 11 and 12).** The removal is its own change. The QR risk is dropped and the ADET question is resolved.
 
 **v1.7 — Dec 1, 2026.** Brought the SRS in line with the built specs after changes 1–5:
 

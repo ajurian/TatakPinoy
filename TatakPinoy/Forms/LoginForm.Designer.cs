@@ -256,7 +256,7 @@ partial class LoginForm
         lblCheckIntro.Margin = new Padding(0, 4, 0, 8);
         lblCheckIntro.Name = "lblCheckIntro";
         lblCheckIntro.TabIndex = 0;
-        lblCheckIntro.Text = "Got a Tatak Pinoy product? Enter the code printed under its QR.";
+        lblCheckIntro.Text = "Got a Tatak Pinoy product? Enter the code shown on its product page.";
         //
         // lblCode
         //

@@ -8,7 +8,6 @@ const string Usage = """
 
     Commands:
       generate   Read seed/*.csv, draw the seed images and write database/create-and-seed.sql (default)
-      qr-test    Write three QR encodings of the SRS example origin card to artifacts/qr-test/
       --help     Show this message
     """;
 
@@ -19,9 +18,6 @@ switch (command)
     case "--help" or "-h" or "help":
         Console.WriteLine(Usage);
         return 0;
-
-    case "qr-test":
-        return QrTest.Run(RepoRoot.Find());
 
     case "generate":
         return Generate.Run(RepoRoot.Find());

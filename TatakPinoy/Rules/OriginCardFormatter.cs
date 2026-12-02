@@ -7,8 +7,8 @@ public sealed record OriginCardFacts(string ProductCode, string BrandName, Brand
                                      OriginTag OriginTag, string MadeIn, string BrandRegion);
 
 /// <summary>
-/// The origin card text in the fixed SRS Section 5 format (FR-32, FR-34, ADR-0006): seven lines joined
-/// with "\n", the date always yyyy-MM-dd. The QR, the product page and the "Origin card" dialog all show it.
+/// The origin card text in the fixed SRS Section 5 format (FR-32, FR-34, ADR-0006): six lines joined
+/// with "\n", the date always yyyy-MM-dd. The product page and the "Origin card" dialog both show it.
 /// </summary>
 public static class OriginCardFormatter
 {
@@ -18,8 +18,7 @@ public static class OriginCardFormatter
         $"Brand: {facts.BrandName} — {StatusText(facts.BrandStatus)}",
         $"Origin: {ProductRules.OriginLine(facts.OriginTag, facts.MadeIn)}",
         $"Brand region: {facts.BrandRegion}",
-        $"Status as of: {DisplayFormat.DateText(statusAsOf)}",
-        "Check this code in the Tatak Pinoy app for the current status.");
+        $"Status as of: {DisplayFormat.DateText(statusAsOf)}");
 
     /// <summary>"No product has the code TP-000999.", with the code as entered after trimming.</summary>
     public static string NotFound(string enteredCode) => $"No product has the code {enteredCode}.";

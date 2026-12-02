@@ -64,14 +64,6 @@ dotnet test TatakPinoy.slnx
 
 Integration tests rebuild their own database, `TatakPinoy_Test`, on every run. They never touch `TatakPinoy`.
 
-## QR scan test
-
-```
-dotnet run --project TatakPinoy.SeedGenerator -- qr-test
-```
-
-This writes test QR codes of the SRS example origin card to `artifacts/qr-test/`. The scan results are in [ADR-0007](docs/adr/0007-qr-origin-card-encoding.md).
-
 ## Where things are
 
 | Path | What |
