@@ -1,7 +1,6 @@
 <!--
 Finals documentation (Event-Driven Programming and ADET). Self-contained: it is handed to the
 instructor on its own, so it must not depend on other project documents.
-Still to fill in after the final test run: the "Pending" results in Section 7 and the known issues.
 PDF: rendered with the md2html script (Times New Roman 12 pt, 1.5 spacing, US Letter).
 -->
 
@@ -33,10 +32,12 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 
 - **Verified seller onboarding.** A seller submits their brand with DTI and BIR COR numbers, an ownership proof image and a sample owner-ID image. The Admin approves or rejects it. Only Approved brands can sell, and they carry the "✔ Verified Filipino-Owned" badge.
 - **Honest origin tags.** Every product carries one origin tag, PH-Made, PH-Designed or Disclosed Import, with the province or country where it was made.
-- **Local-first catalog.** Live search; filters by category, brand region ("Brand from"), origin tag and price range; a product page and a brand story page.
-- **Cart and simulated checkout.** One order per brand; payment by COD, GCash or Card (simulated); stock is taken in one all-or-nothing database transaction.
+- **Local-first catalog.** Live search; filters by category, brand region ("Brand from"), origin tag and price range; sorting by newest, price or rating; a product page and a brand story page.
+- **Cart and simulated checkout.** One order per brand, each with shipping based on the distance between the brand's region and the delivery province; payment by COD, GCash or Card (simulated); stock is taken in one all-or-nothing database transaction.
 - **Order tracking.** Buyers see each order's status history, can cancel while it is Placed and confirm receipt; sellers move orders from Placed to Packed, Shipped and Delivered.
 - **Trustworthy reviews.** Only buyers of a completed order can review, with separate Product and Delivery ratings and a live quality check against padded reviews. Sellers can reply once; no one can edit or delete a review.
+- **Rebrand reports.** Buyers report a false origin tag or a brand that is not Filipino-owned. The Admin dismisses the report or suspends the product or the brand, and can reinstate a suspended brand.
+- **Seller dashboard.** Orders by status, total sales and net earnings, and a live margin calculator.
 - **Origin card.** Each product page shows the product code and, on request, the product's origin card: its brand, origin and verification status in plain text. A "Check a product code" box on the login form shows the same card without logging in.
 
 ### 1.4 Target Users
@@ -45,7 +46,7 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 | --- | --- |
 | Buyer | Shoppers who want genuine Filipino products, mainly fashion, beauty, footwear and crafts |
 | Seller | Small Filipino-owned brands, one brand per seller account |
-| Admin | The one platform operator, who verifies brands |
+| Admin | The one platform operator, who verifies brands and resolves rebrand reports |
 
 ### 1.5 Abbreviations and Terms
 
@@ -78,13 +79,13 @@ One login form serves all three roles and opens a different main form for each. 
 
 | Role | Can do | Cannot do |
 | --- | --- | --- |
-| Buyer | Browse, search and filter the catalog; view brand stories; use the cart; check out; track, cancel and confirm orders; review completed orders | Sell, approve brands, edit or delete reviews |
-| Seller | Submit one brand for verification; manage its products and stock; move its orders along; reply to reviews | Sell before approval; edit or delete reviews; see buyers' phone numbers or emails; unhide a product the Admin suspended |
-| Admin | Approve or reject pending brands, after viewing their proof and owner-ID images | Place orders or post reviews |
+| Buyer | Browse, search and filter the catalog; view brand stories; use the cart; check out; track, cancel and confirm orders; review completed orders; report a suspected rebrand | Sell, approve brands, edit or delete reviews |
+| Seller | Submit one brand for verification; manage its products and stock; move its orders along; reply to reviews; see its sales and work out margins | Sell before approval; edit or delete reviews; see buyers' phone numbers or emails; see reports; unhide a product the Admin suspended |
+| Admin | Approve or reject pending brands, after viewing their proof and owner-ID images; resolve rebrand reports; suspend products and brands; reinstate brands | Place orders or post reviews |
 
 ### 2.2 Functional Requirements
 
-The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and the Withdrawn one (FR-33), which is not counted.
+The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should, and every Should was built too. Section 2.7 explains the two Deferred Could requirements and the Withdrawn one (FR-33), which is not counted.
 
 | ID | Module | Requirement | Priority | Status |
 | --- | --- | --- | --- | --- |
@@ -102,7 +103,7 @@ The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Mus
 | FR-12 | Catalog | Product cards show image, name, price, brand, badge, origin tag and rating, e.g. "4.5 ★ (12 buyers)" | Must | Built |
 | FR-13 | Catalog | Search by product or brand name; results update as the user types | Must | Built |
 | FR-14 | Catalog | Filter by category, brand region, origin tag and price range, in any combination | Must | Built |
-| FR-15 | Catalog | Sort by newest, price or rating | Should | Deferred |
+| FR-15 | Catalog | Sort by newest, price or rating | Should | Built |
 | FR-16 | Catalog | Product page with its reviews; brand story page listing the brand's products | Must | Built |
 | FR-17 | Cart | Add, change quantity and remove items; totals update live; quantity cannot exceed stock | Must | Built |
 | FR-18 | Checkout | Street address, delivery province and payment method; one order per brand; the cart empties | Must | Built |
@@ -115,15 +116,15 @@ The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Mus
 | FR-25 | Reviews | Live quality check; Submit stays disabled until every check passes | Must | Built |
 | FR-26 | Reviews | One public seller reply per review; no one can edit or delete a buyer's review | Must | Built |
 | FR-27 | Reviews | Reviews belong to one exact product; reviews of different products are never pooled | Must | Built |
-| FR-28 | Reports | Buyer reports a suspected rebrand on a brand or product, with a note | Should | Deferred |
-| FR-29 | Reports | Admin dismisses a report or suspends the product or brand; Admin can reinstate a brand | Should | Deferred |
-| FR-30 | Seller dashboard | Orders by status, total sales and net earnings | Should | Deferred |
-| FR-31 | Seller dashboard | Margin calculator: fee, net profit and margin %, updated live | Should | Deferred |
+| FR-28 | Reports | Buyer reports a suspected rebrand on a brand or product, with a note | Should | Built |
+| FR-29 | Reports | Admin dismisses a report or suspends the product or brand; Admin can reinstate a brand | Should | Built |
+| FR-30 | Seller dashboard | Orders by status, total sales and net earnings | Should | Built |
+| FR-31 | Seller dashboard | Margin calculator: fee, net profit and margin %, updated live | Should | Built |
 | FR-32 | Origin card | Each product page shows the product code and, on request, the origin card text | Must | Built |
 | FR-33 | Origin card | Seller saves a product's QR code as a PNG to print on packaging | — | Withdrawn |
 | FR-34 | Origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could | Deferred |
-| FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Deferred |
+| FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Built |
 
 ### 2.3 Non-Functional Requirements
 
@@ -158,11 +159,13 @@ Disclosed imports are allowed. A *rebrand violation* is a false origin tag or a 
 
 **Brand verification.** A new brand starts Pending, and the Admin approves it or rejects it with a reason. A Pending or Rejected brand can be edited and resubmitted. If an Approved brand changes a verified field (brand name, owner name, province, DTI or BIR COR number, proof or owner-ID image), it goes back to Pending and its products leave the catalog until it is approved again; story and logo changes keep it Approved. Only Approved brands appear in the catalog and show the badge.
 
-A brand can also be *Suspended*, for example after a confirmed rebrand report. The Admin screens for suspending and reinstating were deferred (Section 2.7), so the Suspended brands in the demo come from the demo data. The app still follows the rule: a Suspended brand's products leave the catalog, show "Unavailable" in carts, and its existing orders carry on.
+The Admin can also *suspend* an Approved brand from a rebrand report, with a reason the seller sees. Its products leave the catalog and show "Unavailable" in carts, and its existing orders carry on. The Admin can later reinstate it, also with a reason.
+
+**Rebrand reports.** A buyer reports either a product's origin tag or the brand's Filipino ownership, with a note. A report is Open until the Admin decides, and a buyer can have only one Open report on the same product or brand. The Admin dismisses it, suspends the product or suspends the brand. A suspension also resolves every other Open report it answers, and the suspension and the reports are saved together or not at all. Suspending a product cannot be undone in the app. Sellers never see reports.
 
 **Legal basis of the seller checks.** The implementing rules of the Internet Transactions Act (RA 11967) require online marketplaces to collect each merchant's BIR Certificate of Registration and identification. The app simulates these checks. Because government IDs are sensitive personal information under the Data Privacy Act (RA 10173), sellers upload a sample image only, never a real ID.
 
-**Product visibility.** A product is listed only when the seller has not hidden it, the Admin has not suspended it and its brand is Approved. An unlisted product shows "Unavailable" in carts and blocks checkout; orders already placed for it carry on. (Admin-suspended products, like Suspended brands, come from the demo data.)
+**Product visibility.** A product is listed only when the seller has not hidden it, the Admin has not suspended it and its brand is Approved. An unlisted product shows "Unavailable" in carts and blocks checkout; orders already placed for it carry on.
 
 **Order statuses.** No other status changes are allowed.
 
@@ -180,7 +183,7 @@ A brand can also be *Suspended*, for example after a confirmed rebrand report. T
 - Platform fee = 5% of the item subtotal, rounded to 2 decimals with halves rounded away from zero. It is stored with each order.
 - Order total (what the buyer pays) = item subtotal + shipping. The fee is never added to the buyer's total.
 - Seller net earnings = item subtotal − platform fee. Shipping passes through to the courier.
-- Shipping is a flat ₱60 per brand order. The demo orders were created with the zone rates planned for FR-36 (₱60 within a region, ₱90 within an island group, ₱130 across island groups), so some of them show ₱90 or ₱130.
+- Shipping is charged per brand order, by comparing the brand's region with the delivery province's region: ₱60 within the same region, ₱90 within the same island group (Luzon, Visayas or Mindanao) and ₱130 across island groups. The fee is stored with the order, so later changes never affect it.
 
 **Placing an order.** In one transaction, the app refuses unlisted items, takes the stock only if enough remains, saves one order per brand with its items and first status, and empties the cart. If any step fails, nothing is saved and the buyer is told why.
 
@@ -190,14 +193,14 @@ A brand can also be *Suspended*, for example after a confirmed rebrand report. T
 
 ### 2.5 User Stories and Acceptance Criteria
 
-Six user stories cover the main path through the app. Each acceptance criterion is a manual test case (Section 7).
+Six user stories cover the main path through the app. Each acceptance criterion is a walkthrough test case (Section 7).
 
 | ID | Story | Key acceptance criteria |
 | --- | --- | --- |
 | US-01 | As a brand owner, I want to prove my brand is Filipino-owned so buyers trust my products. | Submitting shows Pending; a Pending brand's Add Product is disabled with "Waiting for verification"; a Rejected seller sees the reason and can resubmit |
 | US-02 | As the Admin, I want to check ownership proof before a brand can sell. | Approving shows the badge on its products; rejecting with an empty reason is refused |
 | US-03 | As a shopper, I want to find products made in the Philippines by brands from a region I care about. | "PH-Made" with "Brand from: CAR" shows only those products; search updates on each keystroke; no match shows "No products match these filters" |
-| US-04 | As a shopper, I want to pay by COD or GCash and see my order. | A 2-brand cart makes 2 orders, stock drops and the cart empties; GCash shows a simulated confirmation and Paid; a quantity above stock is refused; Place Order is disabled until a province is picked |
+| US-04 | As a shopper, I want to pay by COD or GCash and see my order. | A 2-brand cart makes 2 orders, stock drops and the cart empties; GCash shows a simulated confirmation and Paid; a quantity above stock is refused; Place Order is disabled until a province is picked; a Benguet brand and a Davao del Sur brand delivered to Benguet show ₱60 and ₱130 shipping |
 | US-05 | As a shopper, I want my review to help others. | Review is hidden until the order is Completed; a filler-only review keeps Submit disabled; the seller can reply but not edit or delete |
 | US-06 | As a shopper holding the product, I want to confirm where it came from. | The product page shows the product code, and Show origin card shows the card; the code checked on the login form shows the same card with the current status |
 
@@ -237,12 +240,12 @@ The requirements were grouped into nine increments, ordered so that every Must w
 | 4 | Origin card and cart | FR-32, FR-34, FR-17 | Built |
 | 5 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 | Built |
 | 6 | Reviews | FR-23–27 | Built |
-| 7 | Seller tools (Should) | FR-31, FR-30 | Deferred |
-| 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | Deferred |
+| 7 | Seller tools (Should) | FR-31, FR-30 | Built |
+| 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | Built |
 | 9 | Could items | FR-20, FR-35 | Deferred |
 | 10 | Removal of the QR code | FR-32, FR-33, FR-34 | Built |
 
-All 27 Must requirements were built. The Should and Could increments were deferred so the remaining time could go to testing and fixing, which is the trade-off MoSCoW ranking is meant to allow. The seller's Dashboard tab and the Admin's Reports and Summary tabs are in place but show "Coming in a later update."
+All 27 Must and all 6 Should requirements were built. The two Could requirements were deferred so the remaining time could go to the final testing and fixing, which is the trade-off MoSCoW ranking is meant to allow.
 
 ---
 
@@ -310,7 +313,7 @@ Tatak Pinoy is a single-user desktop application with a layered design.
                                  └──────────────────────────┘
 ```
 
-The **Forms** stay thin: they read the user's input, call a rule or the data layer, and show the result. The **Rules** are plain C# classes for every business rule in Section 2.4, with no reference to Windows Forms or SQL. The **Data** layer has one repository per table and two services that run a transaction across several tables: `CheckoutService` places an order and `OrderStatusService` changes an order's status. The **Models** are one class per table, with enums spelled exactly like the database values.
+The **Forms** stay thin: they read the user's input, call a rule or the data layer, and show the result. The **Rules** are plain C# classes for every business rule in Section 2.4, with no reference to Windows Forms or SQL. The **Data** layer has one repository per table and services that run a transaction across several tables: `CheckoutService` places an order, `OrderStatusService` changes an order's status and `ReportService` resolves a rebrand report. The **Models** are one class per table, with enums spelled exactly like the database values.
 
 **Key design decisions.**
 
@@ -332,7 +335,7 @@ The app uses one Microsoft SQL Server database, `TatakPinoy`, with nine tables. 
 | OrderItems | The products in each order, with the price at checkout | Quantity ≥ 1 |
 | OrderStatusHistory | Every status change with its date and time | Same six statuses |
 | Reviews | Product and Delivery ratings, text and the seller's reply | One review per order item; ratings 1–5 |
-| Reports | Rebrand reports and the Admin's action (demo data only; its screens were deferred) | Status Open/Dismissed/Actioned |
+| Reports | Rebrand reports and the Admin's action | Status Open/Dismissed/Actioned |
 
 ```
 Users ──1:1── Brands ──1:n── Products
@@ -358,8 +361,9 @@ One script, `database/create-and-seed.sql`, builds the whole database: the table
 | Catalog | BuyerMainForm, ProductCard, ProductDetailForm, BrandStoryForm | Buyer |
 | Cart and checkout | CartForm, CheckoutForm | Buyer |
 | Orders and reviews | MyOrdersForm, ReviewForm | Buyer |
-| Seller workspace | SellerMainForm with Brand, Products, Orders and Reviews tabs; BrandProfileForm; ProductEditForm | Seller |
-| Administration | AdminMainForm with the Pending brands tab | Admin |
+| Rebrand reports | ReportDialog (opened from ProductDetailForm) | Buyer |
+| Seller workspace | SellerMainForm with Brand, Products, Orders, Reviews and Dashboard tabs; MarginCalculator; BrandProfileForm; ProductEditForm | Seller |
+| Administration | AdminMainForm with the Pending brands and Reports tabs | Admin |
 
 ### 5.4 Description of Each Form
 
@@ -368,18 +372,20 @@ One script, `database/create-and-seed.sql`, builds the whole database: the table
 | LoginForm | Opens first. Logs in by email and password and opens the main form for the user's role. Holds the "Check a product code" box, usable without logging in. | `btnLogin.Click`, Enter in the password box, `btnCheckCode.Click` |
 | SignUpForm | Creates a Buyer or Seller account. Explains verification when Seller is chosen and checks every field before saving. | `rdoSeller.CheckedChanged`, `txtEmail.Leave`, `btnSignUp.Click` |
 | OriginCardDialog | Shows a product's origin card with today's status, or "No product has the code …" for an unknown code. | Opened by `btnCheckCode.Click` |
-| BuyerMainForm | The catalog: a grid of product cards with live search and filters, and a header with [Cart (n)], [My Orders] and [Log out]. | `txtSearch.TextChanged` and every filter's change event run one `ApplyFilters()`; a card's `Click` opens the product |
+| BuyerMainForm | The catalog: a grid of product cards with live search, filters and sorting, and a header with [Cart (n)], [My Orders] and [Log out]. | `txtSearch.TextChanged`, `cboSort.SelectedIndexChanged` and every filter's change event run one `ApplyFilters()`; a card's `Click` opens the product |
 | ProductCard | A reusable control showing one product's image, name, price, brand, badge, origin tag and rating. Used in the catalog and on brand pages. | `Click`, Enter or Space |
-| ProductDetailForm | The product page: details, origin, stock, reviews, the product code and origin card, and Add to cart. | `lnkShowCard.LinkClicked` shows or hides the origin card; quantity capped at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` |
+| ProductDetailForm | The product page: details, origin, stock, reviews, the product code and origin card, Add to cart, and Report…. | `lnkShowCard.LinkClicked` shows or hides the origin card; quantity capped at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked`; `btnReport.Click` |
+| ReportDialog | Report a suspected rebrand: pick which claim is false and write a note for the Admin. | `btnSend.Click`, `txtNote.TextChanged` |
 | BrandStoryForm | A brand's logo, story, "Based in" line and all of its listed products. | `Load` fills the story and products |
 | CartForm | The buyer's cart with live totals, quantity changes and Remove; unavailable or over-stock lines are named. | `dgvCart.CellValueChanged`, `btnRemove.Click`, `btnCheckout.Click` |
-| CheckoutForm | Street address, delivery province, payment method, and one block per brand order with its shipping and total. Places the order in one transaction. | `cboProvince.SelectedIndexChanged` enables Place Order; payment changes update the note; `btnPlaceOrder.Click` |
+| CheckoutForm | Street address, delivery province, payment method, and one block per brand order with its shipping and total. Places the order in one transaction. | `cboProvince.SelectedIndexChanged` recalculates each order's shipping and the total and enables Place Order; payment changes update the note; `btnPlaceOrder.Click` |
 | MyOrdersForm | The buyer's orders, newest first, with items, money and status history; Cancel while Placed, Confirm received when Delivered, and a Review button for each item of a Completed order. | `dgvOrders.SelectionChanged`, `btnCancelOrder.Click`, `btnConfirmReceived.Click`, `dgvItems.CellContentClick` |
 | ReviewForm | Write a review with Product and Delivery ratings; the quality check runs on every change and enables Submit. Asks before discarding entries. | Rating and text changes run one `ValidateReview()`; `btnSubmit.Click` |
-| SellerMainForm | The seller's workspace in tabs. Brand: status, reason and profile. Products: the brand's products with their catalog state, Add, Edit, Hide and Unhide. Orders: the brand's orders with a next-status button. Reviews: the brand's reviews with one reply each. | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click`; `btnReply.Click` |
+| SellerMainForm | The seller's workspace in tabs. Brand: status, reason and profile. Products: the brand's products with their catalog state, Add, Edit, Hide and Unhide. Orders: the brand's orders with a next-status button. Reviews: the brand's reviews with one reply each. Dashboard: orders by status, total sales and net earnings, beside the margin calculator. | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click`; `btnReply.Click` |
+| MarginCalculator | A control on the Dashboard tab. Price, product cost and packaging cost give the platform fee, net profit and margin. | `txtPrice.TextChanged`, `txtCost.TextChanged` and `txtPackaging.TextChanged` recompute the results |
 | BrandProfileForm | Submit, resubmit or edit the brand and its images. Asks before sending an Approved brand back to Pending. | `btnBrowseProof.Click`, `btnBrowseId.Click`, `btnSubmit.Click` |
 | ProductEditForm | Add or edit a product. The origin tag decides whether the province list or the "Made in" country box shows. | `cboOriginTag.SelectedIndexChanged`, `btnSave.Click` |
-| AdminMainForm | Pending brands tab: the oldest Pending brand first, its proof and owner-ID images side by side, Approve, and Reject with a reason. | `dgvPending.SelectionChanged`, `btnApprove.Click`, `btnReject.Click` |
+| AdminMainForm | Pending brands tab: the oldest Pending brand first, its proof and owner-ID images side by side, Approve, and Reject with a reason. Reports tab: Open reports first, then the decisions that apply to the selected one: dismiss, suspend the product, suspend the brand, or reinstate a Suspended brand. | `dgvPending.SelectionChanged`, `btnApprove.Click`, `btnReject.Click`, `btnResolveReport.Click`, `btnReinstate.Click` |
 
 ---
 
@@ -422,11 +428,12 @@ At start-up, `Program.cs` loads it through the `AppConfig` class and opens a tes
 | Table | Create | Read | Update | Delete |
 | --- | --- | --- | --- | --- |
 | Users | Sign up | Log in | — | — |
-| Brands | Submit for verification | Brand tab, brand pages, Admin list | Edit and resubmit; Admin approve or reject | Never: a brand changes status instead |
-| Products | Add product | Catalog, product page, Products tab | Edit; hide or unhide | Never: hidden instead, so old orders keep their products |
+| Brands | Submit for verification | Brand tab, brand pages, Admin list | Edit and resubmit; Admin approve, reject, suspend or reinstate | Never: a brand changes status instead |
+| Products | Add product | Catalog, product page, Products tab | Edit; hide or unhide; Admin suspend | Never: hidden instead, so old orders keep their products |
 | CartItems | Add to cart | Cart | Change quantity | Remove a line; emptied at checkout |
 | Orders, OrderItems, OrderStatusHistory | Checkout | My Orders, seller's Orders tab | Status changes, each adding a history row | Never: cancelled instead |
 | Reviews | Post a review | Product page, seller's Reviews tab | Add the one seller reply | Never: reviews are permanent |
+| Reports | Send a report | Admin's Reports tab | Dismiss, or act on it | Never: resolved instead |
 
 Placing an order is the most important write. It runs in one transaction, and the stock is taken by a guarded `UPDATE` that changes nothing when too little stock is left, so two buyers can never buy the last item twice:
 
@@ -457,12 +464,13 @@ return command.ExecuteNonQuery() == 1;
 
 ### 6.5 Implementing Button and Event Functions
 
-The app is event-driven: nothing happens until the user acts, and each control's event calls one method. The catalog is the clearest example. Typing in the search box, picking a category or region, or ticking an origin tag all raise the same handler, which runs one query and redraws the cards (FR-13, FR-14):
+The app is event-driven: nothing happens until the user acts, and each control's event calls one method. The catalog is the clearest example. Typing in the search box, picking a category, region or sort order, or ticking an origin tag all raise the same handler, which runs one query, sorts the result and redraws the cards (FR-13, FR-14, FR-15):
 
 ```csharp
 txtSearch.TextChanged += Filter_Changed;
 cboCategory.SelectedIndexChanged += Filter_Changed;
 cboRegion.SelectedIndexChanged += Filter_Changed;
+cboSort.SelectedIndexChanged += Filter_Changed;
 chkPhMade.CheckedChanged += Filter_Changed;
 
 private void Filter_Changed(object? sender, EventArgs e)
@@ -483,13 +491,16 @@ private void ApplyFilters()
         Theme.ShowStatus(lblStatus, InputChecks.CatalogRefreshFailed, failed: true);
         return;
     }
-    // ... show the product cards in the returned order ...
+    var sort = CatalogSorting.Choices[cboSort.SelectedIndex].Sort;
+    // ... load the ratings if they are not loaded yet ...
+    items = CatalogSorting.Apply(items, sort, _ratings);
+    // ... show the product cards in that order ...
     lblCount.Text = Theme.Count(items.Count, "product", "products");
     layoutEmpty.Visible = items.Count == 0;
 }
 ```
 
-Other key events: `cboProvince.SelectedIndexChanged` on the checkout enables Place Order once a province is picked; `btnNextStatus.Click` on the seller's Orders tab moves an order one step through `OrderStatusService`; and `btnCheckCode.Click` on the login form looks up a product code and opens its origin card.
+Other key events: `cboProvince.SelectedIndexChanged` on the checkout works out each order's shipping and enables Place Order once a province is picked; `btnNextStatus.Click` on the seller's Orders tab moves an order one step through `OrderStatusService`; `btnResolveReport.Click` on the Admin's Reports tab applies the chosen decision through `ReportService`; and `btnCheckCode.Click` on the login form looks up a product code and opens its origin card.
 
 ### 6.6 Input Validation
 
@@ -503,7 +514,9 @@ Every form checks its fields before saving, shows each error in red beside its f
 | CartForm, ProductDetailForm | Quantity at least 1 and never above the stock |
 | CheckoutForm | Street address required; Place Order disabled until a province is picked |
 | ReviewForm | The four review quality checks, run on every change |
-| AdminMainForm | A reason is required to reject a brand |
+| ReportDialog | A note is required, at most 1,000 characters |
+| MarginCalculator | Each amount a number from ₱0 to ₱100,000 with at most 2 decimals |
+| AdminMainForm | A reason is required to reject, suspend or reinstate a brand |
 | LoginForm | A product code is required before checking it |
 
 The database is the last line of defence: its CHECK and UNIQUE constraints refuse any value the forms might have missed.
@@ -536,39 +549,44 @@ private void ValidateReview()
 The app was tested in two ways:
 
 - **Automated tests (xUnit).** *Unit tests* call the rule classes directly, with no form or database. *Integration tests* run the repositories and transactions against a separate test database, `TatakPinoy_Test`, which is rebuilt on every run so the demo data is never touched. *Seed tests* check the demo data and the generated script.
-- **Manual tests.** Each acceptance criterion in Section 2.5 was walked through in the running app with the demo accounts.
+- **Walkthrough tests.** Each acceptance criterion in Section 2.5 was walked through on the app's real forms. A small test program opened the forms, typed, clicked and read what they showed, on its own copy of the demo database that was rebuilt before each walk. It ran at 100% and 125% display scaling, and a sample of its screenshots was checked by eye. Each increment had its own walkthrough when it was built, and Section 7.2 covers those too.
 
 ### 7.2 What Was Tested
 
-| Area | Automated tests | Manual tests |
+| Area | Automated tests | Walkthrough tests |
 | --- | --- | --- |
 | Login and accounts | Password hashing and checking; sign-up field checks; duplicate email; login for each role | Log in as each role; wrong password shows "Wrong email or password."; log out |
 | Add, edit and delete | Adding and editing products; hiding; cart add, change and remove; cancelling an order; posting a review and a reply | Add and edit a product as an Approved seller; change and remove cart lines; cancel a Placed order |
 | Database | Table constraints; the checkout transaction and its rollback when stock runs out; status changes; changes refused on an out-of-date screen | Place a 2-brand order and check the stock and the empty cart; rebuild the database from the script |
 | Input validation | Every field check; the four review quality checks; product origin checks | Leave required fields blank; enter a bad email; post a filler-only review |
-| Business rules | Fees and rounding; shipping; the order status table; brand status rules; origin card text | Follow one order from Placed to Completed |
+| Business rules | Fees and rounding; shipping zones; the order status table; brand status rules; report decisions; catalog sorting; origin card text | Check zone shipping for three provinces; suspend and reinstate a brand; sort 100 products |
 
 ### 7.3 Sample Test Cases
 
 | # | Test | Steps | Expected result | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Wrong password | Log in as ana.reyes@tatakpinoy.test with a wrong password | "Wrong email or password." and no main form opens | Pending |
-| 2 | Pending seller | Log in as lani.bernardo@tatakpinoy.test and open Products | Add Product is disabled with "Waiting for verification" | Pending |
-| 3 | Reject without a reason | As the Admin, select a Pending brand and click Reject with the reason empty | "Enter a reason for rejecting this brand." and the brand stays Pending | Pending |
-| 4 | Filter by origin and region | As a buyer, tick PH-Made and pick Brand from: Cordillera Administrative Region (CAR) | Only PH-Made products from CAR brands show | Pending |
-| 5 | No match | Search for "zzz" | "No products match these filters" | Pending |
-| 6 | Two-brand checkout | Check out a cart holding products from two brands with GCash | Two orders, both Paid; stock drops; the cart is empty | Pending |
-| 7 | Filler-only review | Review a Completed order's item with "mabilis dumating, maayos packaging, salamat rider!" | Hint "Tell others about the fit, material or quality." and Submit stays disabled | Pending |
-| 8 | Check a product code | On the login form, check TP-000001 | The origin card for Inabel Tote Bag with today's date | Pending |
+| 1 | Wrong password | Log in as ana.reyes@tatakpinoy.test with a wrong password | "Wrong email or password." and no main form opens | Passed |
+| 2 | Pending seller | Log in as lani.bernardo@tatakpinoy.test and open Products | Add Product is disabled with "Waiting for verification" | Passed |
+| 3 | Reject without a reason | As the Admin, select a Pending brand and click Reject with the reason empty | "Enter a reason for rejecting this brand." and the brand stays Pending | Passed |
+| 4 | Filter by origin and region | As a buyer, tick PH-Made and pick Brand from: Cordillera Administrative Region (CAR) | Only PH-Made products from CAR brands show | Passed |
+| 5 | No match | Search for "zzz" | "No products match these filters" | Passed |
+| 6 | Two-brand checkout | Check out a cart holding products from two brands with GCash | Two orders, both Paid; stock drops; the cart is empty | Passed |
+| 7 | Filler-only review | Review a Completed order's item with "mabilis dumating, maayos packaging, salamat rider!" | Hint "Tell others about the fit, material or quality." and Submit stays disabled | Passed |
+| 8 | Check a product code | On the login form, check TP-000001 | The origin card for Inabel Tote Bag with today's date | Passed |
+| 9 | Zone shipping | Check out one Habi Co. (Benguet) and one Kalinaw Botanicals (Davao del Sur) product for delivery to Benguet | Shipping is ₱60.00 for the first order and ₱130.00 for the second | Passed |
+| 10 | Sort by price | As a buyer, pick "Price: low to high" | Every listed product shows, cheapest first | Passed |
+| 11 | Suspend a reported product | As the Admin, open Reports, select the Espadrille Flats report, pick "Suspend the product", click Resolve report and confirm | "Espadrille Flats suspended. 1 report resolved." and the product leaves the catalog | Passed |
+| 12 | Margin calculator | As an Approved seller, open Dashboard and enter price 1000, product cost 600 and packaging cost 50 | Platform fee ₱50.00, net profit ₱300.00, margin 30.0% | Passed |
 
 ### 7.4 Test Results
 
-- **Automated:** 854 tests, all passing (539 unit, 241 integration, 74 seed), on December 2, 2026.
-- **Manual:** to be recorded after the final test run.
+- **Automated:** 986 tests, all passing (636 unit, 275 integration, 75 seed), on December 3, 2026.
+- **Walkthrough:** 216 checks, covering US-01 to US-06, rebrand reports, sorting and zone shipping, all passing at both 100% and 125% display scaling. The 12 sample cases above also passed, at 125%.
+- **Speed (NFR-03):** with 100 products, each sort refreshed the catalog in under 0.4 seconds.
 
 ### 7.5 Known Issues
 
-To be recorded after the final test run.
+No open defects were known after the final test run. The limits of the design are listed in Section 9.1.
 
 ---
 
@@ -605,13 +623,13 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 
 ![Figure 4. The Admin's Pending brands tab](images/04-admin-pending.png)
 
-**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 5). **Clear filters** shows everything again. Click a product card to open its page, which shows its details, origin, stock, reviews and product code (Figure 6). Click the brand's name to read its story.
+**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 5). **Sort by** orders them by newest, price or rating. **Clear filters** shows everything again and keeps the sort. Click a product card to open its page, which shows its details, origin, stock, reviews and product code (Figure 6). Click the brand's name to read its story.
 
 ![Figure 5. The catalog filtered to PH-Made products from CAR brands](images/06-catalog-filtered.png)
 
 ![Figure 6. A product page with its origin card shown](images/07-product-detail.png)
 
-**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 7), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 8). Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
+**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 7), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 8). Shipping depends on how far the brand's region is from the province. Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
 
 ![Figure 7. A cart holding products from two brands](images/08-cart.png)
 
@@ -631,6 +649,18 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 
 ![Figure 12. The origin card shown by "Check a product code"](images/02-origin-card.png)
 
+**Reporting a suspected rebrand (Buyer).** On a product page, click **Report…**. Choose whether the origin tag or the brand's Filipino ownership is false, write what you noticed and click **Send report** (Figure 13). Only the Admin sees it.
+
+![Figure 13. Reporting a suspected rebrand](images/15-report-dialog.png)
+
+**Resolving reports (Admin).** The **Reports** tab lists Open reports first. Select one, choose **Dismiss**, **Suspend the product** or **Suspend the brand**, and click **Resolve report** (Figure 14). Suspending a brand needs a reason, and every suspension asks for confirmation. To bring a brand back, select a resolved report of that Suspended brand, type a reason and click **Reinstate**.
+
+![Figure 14. The Admin's Reports tab with an Open report selected](images/16-admin-reports.png)
+
+**Checking sales and margins (Seller).** The **Dashboard** tab shows the brand's orders by status, total sales, platform fee and net earnings. Beside them, the margin calculator updates as you type a price and its costs (Figure 15).
+
+![Figure 15. The seller's Dashboard tab](images/17-seller-dashboard.png)
+
 ### 8.4 Exiting the Application
 
 Click **Log out** on any main form to return to the login form. Closing the login form, or closing a main form with its close box, ends the application.
@@ -643,24 +673,22 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 
 - The app runs on one PC with one local database; it is not an online, multi-user system.
 - Payments, ID checks and DTI and BIR checks are simulated.
-- Shipping is a flat ₱60 per brand order; the zone rates are not yet used for new orders.
+- The three shipping rates are placeholders; they do not depend on weight or on a real courier's prices.
 - The review quality check is a nudge against padded reviews, not a full detector.
-- Suspending brands and products is possible only through the demo data, because the Admin screens for it were deferred.
-- The seller's Dashboard tab and the Admin's Reports and Summary tabs show "Coming in a later update."
+- A suspended product cannot be reinstated in the app; only a suspended brand can.
+- Brands and products can be suspended only from a rebrand report.
 
 ### 9.2 Possible Improvements
 
-**The deferred requirements, in planned order.**
+**The deferred requirements.**
 
-- Seller tools: a margin calculator (FR-31) and a sales dashboard with net earnings (FR-30).
-- Marketplace extras: rebrand reports from buyers and the Admin's dismiss, suspend and reinstate actions (FR-28, FR-29); sorting the catalog (FR-15); zone-based shipping (FR-36).
 - A "Where your peso goes" panel at checkout (FR-20) and a platform summary for the Admin (FR-35).
 
 **Larger improvements.** Real payment gateways; courier integration and live tracking; disputes and refunds; and an online version with a shared server so many users can use it at once.
 
 ### 9.3 How to Modify or Update the System
 
-- **Shipping rates** live in one class, `ShippingZoneCalculator`; turning on zone shipping means calling it from `CheckoutQuote` instead of the flat fee.
+- **Shipping rates** live in one class, `ShippingZoneCalculator`.
 - **Fixed lists** (categories, regions and provinces, origin tags, filler phrases) are in the `Rules` folder.
 - **Demo data** is edited in the CSV files in `seed/`. Then regenerate the script with `dotnet run --project TatakPinoy.SeedGenerator` and rebuild the database with the `sqlcmd` command in Section 8.1. The generator refuses invalid data and says which file, row and value is wrong.
 - **A new table** needs its definition in `database/schema.sql`, a model class in `Models`, and a repository in `Data`.
