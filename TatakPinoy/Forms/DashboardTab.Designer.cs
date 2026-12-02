@@ -28,6 +28,7 @@ partial class DashboardTab
         layoutMain = new TableLayoutPanel();
         grpSales = new GroupBox();
         layoutSales = new TableLayoutPanel();
+        lblOrdersHeading = new Label();
         lblPlacedCaption = new Label();
         lblPlaced = new Label();
         lblPackedCaption = new Label();
@@ -97,7 +98,7 @@ partial class DashboardTab
         grpSales.TabStop = false;
         grpSales.Text = "Sales";
         //
-        // layoutSales: the six Order statuses with their counts, the four amounts, then the help lines.
+        // layoutSales: "Orders" over the six Order statuses with their counts, the four amounts, then the help lines.
         //
         layoutSales.AutoSize = true;
         layoutSales.AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -105,32 +106,33 @@ partial class DashboardTab
         layoutSales.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160F));
         layoutSales.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120F));
         layoutSales.ColumnStyles.Add(new ColumnStyle());
-        layoutSales.Controls.Add(lblPlacedCaption, 0, 0);
-        layoutSales.Controls.Add(lblPlaced, 1, 0);
-        layoutSales.Controls.Add(lblPackedCaption, 0, 1);
-        layoutSales.Controls.Add(lblPacked, 1, 1);
-        layoutSales.Controls.Add(lblShippedCaption, 0, 2);
-        layoutSales.Controls.Add(lblShipped, 1, 2);
-        layoutSales.Controls.Add(lblDeliveredCaption, 0, 3);
-        layoutSales.Controls.Add(lblDelivered, 1, 3);
-        layoutSales.Controls.Add(lblCompletedCaption, 0, 4);
-        layoutSales.Controls.Add(lblCompleted, 1, 4);
-        layoutSales.Controls.Add(lblCancelledCaption, 0, 5);
-        layoutSales.Controls.Add(lblCancelled, 1, 5);
-        layoutSales.Controls.Add(lblTotalSalesCaption, 0, 6);
-        layoutSales.Controls.Add(lblTotalSales, 1, 6);
-        layoutSales.Controls.Add(lblPlatformFeesCaption, 0, 7);
-        layoutSales.Controls.Add(lblPlatformFees, 1, 7);
-        layoutSales.Controls.Add(lblNetEarningsCaption, 0, 8);
-        layoutSales.Controls.Add(lblNetEarnings, 1, 8);
-        layoutSales.Controls.Add(lblShippingFeesCaption, 0, 9);
-        layoutSales.Controls.Add(lblShippingFees, 1, 9);
-        layoutSales.Controls.Add(lblShippingHelp, 0, 10);
-        layoutSales.Controls.Add(lblSalesHelp, 0, 11);
+        layoutSales.Controls.Add(lblOrdersHeading, 0, 0);
+        layoutSales.Controls.Add(lblPlacedCaption, 0, 1);
+        layoutSales.Controls.Add(lblPlaced, 1, 1);
+        layoutSales.Controls.Add(lblPackedCaption, 0, 2);
+        layoutSales.Controls.Add(lblPacked, 1, 2);
+        layoutSales.Controls.Add(lblShippedCaption, 0, 3);
+        layoutSales.Controls.Add(lblShipped, 1, 3);
+        layoutSales.Controls.Add(lblDeliveredCaption, 0, 4);
+        layoutSales.Controls.Add(lblDelivered, 1, 4);
+        layoutSales.Controls.Add(lblCompletedCaption, 0, 5);
+        layoutSales.Controls.Add(lblCompleted, 1, 5);
+        layoutSales.Controls.Add(lblCancelledCaption, 0, 6);
+        layoutSales.Controls.Add(lblCancelled, 1, 6);
+        layoutSales.Controls.Add(lblTotalSalesCaption, 0, 7);
+        layoutSales.Controls.Add(lblTotalSales, 1, 7);
+        layoutSales.Controls.Add(lblPlatformFeesCaption, 0, 8);
+        layoutSales.Controls.Add(lblPlatformFees, 1, 8);
+        layoutSales.Controls.Add(lblNetEarningsCaption, 0, 9);
+        layoutSales.Controls.Add(lblNetEarnings, 1, 9);
+        layoutSales.Controls.Add(lblShippingFeesCaption, 0, 10);
+        layoutSales.Controls.Add(lblShippingFees, 1, 10);
+        layoutSales.Controls.Add(lblShippingHelp, 0, 11);
+        layoutSales.Controls.Add(lblSalesHelp, 0, 12);
         layoutSales.Dock = DockStyle.Fill;
         layoutSales.Margin = new Padding(0);
         layoutSales.Name = "layoutSales";
-        layoutSales.RowCount = 12;
+        layoutSales.RowCount = 13;
         layoutSales.RowStyles.Add(new RowStyle());
         layoutSales.RowStyles.Add(new RowStyle());
         layoutSales.RowStyles.Add(new RowStyle());
@@ -143,16 +145,26 @@ partial class DashboardTab
         layoutSales.RowStyles.Add(new RowStyle());
         layoutSales.RowStyles.Add(new RowStyle());
         layoutSales.RowStyles.Add(new RowStyle());
+        layoutSales.RowStyles.Add(new RowStyle());
+        layoutSales.SetColumnSpan(lblOrdersHeading, 3);
         layoutSales.SetColumnSpan(lblShippingHelp, 3);
         layoutSales.SetColumnSpan(lblSalesHelp, 3);
         layoutSales.TabIndex = 0;
+        //
+        // lblOrdersHeading
+        //
+        lblOrdersHeading.AutoSize = true;
+        lblOrdersHeading.Margin = new Padding(0, 4, 0, 4);
+        lblOrdersHeading.Name = "lblOrdersHeading";
+        lblOrdersHeading.TabIndex = 0;
+        lblOrdersHeading.Text = "Orders";
         //
         // lblPlacedCaption
         //
         lblPlacedCaption.AutoSize = true;
         lblPlacedCaption.Margin = new Padding(0, 4, 8, 4);
         lblPlacedCaption.Name = "lblPlacedCaption";
-        lblPlacedCaption.TabIndex = 0;
+        lblPlacedCaption.TabIndex = 1;
         lblPlacedCaption.Text = "Placed";
         //
         // lblPlaced
@@ -161,7 +173,7 @@ partial class DashboardTab
         lblPlaced.AutoSize = true;
         lblPlaced.Margin = new Padding(0, 4, 0, 4);
         lblPlaced.Name = "lblPlaced";
-        lblPlaced.TabIndex = 1;
+        lblPlaced.TabIndex = 2;
         lblPlaced.Text = "—";
         //
         // lblPackedCaption
@@ -169,7 +181,7 @@ partial class DashboardTab
         lblPackedCaption.AutoSize = true;
         lblPackedCaption.Margin = new Padding(0, 4, 8, 4);
         lblPackedCaption.Name = "lblPackedCaption";
-        lblPackedCaption.TabIndex = 2;
+        lblPackedCaption.TabIndex = 3;
         lblPackedCaption.Text = "Packed";
         //
         // lblPacked
@@ -178,7 +190,7 @@ partial class DashboardTab
         lblPacked.AutoSize = true;
         lblPacked.Margin = new Padding(0, 4, 0, 4);
         lblPacked.Name = "lblPacked";
-        lblPacked.TabIndex = 3;
+        lblPacked.TabIndex = 4;
         lblPacked.Text = "—";
         //
         // lblShippedCaption
@@ -186,7 +198,7 @@ partial class DashboardTab
         lblShippedCaption.AutoSize = true;
         lblShippedCaption.Margin = new Padding(0, 4, 8, 4);
         lblShippedCaption.Name = "lblShippedCaption";
-        lblShippedCaption.TabIndex = 4;
+        lblShippedCaption.TabIndex = 5;
         lblShippedCaption.Text = "Shipped";
         //
         // lblShipped
@@ -195,7 +207,7 @@ partial class DashboardTab
         lblShipped.AutoSize = true;
         lblShipped.Margin = new Padding(0, 4, 0, 4);
         lblShipped.Name = "lblShipped";
-        lblShipped.TabIndex = 5;
+        lblShipped.TabIndex = 6;
         lblShipped.Text = "—";
         //
         // lblDeliveredCaption
@@ -203,7 +215,7 @@ partial class DashboardTab
         lblDeliveredCaption.AutoSize = true;
         lblDeliveredCaption.Margin = new Padding(0, 4, 8, 4);
         lblDeliveredCaption.Name = "lblDeliveredCaption";
-        lblDeliveredCaption.TabIndex = 6;
+        lblDeliveredCaption.TabIndex = 7;
         lblDeliveredCaption.Text = "Delivered";
         //
         // lblDelivered
@@ -212,7 +224,7 @@ partial class DashboardTab
         lblDelivered.AutoSize = true;
         lblDelivered.Margin = new Padding(0, 4, 0, 4);
         lblDelivered.Name = "lblDelivered";
-        lblDelivered.TabIndex = 7;
+        lblDelivered.TabIndex = 8;
         lblDelivered.Text = "—";
         //
         // lblCompletedCaption
@@ -220,7 +232,7 @@ partial class DashboardTab
         lblCompletedCaption.AutoSize = true;
         lblCompletedCaption.Margin = new Padding(0, 4, 8, 4);
         lblCompletedCaption.Name = "lblCompletedCaption";
-        lblCompletedCaption.TabIndex = 8;
+        lblCompletedCaption.TabIndex = 9;
         lblCompletedCaption.Text = "Completed";
         //
         // lblCompleted
@@ -229,24 +241,24 @@ partial class DashboardTab
         lblCompleted.AutoSize = true;
         lblCompleted.Margin = new Padding(0, 4, 0, 4);
         lblCompleted.Name = "lblCompleted";
-        lblCompleted.TabIndex = 9;
+        lblCompleted.TabIndex = 10;
         lblCompleted.Text = "—";
         //
         // lblCancelledCaption
         //
         lblCancelledCaption.AutoSize = true;
-        lblCancelledCaption.Margin = new Padding(0, 4, 8, 16);
+        lblCancelledCaption.Margin = new Padding(0, 4, 8, 12);
         lblCancelledCaption.Name = "lblCancelledCaption";
-        lblCancelledCaption.TabIndex = 10;
+        lblCancelledCaption.TabIndex = 11;
         lblCancelledCaption.Text = "Cancelled";
         //
         // lblCancelled
         //
         lblCancelled.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblCancelled.AutoSize = true;
-        lblCancelled.Margin = new Padding(0, 4, 0, 16);
+        lblCancelled.Margin = new Padding(0, 4, 0, 12);
         lblCancelled.Name = "lblCancelled";
-        lblCancelled.TabIndex = 11;
+        lblCancelled.TabIndex = 12;
         lblCancelled.Text = "—";
         //
         // lblTotalSalesCaption
@@ -254,7 +266,7 @@ partial class DashboardTab
         lblTotalSalesCaption.AutoSize = true;
         lblTotalSalesCaption.Margin = new Padding(0, 4, 8, 4);
         lblTotalSalesCaption.Name = "lblTotalSalesCaption";
-        lblTotalSalesCaption.TabIndex = 12;
+        lblTotalSalesCaption.TabIndex = 13;
         lblTotalSalesCaption.Text = "Total sales";
         //
         // lblTotalSales
@@ -263,7 +275,7 @@ partial class DashboardTab
         lblTotalSales.AutoSize = true;
         lblTotalSales.Margin = new Padding(0, 4, 0, 4);
         lblTotalSales.Name = "lblTotalSales";
-        lblTotalSales.TabIndex = 13;
+        lblTotalSales.TabIndex = 14;
         lblTotalSales.Text = "—";
         //
         // lblPlatformFeesCaption
@@ -271,7 +283,7 @@ partial class DashboardTab
         lblPlatformFeesCaption.AutoSize = true;
         lblPlatformFeesCaption.Margin = new Padding(0, 4, 8, 4);
         lblPlatformFeesCaption.Name = "lblPlatformFeesCaption";
-        lblPlatformFeesCaption.TabIndex = 14;
+        lblPlatformFeesCaption.TabIndex = 15;
         lblPlatformFeesCaption.Text = "Platform fee (5%)";
         //
         // lblPlatformFees
@@ -280,7 +292,7 @@ partial class DashboardTab
         lblPlatformFees.AutoSize = true;
         lblPlatformFees.Margin = new Padding(0, 4, 0, 4);
         lblPlatformFees.Name = "lblPlatformFees";
-        lblPlatformFees.TabIndex = 15;
+        lblPlatformFees.TabIndex = 16;
         lblPlatformFees.Text = "—";
         //
         // lblNetEarningsCaption
@@ -288,7 +300,7 @@ partial class DashboardTab
         lblNetEarningsCaption.AutoSize = true;
         lblNetEarningsCaption.Margin = new Padding(0, 4, 8, 4);
         lblNetEarningsCaption.Name = "lblNetEarningsCaption";
-        lblNetEarningsCaption.TabIndex = 16;
+        lblNetEarningsCaption.TabIndex = 17;
         lblNetEarningsCaption.Text = "Net earnings";
         //
         // lblNetEarnings
@@ -297,7 +309,7 @@ partial class DashboardTab
         lblNetEarnings.AutoSize = true;
         lblNetEarnings.Margin = new Padding(0, 4, 0, 4);
         lblNetEarnings.Name = "lblNetEarnings";
-        lblNetEarnings.TabIndex = 17;
+        lblNetEarnings.TabIndex = 18;
         lblNetEarnings.Text = "—";
         //
         // lblShippingFeesCaption
@@ -305,7 +317,7 @@ partial class DashboardTab
         lblShippingFeesCaption.AutoSize = true;
         lblShippingFeesCaption.Margin = new Padding(0, 4, 8, 4);
         lblShippingFeesCaption.Name = "lblShippingFeesCaption";
-        lblShippingFeesCaption.TabIndex = 18;
+        lblShippingFeesCaption.TabIndex = 19;
         lblShippingFeesCaption.Text = "Shipping fees";
         //
         // lblShippingFees
@@ -314,7 +326,7 @@ partial class DashboardTab
         lblShippingFees.AutoSize = true;
         lblShippingFees.Margin = new Padding(0, 4, 0, 4);
         lblShippingFees.Name = "lblShippingFees";
-        lblShippingFees.TabIndex = 19;
+        lblShippingFees.TabIndex = 20;
         lblShippingFees.Text = "—";
         //
         // lblShippingHelp
@@ -322,14 +334,14 @@ partial class DashboardTab
         lblShippingHelp.AutoSize = true;
         lblShippingHelp.Margin = new Padding(0, 0, 0, 16);
         lblShippingHelp.Name = "lblShippingHelp";
-        lblShippingHelp.TabIndex = 20;
+        lblShippingHelp.TabIndex = 21;
         //
         // lblSalesHelp
         //
         lblSalesHelp.AutoSize = true;
         lblSalesHelp.Margin = new Padding(0);
         lblSalesHelp.Name = "lblSalesHelp";
-        lblSalesHelp.TabIndex = 21;
+        lblSalesHelp.TabIndex = 22;
         //
         // grpMargin
         //
@@ -377,6 +389,7 @@ partial class DashboardTab
     private TableLayoutPanel layoutMain;
     private GroupBox grpSales;
     private TableLayoutPanel layoutSales;
+    private Label lblOrdersHeading;
     private Label lblPlacedCaption;
     private Label lblPlaced;
     private Label lblPackedCaption;

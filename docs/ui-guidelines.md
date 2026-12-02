@@ -165,7 +165,7 @@ Contrast ratios are WCAG 2.2, checked by script. Text needs at least 4.5:1 (AA).
 Each status color keeps one meaning across the whole app *(Similarity: users learn a color once and read it everywhere)*:
 
 - **Blue (Primary)** means you can act: the primary button, links, the header and a focused card. Nothing that can't be clicked is blue.
-- **Red (Error)** means something is wrong or blocked: a field error, Rejected, Suspended, "Suspended by admin", a cart line over stock, a failed save. Red is never decoration. The flag's red stays reserved for this meaning.
+- **Red (Error)** means something is wrong or blocked: a field error, Rejected, Suspended, "Suspended by admin", a cart line over stock, a failed save, a loss in the margin calculator. Red is never decoration. The flag's red stays reserved for this meaning.
 - **Amber (Pending)** means waiting for someone else. It is used only for Pending verification.
 - **Green (Success)** means good to go: the "Verified Filipino-Owned" badge, "Ready to post." and a success status line.
 - **Grey (TextMuted, UnavailableRow)** means not available, or secondary information: Out of stock, Unavailable, Hidden, Not in catalog, Earlier review, Reviewed.
@@ -621,7 +621,7 @@ For each new form, take screenshots at 125% in these states: **default**, **ever
 - [ ] Each field error is red text right beside its field, worded as in the flow, with the entries kept. No message box appears for a field error.
 - [ ] Every disabled button has its reason visible beside it, without hovering.
 - [ ] Each Brand status shows as its pill, with its word. The badge reads "✔ Verified Filipino-Owned" in green.
-- [ ] Red appears only for errors, Rejected, Suspended and blocked items. Amber only for Pending. Green only for the badge, "Ready to post." and success lines.
+- [ ] Red appears only for errors, Rejected, Suspended, blocked items and a loss in the margin calculator. Amber only for Pending. Green only for the badge, "Ready to post." and success lines.
 - [ ] Empty lists show the flow's empty-state text, and at most one button.
 - [ ] Success shows in the status line, not a dialog. Dialogs appear only for decisions and outcomes that move the user.
 

@@ -107,7 +107,7 @@ A new partial file holds the two amount errors, "Loss at this price", the three 
   - It takes no configuration and no database.
 - **`Forms/DashboardTab`** (UserControl with a Designer file) has the status line on top, then a `TableLayoutPanel` with two percentage columns (40/60). The left one holds the "Sales" GroupBox and the right one the "Margin calculator" GroupBox with the panel.
   - The calculator gets the wider column because its error column needs 280.
-  - The Sales group is labels in a two-column table: six statuses with counts, then the four amounts. It is never empty, so it needs no empty state.
+  - The Sales group is labels in a two-column table: "Orders" in BodyBold over the six statuses with counts (added after the UI review, 2026-12-02), then the four amounts. It is never empty, so it needs no empty state.
   - The tab has `AutoScroll`, for the 1280 × 720 minimum size at 125%.
   - `Initialize(sellerUserId, config)` and `LoadSales()` follow `OrdersTab`. `LoadSales` catches `SqlException`, shows the failure and leaves the labels as they are. They start as "—".
 - **`SellerMainForm`** replaces `lblDashboardSoon` with `dashboardTab`, calls `Initialize` in its constructor and `LoadSales()` on tab selection.

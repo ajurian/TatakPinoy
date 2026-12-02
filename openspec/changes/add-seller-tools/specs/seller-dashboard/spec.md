@@ -19,12 +19,12 @@ The Seller's Dashboard tab SHALL show a "Sales" group for the Seller's own Brand
 - **THEN** the counts and amounts come only from that Brand's orders
 
 ### Requirement: Orders are counted by status
-The Sales group SHALL list the six Order statuses Placed, Packed, Shipped, Delivered, Completed and Cancelled, in that order, each with its number of orders. A status with no orders SHALL show 0.
+The Sales group SHALL start with the line "Orders" and list under it the six Order statuses Placed, Packed, Shipped, Delivered, Completed and Cancelled, in that order, each with its number of orders. A status with no orders SHALL show 0.
 
 #### Scenario: Seeded Habi Co.
 - **GIVEN** a Brand with 1 Placed, 1 Delivered and 2 Completed orders
 - **WHEN** its Seller opens the Dashboard tab
-- **THEN** the list reads Placed 1, Packed 0, Shipped 0, Delivered 1, Completed 2, Cancelled 0
+- **THEN** the list under "Orders" reads Placed 1, Packed 0, Shipped 0, Delivered 1, Completed 2, Cancelled 0
 
 ### Requirement: Total sales count every order except Cancelled
 "Total sales" SHALL be the sum of the Item subtotals of every order except Cancelled, whether Paid or Unpaid. The help line "Every order except Cancelled, paid or not." SHALL show under the amounts.

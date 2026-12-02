@@ -23,7 +23,14 @@ public partial class DashboardTab : UserControl
         InitializeComponent();
         Theme.StyleSurface(this);
         _counts = [lblPlaced, lblPacked, lblShipped, lblDelivered, lblCompleted, lblCancelled];
-        lblNetEarnings.Font = Theme.BodyBold;
+        foreach (var caption in new[]
+                 {
+                     lblPlacedCaption, lblPackedCaption, lblShippedCaption, lblDeliveredCaption, lblCompletedCaption,
+                     lblCancelledCaption, lblTotalSalesCaption, lblPlatformFeesCaption, lblNetEarningsCaption,
+                     lblShippingFeesCaption,
+                 })
+            Theme.StyleMuted(caption);
+        lblOrdersHeading.Font = lblNetEarnings.Font = Theme.BodyBold;
         Theme.StyleHelp(lblShippingHelp);
         Theme.StyleHelp(lblSalesHelp);
         lblShippingHelp.Text = InputChecks.ShippingHelp;

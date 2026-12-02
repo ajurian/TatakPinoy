@@ -176,7 +176,7 @@ partial class MarginCalculator
         // lblHelp
         //
         lblHelp.AutoSize = true;
-        lblHelp.Margin = new Padding(0, 4, 0, 16);
+        lblHelp.Margin = new Padding(0, 4, 0, 12);
         lblHelp.Name = "lblHelp";
         lblHelp.TabIndex = 9;
         //

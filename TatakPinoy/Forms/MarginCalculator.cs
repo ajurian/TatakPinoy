@@ -12,6 +12,8 @@ public partial class MarginCalculator : UserControl
     {
         InitializeComponent();
         Theme.StyleHelp(lblHelp);
+        foreach (var caption in new[] { lblFeeCaption, lblProfitCaption, lblMarginCaption })
+            Theme.StyleMuted(caption);
         foreach (var value in new[] { lblFee, lblProfit, lblMargin })
         {
             Theme.StyleHeading(value);
