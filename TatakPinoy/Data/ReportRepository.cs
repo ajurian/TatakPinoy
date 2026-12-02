@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
+using TatakPinoy.Models;
 using TatakPinoy.Rules;
 
 namespace TatakPinoy.Data;
@@ -12,6 +13,22 @@ public enum SendReportResult
     /// <summary>The same Buyer's report on the same product or brand is still Open; nothing was saved.</summary>
     AlreadyOpen,
 }
+
+/// <summary>
+/// A report as the Admin's Reports tab shows it (FR-29), with the reporter's full name only (NFR-05). Product is null
+/// for a brand report. BrandReason is the brand's latest reason.
+/// </summary>
+public sealed record ReportListItem(int ReportId, ReportStatus Status, AdminAction? Action, string Note,
+                                    DateTime CreatedAt, DateTime? ResolvedAt, string ReporterName,
+                                    int BrandId, string BrandName, BrandStatus BrandStatus, string? BrandReason,
+                                    ReportedProduct? Product);
+
+/// <summary>What ReportService needs of a report it has locked. ProductId is null for a brand report.</summary>
+public sealed record ReportForResolve(ReportStatus Status, int BrandId, int? ProductId);
+
+/// <summary>The product a product report is about, with the flags its catalog state depends on.</summary>
+public sealed record ReportedProduct(int ProductId, string Code, string Name, OriginTag Tag, string MadeIn,
+                                     bool IsHidden, bool IsSuspended);
 
 /// <summary>
 /// Reads and writes Reports with parameterized SQL (ADR-0002, NFR-04). No Seller form gets one, and no query reads the
@@ -57,6 +74,93 @@ public sealed class ReportRepository(string connectionString)
         return (int)check.ExecuteScalar() == 1
             ? SendReportResult.AlreadyOpen
             : throw new InvalidOperationException($"Product {productId} isn't a product of brand {brandId}.");
+    }
+
+    /// <summary>Every report: Open ones oldest first, then resolved ones latest resolved first (FR-29).</summary>
+    public IReadOnlyList<ReportListItem> ListAll()
+    {
+        using var connection = Open();
+        using var command = new SqlCommand("""
+            SELECT r.ReportId, r.Status, r.AdminAction, r.Note, r.CreatedAt, r.ResolvedAt, u.FullName,
+                   b.BrandId, b.BrandName, b.Status, b.StatusReason,
+                   p.ProductId, p.ProductCode, p.Name, p.OriginTag, p.MadeIn, p.IsHidden, p.IsSuspended
+            FROM Reports r
+            JOIN Users u ON u.UserId = r.ReporterUserId
+            JOIN Brands b ON b.BrandId = r.BrandId
+            LEFT JOIN Products p ON p.ProductId = r.ProductId
+            ORDER BY CASE WHEN r.Status = N'Open' THEN 0 ELSE 1 END,
+                     CASE WHEN r.Status = N'Open' THEN r.CreatedAt END,
+                     r.ResolvedAt DESC, r.ReportId
+            """, connection);
+        using var reader = command.ExecuteReader();
+        var reports = new List<ReportListItem>();
+        while (reader.Read())
+            reports.Add(Read(reader));
+        return reports;
+    }
+
+    private static ReportListItem Read(SqlDataReader r) => new(
+        r.GetInt32(0), Enum.Parse<ReportStatus>(r.GetString(1)),
+        r.IsDBNull(2) ? null : Enum.Parse<AdminAction>(r.GetString(2)), r.GetString(3), r.GetDateTime(4),
+        r.IsDBNull(5) ? null : r.GetDateTime(5), r.GetString(6), r.GetInt32(7), r.GetString(8),
+        Enum.Parse<BrandStatus>(r.GetString(9)), r.IsDBNull(10) ? null : r.GetString(10),
+        r.IsDBNull(11)
+            ? null
+            : new ReportedProduct(r.GetInt32(11), r.GetString(12), r.GetString(13), OriginTagText.Parse(r.GetString(14)),
+                r.GetString(15), r.GetBoolean(16), r.GetBoolean(17)));
+
+    // --- Resolving: inside ReportService's transaction (ADR-0002) ---
+
+    /// <summary>
+    /// The report, locked until the transaction ends. An unknown id throws <see cref="InvalidOperationException"/>:
+    /// reports are never deleted, so it can only be a bug.
+    /// </summary>
+    public static ReportForResolve ReadForResolve(SqlConnection connection, SqlTransaction transaction, int reportId)
+    {
+        using var command = new SqlCommand(
+            "SELECT Status, BrandId, ProductId FROM Reports WITH (UPDLOCK, ROWLOCK) WHERE ReportId = @id",
+            connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = reportId;
+        using var r = command.ExecuteReader();
+        if (!r.Read())
+            throw new InvalidOperationException($"There is no report {reportId}.");
+        return new ReportForResolve(Enum.Parse<ReportStatus>(r.GetString(0)), r.GetInt32(1),
+            r.IsDBNull(2) ? null : r.GetInt32(2));
+    }
+
+    /// <summary>Sets this one report to Dismissed with no action.</summary>
+    public static void Dismiss(SqlConnection connection, SqlTransaction transaction, int reportId, DateTime now)
+    {
+        using var command = new SqlCommand(
+            "UPDATE Reports SET Status = N'Dismissed', ResolvedAt = @now WHERE ReportId = @id AND Status = N'Open'",
+            connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = reportId;
+        command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
+        command.ExecuteNonQuery();
+    }
+
+    /// <summary>Sets every Open report on the product to Actioned with SuspendProduct; returns how many.</summary>
+    public static int ResolveForProduct(SqlConnection connection, SqlTransaction transaction, int productId, DateTime now) =>
+        SetActioned(connection, transaction, "ProductId = @target", productId, AdminAction.SuspendProduct, now);
+
+    /// <summary>
+    /// Sets every Open report on the brand or any of its products to Actioned with SuspendBrand; returns how many.
+    /// Product reports carry their BrandId too, so this needs no join.
+    /// </summary>
+    public static int ResolveForBrand(SqlConnection connection, SqlTransaction transaction, int brandId, DateTime now) =>
+        SetActioned(connection, transaction, "BrandId = @target", brandId, AdminAction.SuspendBrand, now);
+
+    private static int SetActioned(SqlConnection connection, SqlTransaction transaction, string target, int targetId,
+                                   AdminAction action, DateTime now)
+    {
+        using var command = new SqlCommand($"""
+            UPDATE Reports SET Status = N'Actioned', AdminAction = @action, ResolvedAt = @now
+            WHERE {target} AND Status = N'Open'
+            """, connection, transaction);
+        command.Parameters.Add("@target", SqlDbType.Int).Value = targetId;
+        command.Parameters.Add("@action", SqlDbType.NVarChar).Value = action.ToString();
+        command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;
+        return command.ExecuteNonQuery();
     }
 
     private SqlConnection Open()

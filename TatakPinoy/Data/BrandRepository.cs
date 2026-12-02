@@ -111,11 +111,18 @@ public sealed class BrandRepository(string connectionString)
     public bool ApplyDecision(int brandId, BrandStatus expected, BrandStatusChange change, DateTime now)
     {
         using var connection = Open();
+        return ApplyDecision(connection, null, brandId, expected, change, now);
+    }
+
+    /// <summary>The same guarded write inside ReportService's transaction (ADR-0002).</summary>
+    public static bool ApplyDecision(SqlConnection connection, SqlTransaction? transaction, int brandId,
+                                     BrandStatus expected, BrandStatusChange change, DateTime now)
+    {
         using var command = new SqlCommand("""
             UPDATE Brands
             SET Status = @status, StatusReason = @reason, ReviewedAt = @now
             WHERE BrandId = @id AND Status = @expected
-            """, connection);
+            """, connection, transaction);
         command.Parameters.Add("@status", SqlDbType.NVarChar).Value = change.Status.ToString();
         command.Parameters.Add("@reason", SqlDbType.NVarChar).Value = (object?)change.Reason ?? DBNull.Value;
         command.Parameters.Add("@now", SqlDbType.DateTime2).Value = now;

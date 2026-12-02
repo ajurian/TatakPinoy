@@ -324,6 +324,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | My Orders | "You haven't placed any orders yet." | [Browse products] |
 | Brand tab, no brand | "You haven't submitted your brand yet" + the US01-S1 text | [Set up my brand] (primary) |
 | Admin Pending brands | "No brands are waiting for verification." | — |
+| Admin Reports | "No reports yet." | — |
 | BrandStoryForm | "This brand has no products in the catalog right now." | — |
 
 ---
@@ -495,6 +496,8 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | [Reply], already replied | Already replied | US05-X2 |
 | [Cancel order] / [Confirm received] | One note line under the order buttons for the selected order. Placed "You can cancel until the brand packs it." · Packed, Shipped "Confirm received once it's Delivered." · Delivered "Got everything? Confirm to complete the order and review it." Completed and Cancelled hide both buttons and the note. | US05-S2 |
 | Seller's next-status button at Delivered, Completed, Cancelled | "Next status", disabled, with Delivered "Waiting for the buyer to confirm receipt." · Completed "Order completed." · Cancelled "Order cancelled." beside it | FR-22 |
+| "Suspend the product", product Admin-suspended | Already suspended by admin | FR-29 |
+| "Suspend the brand", brand not Approved | Only an Approved brand can be suspended | FR-29 |
 
 Texts marked *proposed* are defaults. The change that builds the screen fixes the final wording in its spec.
 
@@ -513,7 +516,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
   - It is stock, takes custom button text and a default button, and closes on Esc when `AllowCancel = true`.
   - Add custom buttons in **[Cancel] [Primary]** order (Section 7.3). Treat any result other than the primary button as Cancel, which covers Esc and the close box.
   - Use `TaskDialogIcon.Error` only for failures. Outcome and confirmation dialogs have no icon and therefore no system sound (NFR-09).
-- **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default.
+- **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default. On the Reports tab's "Suspend <product name>?" ([Cancel] [Suspend product]) and "Suspend <brand name>?" ([Cancel] [Suspend brand]), [Cancel] is the default (FR-29).
 - **Two small dialogs exist because a TaskDialog can't show them:**
   - `OriginCardDialog(cardText)`, a Designer form (change 4): the title "Origin card", the 6 lines in Mono, then the note "This is the status today.", then [Close] (US06-O1);
   - `Dialogs.ShowImage(owner, path, caption)`, built in code in `Forms/Dialogs.cs`: the image, Zoom-scaled, then [Close] (US02-O1).
@@ -603,7 +606,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
 | MarginCalculator | none (live) | Inputs (price, product cost, packaging cost) in the three-column grid, then the help line, then the results under the inputs, right-aligned in Heading: "Platform fee (5%)", "Net profit", "Margin". They show "—" until all three amounts are filled in and valid. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
-| AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
+| AdminMainForm | [Approve <brand name>] on Pending brands. [Resolve report] or [Reinstate <brand name>] on Reports | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports: the same layout, with one strip in three states. An Open report shows "Dismiss", "Suspend the product" and "Suspend the brand", the reason box (enabled only for the brand) and [Resolve report]. A resolved report of a Suspended brand shows its outcome, the reason box and [Reinstate …]. Any other resolved report shows its outcome only. The Summary tab follows the same layout |
 
 ---
 

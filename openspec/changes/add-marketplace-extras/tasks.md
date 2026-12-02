@@ -28,16 +28,16 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
 
 ## 2. The Admin resolves reports (spec: report-resolution, FR-29)
 
-- [ ] 2.1 Write the decision tests in `Tests/Rules/ReportRulesTests` first (design.md §1):
+- [x] 2.1 Write the decision tests in `Tests/Rules/ReportRulesTests` first (design.md §1):
   - `Allows` over every Report status, Brand status, decision, and product state (none, listed, Admin-suspended): nothing on a resolved report; Dismiss on every Open one; SuspendProduct only with a product that isn't suspended; SuspendBrand only on an Approved brand;
   - `BlockedNote` gives "Already suspended by admin" and "Only an Approved brand can be suspended", and null when allowed;
   - `RequiresReason` is true for SuspendBrand only; `ActionFor` gives null, SuspendProduct and SuspendBrand;
   - `CanReinstate` is true only for a resolved report of a Suspended brand.
 
   Then add the members. Verify the tests pass.
-- [ ] 2.2 Write the Admin's texts as exact-text tests in `InputChecksTests` first, including "Habi Co. suspended.", "Habi Co. reinstated.", "Couldn't reinstate Habi Co. Try again.", "1 report resolved." and "2 reports resolved.". Then add them to `InputChecks.Reports.cs` and make `Decided` and `DecisionFailed` cover all four decisions (design.md §4). Verify that the existing Approve and Reject tests still pass.
-- [ ] 2.3 Write the `ListAll` tests in `ReportRepositoryTests` first (design.md §2): Open reports oldest first, then resolved ones latest resolved first; a product report carries its product's code, tag, Made in and flags; a brand report's product is null; the brand's status and reason come along; the reporter's full name is there. Filter each assertion to the test's own rows. Then add `ListAll`, `ReportListItem` and `ReportedProduct`. Verify the tests pass.
-- [ ] 2.4 Write `Tests/Data/ReportServiceTests` first (design.md §3):
+- [x] 2.2 Write the Admin's texts as exact-text tests in `InputChecksTests` first, including "Habi Co. suspended.", "Habi Co. reinstated.", "Couldn't reinstate Habi Co. Try again.", "1 report resolved." and "2 reports resolved.". Then add them to `InputChecks.Reports.cs` and make `Decided` and `DecisionFailed` cover all four decisions (design.md §4). Verify that the existing Approve and Reject tests still pass.
+- [x] 2.3 Write the `ListAll` tests in `ReportRepositoryTests` first (design.md §2): Open reports oldest first, then resolved ones latest resolved first; a product report carries its product's code, tag, Made in and flags; a brand report's product is null; the brand's status and reason come along; the reporter's full name is there. Filter each assertion to the test's own rows. Then add `ListAll`, `ReportListItem` and `ReportedProduct`. Verify the tests pass.
+- [x] 2.4 Write `Tests/Data/ReportServiceTests` first (design.md §3):
   - Dismiss closes one report, with no action and `ResolvedAt = now`, and leaves the product, the brand and a second report on the same product alone;
   - SuspendProduct sets `IsSuspended`, keeps `IsHidden`, and closes only that product's Open reports, with `Resolved(2)`;
   - SuspendBrand stores Suspended, the trimmed reason and `ReviewedAt = now`, and closes the brand's and its products' Open reports but not another brand's; an earlier Dismissed report keeps its decision and time;
@@ -46,10 +46,10 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
   - SuspendProduct on a brand report, and SuspendBrand with a blank reason, throw and change nothing.
 
   Then add `Data/ReportService.cs`, the transaction methods of `ReportRepository`, `ProductRepository.Suspend` and the transaction overload of `BrandRepository.ApplyDecision`. Verify the tests pass.
-- [ ] 2.5 Add Suspended → Reinstate tests to `Tests/Data/BrandServiceTests`: `Applied(Approved)` with the trimmed reason and `ReviewedAt`; the brand's products are in `Search` again except an Admin-suspended one; an Approved brand returns `StatusChanged`. `BrandService.Decide` needs no new code, only its "Change 8 reuses this" comment. Verify the tests pass.
-- [ ] 2.6 Add the `demo-seed` requirement's test to `Tests/Seed/SeedCoverageTests`: each Suspended brand has an Actioned SuspendBrand report, each Admin-suspended product of an Approved brand an Actioned SuspendProduct one, and one Open report is on a product of an Approved brand. Verify it passes with the CSVs unchanged.
-- [ ] 2.7 Build `Forms/ReportsTab`, put it in `AdminMainForm` in place of `lblReportsSoon`, and call `LoadReports()` from `tabControl_SelectedIndexChanged` (design.md §6). Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `report-resolution` scenario, with the Seller's and the Buyer's side checked after each suspension and reinstatement.
-- [ ] 2.8 Update the docs for FR-29:
+- [x] 2.5 Add Suspended → Reinstate tests to `Tests/Data/BrandServiceTests`: `Applied(Approved)` with the trimmed reason and `ReviewedAt`; the brand's products are in `Search` again except an Admin-suspended one; an Approved brand returns `StatusChanged`. `BrandService.Decide` needs no new code, only its "Change 8 reuses this" comment. Verify the tests pass.
+- [x] 2.6 Add the `demo-seed` requirement's test to `Tests/Seed/SeedCoverageTests`: each Suspended brand has an Actioned SuspendBrand report, each Admin-suspended product of an Approved brand an Actioned SuspendProduct one, and one Open report is on a product of an Approved brand. Verify it passes with the CSVs unchanged.
+- [x] 2.7 Build `Forms/ReportsTab`, put it in `AdminMainForm` in place of `lblReportsSoon`, and call `LoadReports()` from `tabControl_SelectedIndexChanged` (design.md §6). Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `report-resolution` scenario, with the Seller's and the Buyer's side checked after each suspension and reinstatement.
+- [x] 2.8 Update the docs for FR-29:
   - ADR-0006's note and build-order row gain `ReportService` and the new repository methods;
   - ui-guidelines gains "No reports yet." (7.4), the two disabled notes (11.2), the two suspension questions (11.4) and the Reports tab in Section 15's AdminMainForm row;
   - the click table gains "Reports tab, the selected report and its decisions" (1 click) and "[Reinstate …]" (2 clicks); US-01 and US-02's out-of-scope lines name the spec.

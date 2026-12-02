@@ -5,7 +5,7 @@
 **Entry points:** US02-E1 the Admin logs in. AdminMainForm always opens on the Pending brands tab.
 **Success end state:** The brand is Approved, leaves the Pending list, and its products show the "Verified Filipino-Owned" badge (US02-X1).
 **Other end states:** The brand is Rejected with a reason, which the Seller sees (US02-X2). There's nothing to review (US02-S1).
-**Out of scope:** The Reports and Summary tabs. Suspend and reinstate (FR-29, FR-35, change 8).
+**Out of scope:** The Reports tab, with suspend and reinstate (FR-29), in the `report-resolution` spec. The Summary tab (FR-35, change 9).
 **SRS:** FR-07, FR-08; Section 5 "Brand verification states"; US-02; Section 8 AdminMainForm.
 **Assumptions:**
 - The Pending list is sorted by `SubmittedAt`, oldest first, and its first row is selected when the tab loads.

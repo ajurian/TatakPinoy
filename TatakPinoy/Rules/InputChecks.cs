@@ -48,14 +48,29 @@ public static partial class InputChecks
     public const string PendingLoadFailed =
         "Couldn't load the Pending brands. Select the Pending brands tab again to retry.";
 
-    /// <summary>"Habi Co. approved." or "Habi Co. rejected.": the status line after a decision.</summary>
-    public static string Decided(BrandDecision decision, string brandName) =>
-        $"{brandName} {(decision == BrandDecision.Approve ? "approved" : "rejected")}.";
+    /// <summary>"Habi Co. approved.", "… rejected.", "… suspended." or "… reinstated.": the status line after a decision.</summary>
+    public static string Decided(BrandDecision decision, string brandName) => $"{brandName} " + decision switch
+    {
+        BrandDecision.Approve => "approved.",
+        BrandDecision.Reject => "rejected.",
+        BrandDecision.Suspend => "suspended.",
+        BrandDecision.Reinstate => "reinstated.",
+        _ => throw new ArgumentOutOfRangeException(nameof(decision), decision, "Unknown decision."),
+    };
 
     /// <summary>"Couldn't approve Habi Co. Try again." when the decision couldn't be stored.</summary>
-    public static string DecisionFailed(BrandDecision decision, string brandName) =>
-        $"Couldn't {(decision == BrandDecision.Approve ? "approve" : "reject")} " +
-        $"{EndSentence(brandName)} Try again.";
+    public static string DecisionFailed(BrandDecision decision, string brandName)
+    {
+        var verb = decision switch
+        {
+            BrandDecision.Approve => "approve",
+            BrandDecision.Reject => "reject",
+            BrandDecision.Suspend => "suspend",
+            BrandDecision.Reinstate => "reinstate",
+            _ => throw new ArgumentOutOfRangeException(nameof(decision), decision, "Unknown decision."),
+        };
+        return $"Couldn't {verb} {EndSentence(brandName)} Try again.";
+    }
 
     // A name that closes a sentence; "Habi Co." already brings the period.
     private static string EndSentence(string name) => name.EndsWith('.') ? name : name + ".";

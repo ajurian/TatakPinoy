@@ -125,4 +125,62 @@ public sealed class ReportRepositoryTests(DatabaseFixture db)
         Assert.Empty(ReportsOf(Cs, brand));
         Assert.Equal(SendReportResult.Sent, _reports.Send(buyer, brand, null, new string('x', 1000), Now));
     }
+
+    // --- ListAll (FR-29) ---
+
+    // Other tests share the database, so each test looks at its own brand's rows, still in the list's order.
+    private List<ReportListItem> Listed(params int[] brands) =>
+        _reports.ListAll().Where(r => brands.Contains(r.BrandId)).ToList();
+
+    [Fact]
+    public void Open_reports_come_first_oldest_first_then_resolved_ones_latest_resolved_first()
+    {
+        var brand = NewBrand(Cs);
+        var buyer = NewBuyer(Cs);
+        int Resolved(int created, int resolved, ReportStatus status, AdminAction? action) => NewReport(Cs, buyer, brand,
+            createdAt: Created.AddDays(created), status: status, action: action, resolvedAt: Created.AddDays(resolved));
+        var dismissed = Resolved(1, 9, ReportStatus.Dismissed, null);
+        var newerOpen = NewReport(Cs, buyer, brand, NewProduct(Cs, brand), createdAt: Created.AddDays(4));
+        var actioned = Resolved(0, 10, ReportStatus.Actioned, AdminAction.SuspendBrand);
+        var olderOpen = NewReport(Cs, buyer, brand, createdAt: Created.AddDays(3));
+        var first = Resolved(2, 5, ReportStatus.Dismissed, null);
+
+        Assert.Equal([olderOpen, newerOpen, actioned, dismissed, first], Listed(brand).Select(r => r.ReportId));
+    }
+
+    [Fact]
+    public void A_product_report_carries_its_product_brand_and_reporter()
+    {
+        var brand = NewBrand(Cs, brandName: "Bakya Lab");
+        var product = NewProduct(Cs, brand, Draft with
+        {
+            Name = "Espadrille Flats", OriginTag = OriginTag.DisclosedImport, MadeIn = "China",
+        }, hidden: true, suspended: true);
+        var report = NewReport(Cs, NewBuyer(Cs, "Gina Torres"), brand, product, note: "Looks imported.");
+
+        var item = Assert.Single(Listed(brand));
+
+        Assert.Equal((report, ReportStatus.Open, null, "Looks imported.", Created, null),
+            (item.ReportId, item.Status, item.Action, item.Note, item.CreatedAt, item.ResolvedAt));
+        Assert.Equal(("Gina Torres", "Bakya Lab", BrandStatus.Approved, null),
+            (item.ReporterName, item.BrandName, item.BrandStatus, item.BrandReason));
+        var code = Scalar<string>(Cs, "SELECT ProductCode FROM Products WHERE ProductId = @p", ("@p", product));
+        Assert.Equal(new ReportedProduct(product, code, "Espadrille Flats", OriginTag.DisclosedImport, "China", true, true),
+            item.Product);
+    }
+
+    [Fact]
+    public void A_brand_report_has_no_product_and_carries_the_brands_status_and_reason()
+    {
+        var brand = NewBrand(Cs);
+        BrandRepositoryTests.SetStatus(Cs, brand, BrandStatus.Suspended, "Foreign owner");
+        NewReport(Cs, NewBuyer(Cs), brand, status: ReportStatus.Actioned, action: AdminAction.SuspendBrand,
+            resolvedAt: Now);
+
+        var item = Assert.Single(Listed(brand));
+
+        Assert.Null(item.Product);
+        Assert.Equal((BrandStatus.Suspended, "Foreign owner"), (item.BrandStatus, item.BrandReason));
+        Assert.Equal((ReportStatus.Actioned, AdminAction.SuspendBrand, Now), (item.Status, item.Action, item.ResolvedAt));
+    }
 }

@@ -41,6 +41,8 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Seller | Reviews tab, reply box | Reviews tab → review row → [Reply] | 3 |
 | Seller | Dashboard tab, the Brand's sales and the margin calculator | Dashboard tab | 1 |
 | Admin | Brand detail with proof and owner-ID images | Pending brands tab (opens by default) → brand row | 1 |
+| Admin | Reports tab, the selected report and its decisions | Reports tab (first row selected) | 1 |
+| Admin | [Reinstate …] for a Suspended brand | Reports tab → report row | 2 |
 | Buyer | ProductDetailForm (with the Product code) | Product card | 1 |
 | Buyer | Origin card on the product page | Product card → [Show origin card] | 2 |
 | Buyer | BrandStoryForm | Product card → brand link | 2 |

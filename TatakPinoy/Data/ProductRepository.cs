@@ -293,6 +293,20 @@ public sealed class ProductRepository(string connectionString)
         command.ExecuteNonQuery();
     }
 
+    // --- Resolving a Rebrand report: inside ReportService's transaction (ADR-0002) ---
+
+    /// <summary>
+    /// Takes the product off the catalog as the Admin (FR-29) and leaves its Hidden flag alone (Section 5). Nothing in
+    /// the app lifts it again. Returns false, changing nothing, when it was already Admin-suspended.
+    /// </summary>
+    public static bool Suspend(SqlConnection connection, SqlTransaction transaction, int productId)
+    {
+        using var command = new SqlCommand(
+            "UPDATE Products SET IsSuspended = 1 WHERE ProductId = @id AND IsSuspended = 0", connection, transaction);
+        command.Parameters.Add("@id", SqlDbType.Int).Value = productId;
+        return command.ExecuteNonQuery() == 1;
+    }
+
     private SqlConnection Open()
     {
         var connection = new SqlConnection(connectionString);
