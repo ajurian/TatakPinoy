@@ -151,7 +151,7 @@ Contrast ratios are WCAG 2.2, checked by script. Text needs at least 4.5:1 (AA).
 | OnPrimaryMuted | `#D6E0F5` | The user's name in the header, header-button border | 7.4:1 on Primary |
 | Selection | `#DCE6F7` | Selected grid row background | Text on it 12.6:1 |
 | DisabledFill | `#E1E4E8` | A disabled primary button's fill | Disabled controls are exempt |
-| Error | `#B3261E` | Field errors, Rejected and Suspended, blocked cart notes, failure status lines, the review hint while failing | 6.5:1 on white · 6.1:1 on Page · 5.7:1 on ErrorTint |
+| Error | `#B3261E` | Field errors, Rejected and Suspended, blocked cart notes, failure status lines, a loss in the margin calculator, the review hint while failing | 6.5:1 on white · 6.1:1 on Page · 5.7:1 on ErrorTint |
 | ErrorTint | `#FDECEA` | The Rejected banner and the admin's reason box background | — |
 | Pending | `#8A5300` | "Pending verification" | 6.3:1 on white · 5.8:1 on PendingTint |
 | PendingTint | `#FFF4DC` | The Pending pill background | — |
@@ -236,7 +236,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | --- | --- |
 | Button | Height 32. Min width 96. `AutoSize = true` with `Padding(12, 0, 12, 0)` so long names ("Approve Habi Co.", "Submit for verification") fit |
 | Header button | Height 32, inside the 56 px header bar |
-| TextBox, single line | Width 360 (`FieldWidth`). Its height follows the font (about 25). `MaxLength` set from the flow's limit |
+| TextBox, single line | Width 360 (`FieldWidth`), or 120 (`ShortFieldWidth`) for the MarginCalculator's amounts. Its height follows the font (about 25). `MaxLength` set from the flow's limit |
 | TextBox, multi-line | Width 360, or the full content width for review and story text. Height 96 (4 lines) or 144 (6 lines) for review and story. `ScrollBars = Vertical`, `AcceptsReturn = true` |
 | ComboBox | `DropDownStyle = DropDownList` for every fixed list (province, category, region, Origin tag). Width 360. `DropDownHeight = 320` for the 85 provinces. Type-to-jump comes built in |
 | NumericUpDown | Width 120. Price fields: `ThousandsSeparator = true`, `DecimalPlaces = 2`. Quantity: `DecimalPlaces = 0`, `Minimum = 1`. Catalog price filter: 0 to 100,000, `Increment = 100`, `DecimalPlaces = 0` |

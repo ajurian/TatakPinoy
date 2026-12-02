@@ -149,7 +149,7 @@ What one product leaves the Seller: its price minus the Platform fee, the produc
 _Avoid_: Net earnings (for an item), earnings, gain
 
 **Margin %**:
-The Net profit as a percentage of the price. It is unknown at a price of 0.
+The Net profit as a percentage of the price. It is unknown at a price of 0. On screen its label is "Margin", because the value carries the % sign.
 _Avoid_: Markup, profit rate
 
 **Shipping fee**:

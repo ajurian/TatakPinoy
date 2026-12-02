@@ -86,6 +86,7 @@ No Section 7 user story covers this tab, so the checklist walks the two FRs, the
   - **NFR-06, NFR-08, NFR-09:** pass. Each error sits beside its box with no message box, the Dashboard is 1 click away, and nothing moves or pops up.
   - **UI:** pass. Nothing was clipped, maximized or at the minimum size, with all three errors or the widest loss (−₱200,000.00) showing, and neither size needed a scroll bar. At 125% WinForms scales the 1280 × 720 minimum to 1918 × 1018 pixels, so the window can't get smaller than that. The 100% run was the harness in DPI-unaware mode (96 DPI) on the same display. Tab order is price, product cost, packaging cost.
   - **After the UI review (2026-12-02):** "Orders" was added above the six counts (spec updated), the captions of read-only values became TextMuted, and two 20 px gaps became 16. The harness, now on its own database, passed 144 of 144 checks at 125% and at 100%, and `dotnet test` passed 907 of 907.
+  - **After the code review (2026-12-02):** `MarginResult.IsLoss` was added test-first, the count labels are matched by Order status, and the margin-calculator spec now says what a loss too small for the Margin and zeros at the end do, as the developer decided. The checklist was walked again on the final code: 152 of 152 harness checks at 125% and at 100%, and `dotnet test` 911 of 911.
 
 ## Workflow follow-up
 

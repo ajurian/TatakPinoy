@@ -17,7 +17,7 @@ public partial class MarginCalculator : UserControl
         foreach (var value in new[] { lblFee, lblProfit, lblMargin })
         {
             Theme.StyleHeading(value);
-            Theme.ShowLoss(value, false);
+            Theme.ShowLoss(value, false); // the same Text color Net profit returns to after a loss
         }
         Theme.ShowLoss(lblLoss, true);
         lblHelp.Text = InputChecks.MarginHelp;
@@ -37,7 +37,7 @@ public partial class MarginCalculator : UserControl
         Theme.ShowFieldError(lblCostError, txtCost, check.ProductCostError);
         Theme.ShowFieldError(lblPackagingError, txtPackaging, check.PackagingCostError);
 
-        var loss = check.Result is { NetProfit: < 0 };
+        var loss = check.Result is { IsLoss: true };
         lblFee.Text = Theme.MoneyOrDash(check.Result?.PlatformFee);
         lblProfit.Text = Theme.MoneyOrDash(check.Result?.NetProfit);
         lblMargin.Text = Theme.Percent(check.Result?.MarginPercent);

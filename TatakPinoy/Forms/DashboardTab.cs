@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using TatakPinoy.Data;
+using TatakPinoy.Models;
 using TatakPinoy.Rules;
 
 namespace TatakPinoy.Forms;
@@ -11,8 +12,7 @@ namespace TatakPinoy.Forms;
 /// </summary>
 public partial class DashboardTab : UserControl
 {
-    // One count label per Order status, in the enum's order, as SalesSummary.OrdersByStatus lists them.
-    private readonly Label[] _counts;
+    private readonly Dictionary<OrderStatus, Label> _counts;
 
     private int _sellerUserId;
     private BrandRepository? _brands;
@@ -22,7 +22,15 @@ public partial class DashboardTab : UserControl
     {
         InitializeComponent();
         Theme.StyleSurface(this);
-        _counts = [lblPlaced, lblPacked, lblShipped, lblDelivered, lblCompleted, lblCancelled];
+        _counts = new Dictionary<OrderStatus, Label>
+        {
+            [OrderStatus.Placed] = lblPlaced,
+            [OrderStatus.Packed] = lblPacked,
+            [OrderStatus.Shipped] = lblShipped,
+            [OrderStatus.Delivered] = lblDelivered,
+            [OrderStatus.Completed] = lblCompleted,
+            [OrderStatus.Cancelled] = lblCancelled,
+        };
         foreach (var caption in new[]
                  {
                      lblPlacedCaption, lblPackedCaption, lblShippedCaption, lblDeliveredCaption, lblCompletedCaption,
@@ -68,8 +76,8 @@ public partial class DashboardTab : UserControl
         }
 
         lblStatus.Text = "";
-        foreach (var (label, count) in _counts.Zip(sales.OrdersByStatus))
-            label.Text = count.Orders.ToString();
+        foreach (var count in sales.OrdersByStatus)
+            _counts[count.Status].Text = count.Orders.ToString();
         lblTotalSales.Text = Theme.Money(sales.TotalSales);
         lblPlatformFees.Text = Theme.Money(sales.PlatformFees);
         lblNetEarnings.Text = Theme.Money(sales.NetEarnings);

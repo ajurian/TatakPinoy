@@ -37,6 +37,7 @@ public static MarginResult ForMargin(decimal price, decimal productCost, decimal
 ```
 
 - The fee rounding moves into one private method that `ForOrder` and `ForMargin` both call, so the 5% rule stays in one place.
+- `MarginResult.IsLoss` is true when the Net profit is below zero (added after the code review, 2026-12-02).
 - `MarginPercent` is not rounded here and is null at price 0. A negative amount throws `ArgumentOutOfRangeException`.
 
 ### 2. `MarginChecks`: text in, errors and result out

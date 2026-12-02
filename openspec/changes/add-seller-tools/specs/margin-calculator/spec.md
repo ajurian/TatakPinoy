@@ -53,11 +53,15 @@ Net profit SHALL be the price minus the Platform fee, the product cost and the p
 - **THEN** the Net profit shows −₱10.00 and the Margin shows "—"
 
 ### Requirement: A loss is said in words
-When the Net profit is below zero, it SHALL show with a minus sign before the peso sign, in red, with "Loss at this price" in red under the results. The Margin SHALL show its minus sign too.
+When the Net profit is below zero, it SHALL show with a minus sign before the peso sign, in red, with "Loss at this price" in red under the results. The Margin SHALL show its minus sign too, unless it rounds to 0.0%.
 
 #### Scenario: Loss
 - **WHEN** the price is 100, the product cost 100 and the packaging cost 20
 - **THEN** the Net profit shows −₱25.00 in red, the Margin shows −25.0%, and "Loss at this price" shows in red
+
+#### Scenario: Loss too small for the Margin
+- **WHEN** the price is 1000, the product cost 950.30 and the packaging cost 0
+- **THEN** the Net profit shows −₱0.30 in red, "Loss at this price" shows, and the Margin shows 0.0%
 
 #### Scenario: Loss fixed
 - **GIVEN** "Loss at this price" is showing
@@ -89,7 +93,7 @@ The calculator SHALL ignore "₱", commas and spaces in an amount, and SHALL lea
 - **THEN** no error shows and the results show "—"
 
 ### Requirement: An amount that can't be used shows its error beside the box
-On every change, a box whose text isn't a number from 0 up with at most 2 decimals SHALL show "Enter an amount like 1,250.00." beside it, and one above ₱100,000.00 SHALL show "Enter ₱100,000.00 or less." The error SHALL clear as soon as the text is blank or valid (NFR-06).
+On every change, a box whose text isn't a number from 0 up with at most 2 decimals (zeros at the end don't count) SHALL show "Enter an amount like 1,250.00." beside it, and one above ₱100,000.00 SHALL show "Enter ₱100,000.00 or less." The error SHALL clear as soon as the text is blank or valid (NFR-06).
 
 #### Scenario: Not a number
 - **WHEN** the Seller types "abc" as the product cost
@@ -98,6 +102,10 @@ On every change, a box whose text isn't a number from 0 up with at most 2 decima
 #### Scenario: Negative or too many decimals
 - **WHEN** a box holds "-50" or "10.555"
 - **THEN** "Enter an amount like 1,250.00." shows beside it
+
+#### Scenario: Zeros at the end
+- **WHEN** a box holds "10.500"
+- **THEN** it counts as 10.50 and no error shows
 
 #### Scenario: Above the limit
 - **WHEN** a box holds "100000.01"

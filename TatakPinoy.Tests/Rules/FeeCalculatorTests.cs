@@ -76,6 +76,14 @@ public class FeeCalculatorTests
     public void Margin_is_zero_at_break_even() =>
         Assert.Equal(new MarginResult(5m, 0m, 0m), FeeCalculator.ForMargin(100m, 90m, 5m));
 
+    [Theory]
+    [InlineData(100, 100, true)]
+    [InlineData(100, 95, false)]
+    [InlineData(100, 90, false)]
+    [InlineData(0, 10, true)]
+    public void Only_a_Net_profit_below_zero_is_a_loss(int price, int productCost, bool loss) =>
+        Assert.Equal(loss, FeeCalculator.ForMargin(price, productCost, 0m).IsLoss);
+
     [Fact]
     public void Margin_percent_is_unknown_at_price_0() =>
         Assert.Equal(new MarginResult(0m, -10m, null), FeeCalculator.ForMargin(0m, 10m, 0m));
