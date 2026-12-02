@@ -84,7 +84,7 @@ One login form serves all three roles and opens a different main form for each. 
 
 ### 2.2 Functional Requirements
 
-The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and the Withdrawn one (FR-33), which is not counted.
+The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and why the numbering skips FR-33.
 
 | ID | Module | Requirement | Priority | Status |
 | --- | --- | --- | --- | --- |
@@ -120,7 +120,6 @@ The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Mus
 | FR-30 | Seller dashboard | Orders by status, total sales and net earnings | Should | Deferred |
 | FR-31 | Seller dashboard | Margin calculator: fee, net profit and margin %, updated live | Should | Deferred |
 | FR-32 | Origin card | Each product page shows the product code and, on request, the origin card text | Must | Built |
-| FR-33 | Origin card | Seller saves a product's QR code as a PNG to print on packaging | — | Withdrawn |
 | FR-34 | Origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could | Deferred |
 | FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Deferred |
@@ -205,7 +204,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 **Constraints and assumptions.**
 
-- One developer, who also handles the data, testing, design and documentation, with two to three days to build.
+- One developer, who also handles the data, testing, design and documentation.
 - Runs on Windows against a Microsoft SQL Server database managed in SSMS, as the course requires; no internet services.
 - Developed and demonstrated on the same laptop.
 - Payments are simulated (COD, GCash, Card); no real money moves.
@@ -216,7 +215,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 - *Real payment gateways* — need merchant accounts and internet; simulated instead.
 - *Courier integration, live tracking and escrow* — courier problems happen outside the app.
 - *Live or weight-based shipping rates* — need internet, or a weight for every product.
-- *Disputes and refunds* — too large for a three-day build.
+- *Disputes and refunds* — too large for this project.
 - *Tax computation and BIR forms* — complex rules that are easy to get wrong.
 - *Vouchers, coins and flash sales* — the app keeps plain, honest prices.
 - *Chat and live video* — heavy to build, and against the calm storefront (NFR-09).
@@ -227,22 +226,22 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 ### 2.7 Prioritisation and Build Plan
 
-The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment, on Day 3, removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33, which depended on the QR code, was withdrawn.
+The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33 (saving the QR code as a PNG) was withdrawn.
 
-| # | Increment | Requirements | Day | Outcome |
-| --- | --- | --- | --- | --- |
-| 1 | Foundation: database, demo data, configuration | NFR-02, NFR-10, NFR-11, NFR-12 | 1 | Built |
-| 2 | Accounts and brand verification | FR-01–09 | 1 | Built |
-| 3 | Products and catalog | FR-10–14, FR-16 | 1 | Built |
-| 4 | Origin card and cart | FR-32, FR-34, FR-17 | 2 | Built |
-| 5 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 | 2 | Built |
-| 6 | Reviews | FR-23–27 | 2 | Built |
-| 7 | Seller tools (Should) | FR-31, FR-30 | 3 | Deferred |
-| 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | 3 | Deferred |
-| 9 | Could items | FR-20, FR-35 | 3 | Deferred |
-| 10 | Removal of the QR code | FR-32, FR-33, FR-34 | 3 | Built |
+| # | Increment | Requirements | Outcome |
+| --- | --- | --- | --- |
+| 1 | Foundation: database, demo data, configuration | NFR-02, NFR-10, NFR-11, NFR-12 | Built |
+| 2 | Accounts and brand verification | FR-01–09 | Built |
+| 3 | Products and catalog | FR-10–14, FR-16 | Built |
+| 4 | Origin card and cart | FR-32, FR-34, FR-17 | Built |
+| 5 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 | Built |
+| 6 | Reviews | FR-23–27 | Built |
+| 7 | Seller tools (Should) | FR-31, FR-30 | Deferred |
+| 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | Deferred |
+| 9 | Could items | FR-20, FR-35 | Deferred |
+| 10 | Removal of the QR code | FR-32, FR-33, FR-34 | Built |
 
-All 27 Must requirements were built. The Should and Could increments were deferred so the last day could go to testing and fixing, which is the trade-off MoSCoW ranking is meant to allow. The seller's Dashboard tab and the Admin's Reports and Summary tabs are in place but show "Coming in a later update."
+All 27 Must requirements were built. The Should and Could increments were deferred so the remaining time could go to testing and fixing, which is the trade-off MoSCoW ranking is meant to allow. The seller's Dashboard tab and the Admin's Reports and Summary tabs are in place but show "Coming in a later update."
 
 ---
 
