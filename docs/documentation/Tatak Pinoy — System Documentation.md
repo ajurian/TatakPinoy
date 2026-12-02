@@ -27,7 +27,7 @@ December 2026
 
 Filipino shoppers want to support local brands, but they cannot easily tell a genuine local maker from a reseller of rebranded imports, and marketplace reviews are often padded or pressured. Small Filipino brands, in turn, compete with cheap imports on platforms that charge them high fees.
 
-Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands whose Filipino ownership has been checked can sell, every product states honestly where it was made, and only buyers who received a product can review it. A QR origin card on each product lets anyone check its origin with a phone camera, with no app or internet needed.
+Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands whose Filipino ownership has been checked can sell, every product states honestly where it was made, and only buyers who received a product can review it. Every product has an origin card, and anyone can check it by product code without logging in.
 
 ### 1.3 Main Features
 
@@ -37,7 +37,7 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 - **Cart and simulated checkout.** One order per brand; payment by COD, GCash or Card (simulated); stock is taken in one all-or-nothing database transaction.
 - **Order tracking.** Buyers see each order's status history, can cancel while it is Placed and confirm receipt; sellers move orders from Placed to Packed, Shipped and Delivered.
 - **Trustworthy reviews.** Only buyers of a completed order can review, with separate Product and Delivery ratings and a live quality check against padded reviews. Sellers can reply once; no one can edit or delete a review.
-- **QR origin card (the emerging-technology element).** Each product page shows a QR code holding the product's origin card as plain text. A "Check a product code" box on the login form shows the product's current origin card without logging in.
+- **Origin card.** Each product page shows the product code and, on request, the product's origin card: its brand, origin and verification status in plain text. A "Check a product code" box on the login form shows the same card without logging in.
 
 ### 1.4 Target Users
 
@@ -60,12 +60,11 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 | FR / NFR | Functional requirement / non-functional requirement |
 | MoSCoW | A way to rank requirements: Must have, Should have, Could have, Won't have |
 | ORM | Object-relational mapper, a library that writes SQL for the program |
-| QR | Quick Response code, a square barcode that phone cameras can read |
 | RA | Republic Act, a Philippine law |
 | SSMS | SQL Server Management Studio |
 | US | User story |
 | Origin tag | PH-Made, PH-Designed or Disclosed Import (Section 2.4) |
-| Origin card | The short text in a product's QR code that states its brand and origin |
+| Origin card | The short text that states a product's brand, origin and verification status |
 
 ---
 
@@ -85,7 +84,7 @@ One login form serves all three roles and opens a different main form for each. 
 
 ### 2.2 Functional Requirements
 
-The app has 36 functional requirements: 27 Must, 7 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones.
+The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and the Withdrawn one (FR-33), which is not counted.
 
 | ID | Module | Requirement | Priority | Status |
 | --- | --- | --- | --- | --- |
@@ -120,9 +119,9 @@ The app has 36 functional requirements: 27 Must, 7 Should and 2 Could. Every Mus
 | FR-29 | Reports | Admin dismisses a report or suspends the product or brand; Admin can reinstate a brand | Should | Deferred |
 | FR-30 | Seller dashboard | Orders by status, total sales and net earnings | Should | Deferred |
 | FR-31 | Seller dashboard | Margin calculator: fee, net profit and margin %, updated live | Should | Deferred |
-| FR-32 | QR origin card | Each product page shows a QR code holding the origin card text | Must | Built |
-| FR-33 | QR origin card | Seller saves a product's QR code as a PNG to print on packaging | Should | Deferred |
-| FR-34 | QR origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
+| FR-32 | Origin card | Each product page shows the product code and, on request, the origin card text | Must | Built |
+| FR-33 | Origin card | Seller saves a product's QR code as a PNG to print on packaging | — | Withdrawn |
+| FR-34 | Origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could | Deferred |
 | FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Deferred |
 
@@ -187,7 +186,7 @@ A brand can also be *Suspended*, for example after a confirmed rebrand report. T
 
 **Review quality check.** The checks run in this order, and the hint of the first one that fails is shown: (1) both ratings are chosen; (2) the text is at least 40 characters after trimming spaces; (3) no letter repeats 5 or more times in a row, ignoring capitals ("gandaaaaa"); (4) at least 20 letters or digits remain after removing 21 filler phrases such as "mabilis dumating" and "salamat po". Submit is enabled only when all four pass. The check is a nudge against padded reviews, not a full detector.
 
-**Origin card.** The QR code holds seven lines of plain text: a heading, the product code (such as TP-000001), the brand and its badge, the origin tag and place, the brand's region, the date of the status, and a line asking the reader to check the code in the app for the current status (Figure 12).
+**Origin card.** The card is six lines of plain text: a heading, the product code (such as TP-000001), the brand and its verification status, the origin tag and place, the brand's region, and the date of the status, which is always today (Figure 12).
 
 ### 2.5 User Stories and Acceptance Criteria
 
@@ -200,7 +199,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 | US-03 | As a shopper, I want to find products made in the Philippines by brands from a region I care about. | "PH-Made" with "Brand from: CAR" shows only those products; search updates on each keystroke; no match shows "No products match these filters" |
 | US-04 | As a shopper, I want to pay by COD or GCash and see my order. | A 2-brand cart makes 2 orders, stock drops and the cart empties; GCash shows a simulated confirmation and Paid; a quantity above stock is refused; Place Order is disabled until a province is picked |
 | US-05 | As a shopper, I want my review to help others. | Review is hidden until the order is Completed; a filler-only review keeps Submit disabled; the seller can reply but not edit or delete |
-| US-06 | As a shopper holding the product, I want to confirm where it came from. | The product page's QR code scans on a phone; the code checked on the login form shows the same card with the current status |
+| US-06 | As a shopper holding the product, I want to confirm where it came from. | The product page shows the product code, and Show origin card shows the card; the code checked on the login form shows the same card with the current status |
 
 ### 2.6 Constraints, Assumptions and Scope
 
@@ -228,19 +227,20 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 ### 2.7 Prioritisation and Build Plan
 
-The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began.
+The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment, on Day 3, removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33, which depended on the QR code, was withdrawn.
 
 | # | Increment | Requirements | Day | Outcome |
 | --- | --- | --- | --- | --- |
 | 1 | Foundation: database, demo data, configuration | NFR-02, NFR-10, NFR-11, NFR-12 | 1 | Built |
 | 2 | Accounts and brand verification | FR-01–09 | 1 | Built |
 | 3 | Products and catalog | FR-10–14, FR-16 | 1 | Built |
-| 4 | QR origin card and cart | FR-32, FR-34, FR-17 | 2 | Built |
+| 4 | Origin card and cart | FR-32, FR-34, FR-17 | 2 | Built |
 | 5 | Checkout and orders | FR-18, FR-19, FR-21, FR-22, NFR-07 | 2 | Built |
 | 6 | Reviews | FR-23–27 | 2 | Built |
-| 7 | Seller tools (Should) | FR-31, FR-30, FR-33 | 3 | Deferred |
+| 7 | Seller tools (Should) | FR-31, FR-30 | 3 | Deferred |
 | 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | 3 | Deferred |
 | 9 | Could items | FR-20, FR-35 | 3 | Deferred |
+| 10 | Removal of the QR code | FR-32, FR-33, FR-34 | 3 | Built |
 
 All 27 Must requirements were built. The Should and Could increments were deferred so the last day could go to testing and fixing, which is the trade-off MoSCoW ranking is meant to allow. The seller's Dashboard tab and the Admin's Reports and Summary tabs are in place but show "Coming in a later update."
 
@@ -260,7 +260,6 @@ These are the requirements for running the app. The demo laptop exceeds all of t
 | .NET | .NET 10 Desktop Runtime (x64) | — |
 | Database | Microsoft SQL Server 2025 Express or Developer | — |
 | Other software | SQL Server Management Studio and the `sqlcmd` tool | — |
-| Phone (optional) | Any phone whose camera app reads QR codes | — |
 
 The app connects with Windows authentication to SQL Server on `localhost`, so no SQL login needs to be created.
 
@@ -282,7 +281,6 @@ The app connects with Windows authentication to SQL Server on `localhost`, so no
 | Package | Version | Used for |
 | --- | --- | --- |
 | Microsoft.Data.SqlClient | 8.0.0 | Connecting to SQL Server with parameterised commands and transactions |
-| QRCoder | 1.9.0 | Drawing the origin card QR code |
 | xUnit | 2.9.3 | Automated unit and integration tests |
 
 ---
@@ -319,7 +317,6 @@ The **Forms** stay thin: they read the user's input, call a rule or the data lay
 1. **Plain SQL, no ORM.** The order transaction depends on one exact guarded statement, `UPDATE Products SET Stock = Stock - @qty WHERE ProductId = @id AND Stock >= @qty`, which an ORM would hide.
 2. **Money is `decimal`, rounded half away from zero.** C#'s default rounding would make 5% of ₱10.10 come out as ₱0.50 instead of ₱0.51.
 3. **Business rules outside the forms.** Every rule lives in a class that the automated tests can call directly, without opening a form.
-4. **QR code as plain UTF-8 text.** The QR code holds UTF-8 text with no header, which phone cameras read correctly, including the "—" characters.
 
 ### 5.2 Database Used
 
@@ -373,7 +370,7 @@ One script, `database/create-and-seed.sql`, builds the whole database: the table
 | OriginCardDialog | Shows a product's origin card with today's status, or "No product has the code …" for an unknown code. | Opened by `btnCheckCode.Click` |
 | BuyerMainForm | The catalog: a grid of product cards with live search and filters, and a header with [Cart (n)], [My Orders] and [Log out]. | `txtSearch.TextChanged` and every filter's change event run one `ApplyFilters()`; a card's `Click` opens the product |
 | ProductCard | A reusable control showing one product's image, name, price, brand, badge, origin tag and rating. Used in the catalog and on brand pages. | `Click`, Enter or Space |
-| ProductDetailForm | The product page: details, origin, stock, reviews, the QR origin card and Add to cart. | `Load` draws the QR code; quantity capped at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` |
+| ProductDetailForm | The product page: details, origin, stock, reviews, the product code and origin card, and Add to cart. | `lnkShowCard.LinkClicked` shows or hides the origin card; quantity capped at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` |
 | BrandStoryForm | A brand's logo, story, "Based in" line and all of its listed products. | `Load` fills the story and products |
 | CartForm | The buyer's cart with live totals, quantity changes and Remove; unavailable or over-stock lines are named. | `dgvCart.CellValueChanged`, `btnRemove.Click`, `btnCheckout.Click` |
 | CheckoutForm | Street address, delivery province, payment method, and one block per brand order with its shipping and total. Places the order in one transaction. | `cboProvince.SelectedIndexChanged` enables Place Order; payment changes update the note; `btnPlaceOrder.Click` |
@@ -566,7 +563,7 @@ The app was tested in two ways:
 
 ### 7.4 Test Results
 
-- **Automated:** 861 tests, all passing (546 unit, 241 integration, 74 seed), on December 2, 2026.
+- **Automated:** 854 tests, all passing (539 unit, 241 integration, 74 seed), on December 2, 2026.
 - **Manual:** to be recorded after the final test run.
 
 ### 7.5 Known Issues
@@ -608,11 +605,11 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 
 ![Figure 4. The Admin's Pending brands tab](images/04-admin-pending.png)
 
-**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 5). **Clear filters** shows everything again. Click a product card to open its page, which shows its details, origin, stock, reviews and QR code (Figure 6). Click the brand's name to read its story.
+**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 5). **Clear filters** shows everything again. Click a product card to open its page, which shows its details, origin, stock, reviews and product code (Figure 6). Click the brand's name to read its story.
 
 ![Figure 5. The catalog filtered to PH-Made products from CAR brands](images/06-catalog-filtered.png)
 
-![Figure 6. A product page with its QR origin card](images/07-product-detail.png)
+![Figure 6. A product page with its origin card shown](images/07-product-detail.png)
 
 **Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 7), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 8). Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
 
@@ -630,7 +627,7 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 
 ![Figure 11. The seller's Reviews tab](images/13-seller-reviews.png)
 
-**Checking a product's origin (anyone).** Scan the QR code on a product page (Figure 6) with a phone camera to read its origin card. Or, on the login form, type the code printed under the QR code (for example TP-000001) and click **Check**, with no login needed. The card shows today's status of the brand (Figure 12).
+**Checking a product's origin (anyone).** On a product page, click **Show origin card** under the product code (Figure 6). Or, on the login form, type the code shown on the product page (for example TP-000001) and click **Check**, with no login needed. The card shows today's status of the brand (Figure 12).
 
 ![Figure 12. The origin card shown by "Check a product code"](images/02-origin-card.png)
 
@@ -655,7 +652,7 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 
 **The deferred requirements, in planned order.**
 
-- Seller tools: a margin calculator (FR-31), a sales dashboard with net earnings (FR-30), and saving a product's QR code as a PNG for packaging (FR-33).
+- Seller tools: a margin calculator (FR-31) and a sales dashboard with net earnings (FR-30).
 - Marketplace extras: rebrand reports from buyers and the Admin's dismiss, suspend and reinstate actions (FR-28, FR-29); sorting the catalog (FR-15); zone-based shipping (FR-36).
 - A "Where your peso goes" panel at checkout (FR-20) and a platform summary for the Admin (FR-35).
 
