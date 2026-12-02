@@ -21,5 +21,5 @@ No `design.md`: the change removes code and adds no pattern, dependency or schem
 
 ## 4. Manual check
 
-- [ ] 4.1 Walk US-06 in the running app: the product page shows the code, and [Show origin card] shows six lines and hides them again (criterion 1); a checked code opens the dialog with today's status (criterion 2); TP-000999 and an empty box show their messages. Verify: each step matches the spec
-- [ ] 4.2 Walk US03-S3 in the running app: the product page opens and scrolls normally, and switching products from the brand page updates the code and card. Verify: both products show their own code
+- [x] 4.1 Walk US-06 in the running app: the product page shows the code, and [Show origin card] shows six lines and hides them again (criterion 1); a checked code opens the dialog with today's status (criterion 2); TP-000999 and an empty box show their messages. Verify: each step matches the spec
+- [x] 4.2 Walk US03-S3 in the running app: the product page opens and scrolls normally, and switching products from the brand page updates the code and card. Verify: both products show their own code
