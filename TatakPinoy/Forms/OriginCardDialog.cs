@@ -4,7 +4,8 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// The "Origin card" dialog (US06-O1, FR-34): the card with today's status in monospace, the note
-/// that says so, and [Close]. It takes only the card text, so it touches nothing on the form that opened it.
+/// "This is the status today." and [Close]. It takes only the card text, so it touches nothing on the form
+/// that opened it.
 /// </summary>
 public partial class OriginCardDialog : Form
 {

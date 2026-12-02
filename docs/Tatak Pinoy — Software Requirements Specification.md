@@ -62,7 +62,7 @@ The admin account is pre-seeded. Buyers and sellers sign up themselves. A seller
 
 ## 4. Functional requirements
 
-The app has 36 requirements: 27 Must, 7 Should, 2 Could. Build every Must before starting any Should.
+The app has 35 requirements: 27 Must, 6 Should, 2 Could. FR-33 is withdrawn. Build every Must before starting any Should.
 
 | ID | Module | Requirement | Priority |
 | --- | --- | --- | --- |
@@ -471,7 +471,7 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 **v1.8 — Dec 2, 2026.** Removed the QR code. The instructor confirmed ADET doesn't require an emerging-tech element (ADR-0008):
 
 - **Origin card (FR-32, FR-08, Section 5, US-06, Section 8).** The product page shows the product code and the origin card as text, with no QR. The card has six lines: the line pointing to the app is gone, since the card now appears only in the app.
-- **FR-33.** Withdrawn. Its ID is not reused.
+- **FR-33.** Withdrawn, which leaves 35 requirements (Section 4). Its ID is not reused.
 - **Plan and risks (Sections 11 and 12).** The removal is its own change. The QR risk is dropped and the ADET question is resolved.
 
 **v1.7 — Dec 1, 2026.** Brought the SRS in line with the built specs after changes 1–5:
