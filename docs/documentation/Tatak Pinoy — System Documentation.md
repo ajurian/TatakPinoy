@@ -84,7 +84,7 @@ One login form serves all three roles and opens a different main form for each. 
 
 ### 2.2 Functional Requirements
 
-The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and why the numbering skips FR-33.
+The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Must was built before any Should; Section 2.7 explains the Deferred ones and the Withdrawn one (FR-33), which is not counted.
 
 | ID | Module | Requirement | Priority | Status |
 | --- | --- | --- | --- | --- |
@@ -120,6 +120,7 @@ The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Mus
 | FR-30 | Seller dashboard | Orders by status, total sales and net earnings | Should | Deferred |
 | FR-31 | Seller dashboard | Margin calculator: fee, net profit and margin %, updated live | Should | Deferred |
 | FR-32 | Origin card | Each product page shows the product code and, on request, the origin card text | Must | Built |
+| FR-33 | Origin card | Seller saves a product's QR code as a PNG to print on packaging | — | Withdrawn |
 | FR-34 | Origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could | Deferred |
 | FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Deferred |
@@ -226,7 +227,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 ### 2.7 Prioritisation and Build Plan
 
-The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33 (saving the QR code as a PNG) was withdrawn.
+The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33, which depended on the QR code, was withdrawn.
 
 | # | Increment | Requirements | Outcome |
 | --- | --- | --- | --- |
