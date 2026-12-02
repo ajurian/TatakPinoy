@@ -66,7 +66,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
 
 No Section 7 user story covers this tab, so the checklist walks the two FRs, the Section 5 rules and the Section 8 events.
 
-- [ ] 3.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% and note each result in this task. A harness in the session scratchpad may drive the real forms, as in changes 4 to 6:
+- [x] 3.1 Rebuild the demo database, run `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx`, then walk these at 125% and note each result in this task. A harness in the session scratchpad may drive the real forms, as in changes 4 to 6:
   - **FR-31 and Section 8:** each of the three `TextChanged` events recomputes the fee, Net profit and Margin, through a profit, break-even, a loss, a price of 0, a blank box and each error;
   - **FR-30:** the six counts and four amounts of Habi Co. (Placed 1, Delivered 1, Completed 2, ₱4,679.50, ₱233.98, ₱4,445.52, ₱310.00), and Bakya Lab, whose Cancelled Paid order is left out;
   - **Section 5 "Money":** ₱10.10 gives a ₱0.51 fee, and shipping is in no earnings figure;
@@ -75,6 +75,16 @@ No Section 7 user story covers this tab, so the checklist walks the two FRs, the
   - **NFR-06:** each error sits beside its box, and no message box appears;
   - **NFR-08:** the Dashboard is 1 click away. **NFR-09:** nothing moves or pops up;
   - **UI:** maximized, and at the 1280 × 720 minimum size, at 100% and 125%, with nothing clipped. Tab order runs price, product cost, packaging cost.
+
+  **Results (2026-12-02):** the demo database was rebuilt, then the build had 0 warnings and `dotnet test` passed 907 of 907. A scratchpad harness drove the real LoginForm, SellerMainForm, BuyerMainForm and MyOrdersForm with typed characters and tab clicks. It passed 142 of 142 checks at 125% (DPI 120, working area 1920 × 1020) and 142 of 142 at 100%, with no unhandled exceptions. The database was rebuilt before each run and after them. Fixed along the way: the Net profit was a slightly different black from the other two results.
+  - **FR-31 and Section 8:** pass, for Habi Co.'s Seller and for a Seller with no Brand. Each box's `TextChanged` recomputed the results through a profit, break-even, a loss, a price of 0, a blank box, a lone "₱" and each error. Entries survived the Orders tab and were gone after logging out.
+  - **FR-30:** pass. Habi Co. showed the six counts and four amounts above, and they matched a separate `SELECT`. Bakya Lab showed Cancelled 1, with ₱2,100.00, ₱105.00, ₱1,995.00 and ₱150.00, so its Cancelled Paid order is in no amount. The Suspended Lakbay Shades showed Placed 1, Completed 1 and ₱1,540.00. The no-Brand, Pending and Rejected Sellers showed zeros.
+  - **Section 5 "Money":** pass. ₱10.10 gave a ₱0.51 fee in the calculator. Two orders of ₱10.10 gave ₱20.20, ₱1.02 and ₱19.18 on the tab, with the ₱120.00 shipping on its own line only.
+  - **FR-30 after a change:** pass. A new order, [Mark as Packed] on the Orders tab and the Buyer's [Cancel order] in My Orders each showed when the tab was next opened. The order was placed through `CartItemRepository` and `CheckoutService`, not by clicking through CheckoutForm.
+  - **Failed load (2.4):** pass, but the SQL Server service itself wasn't stopped, because the session had no administrator rights. Instead the demo database was set OFFLINE and then ONLINE, and the tab was pointed at a server that doesn't answer. Both showed the red message. The figures stayed "—" before a first load and kept their last values after one, the calculator kept working, and the next load cleared the message.
+  - **NFR-05:** pass. No Buyer's name, email, phone or address in any text, accessible name or description on the tab.
+  - **NFR-06, NFR-08, NFR-09:** pass. Each error sits beside its box with no message box, the Dashboard is 1 click away, and nothing moves or pops up.
+  - **UI:** pass. Nothing was clipped, maximized or at the minimum size, with all three errors or the widest loss (−₱200,000.00) showing, and neither size needed a scroll bar. At 125% WinForms scales the 1280 × 720 minimum to 1918 × 1018 pixels, so the window can't get smaller than that. The 100% run was the harness in DPI-unaware mode (96 DPI) on the same display. Tab order is price, product cost, packaging cost.
 
 ## Workflow follow-up
 
