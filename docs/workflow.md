@@ -38,9 +38,11 @@ Build every Must before any Should. The Should groups are ordered so the items t
 | [x] | 7 | `add-seller-tools` | FR-31, FR-30 (Should) | 3 |
 | [x] | 8 | `add-marketplace-extras` | FR-28–29, FR-15, FR-36 (Should) | 3 |
 | Dropped | 9 | `add-could-features` | FR-20, FR-35 (Could) | 3 |
-| [ ] | — | Final pass | Every user story's checklist, final build, database rebuilt from the seed script. Fix found earlier: the Cancelled status in TextMuted in the Orders tab and My Orders grids (ui-guidelines Section 4.2) | 3 |
+| [x] | — | Final pass | Every user story's checklist, final build, database rebuilt from the seed script. Fix found earlier: the Cancelled status in TextMuted in the Orders tab and My Orders grids (ui-guidelines Section 4.2) | 3 |
 
 Change 9 was dropped on 2026-12-02, as SRS Section 12 allows, so day 3 ends with the final pass. The Admin's empty Summary tab was removed with it.
+
+Final pass, 2026-12-02: a scratch harness drove the real forms on its own database, rebuilt before each walk. The acceptance criteria of US-01 to US-06 and the change 8 checklist passed 216 of 216 checks at 125% and at 100%. The clean Debug and Release builds had 0 warnings, `dotnet test` passed 986 of 986, and `TatakPinoy` was then rebuilt from the seed script.
 
 Each day ends with the project, seed script and latest build copied off the laptop.
 
