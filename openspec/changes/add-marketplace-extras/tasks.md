@@ -58,16 +58,16 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
 
 ## 3. The catalog sorts (spec: product-catalog, FR-15)
 
-- [ ] 3.1 Move `CatalogItem` to `Rules/CatalogItem.cs` with its members unchanged (design.md §7). Verify with `dotnet build TatakPinoy.slnx` and the existing `ProductRepositoryTests`.
-- [ ] 3.2 Write `Tests/Rules/CatalogSortingTests` first:
+- [x] 3.1 Move `CatalogItem` to `Rules/CatalogItem.cs` with its members unchanged (design.md §7). Verify with `dotnet build TatakPinoy.slnx` and the existing `ProductRepositoryTests`.
+- [x] 3.2 Write `Tests/Rules/CatalogSortingTests` first:
   - `Choices` gives the four labels in order, exactly as in the spec;
   - Newest returns the input order; both price sorts order by price, with ties newest first;
   - "Highest rated" gives 5.0 (1 buyer), 4.5 (12), 4.5 (2), then unrated; 4.46 from 12 buyers comes before 4.54 from 2; unrated products stay newest first among themselves;
   - every sort keeps the same products, and an empty list stays empty.
 
   Then add `Rules/CatalogSorting.cs`. Verify the tests pass.
-- [ ] 3.3 Add "Sort by" and `cboSort` to `BuyerMainForm`, sort in `ApplyFilters()`, and keep the last cards with the red line when "Highest rated" has no ratings. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 100% and 125% every sort scenario, including [Clear filters], a posted review, the 1280 × 720 minimum size, and the Debug `Stopwatch` line under 400 ms with 100 products.
-- [ ] 3.4 Update the docs for FR-15: ADR-0006's note and build-order row gain `CatalogSorting` and the `CatalogItem` move; ui-guidelines Section 9.2 gains the sort box; US-03's out-of-scope line and its "Until FR-15 is built" assumption say what is built. Verify with `git diff docs/`.
+- [x] 3.3 Add "Sort by" and `cboSort` to `BuyerMainForm`, sort in `ApplyFilters()`, and keep the last cards with the red line when "Highest rated" has no ratings. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 100% and 125% every sort scenario, including [Clear filters], a posted review, the 1280 × 720 minimum size, and the Debug `Stopwatch` line under 400 ms with 100 products.
+- [x] 3.4 Update the docs for FR-15: ADR-0006's note and build-order row gain `CatalogSorting` and the `CatalogItem` move; ui-guidelines Section 9.2 gains the sort box; US-03's out-of-scope line and its "Until FR-15 is built" assumption say what is built. Verify with `git diff docs/`.
 
 ## 4. Zone shipping at Checkout (specs: checkout, shipping-zones, FR-36)
 

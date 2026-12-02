@@ -5,10 +5,10 @@
 **Entry points:** US03-E1 the Buyer logs in, or comes back to BuyerMainForm from another form.
 **Success end state:** The Buyer has found a product and added it to the cart (US03-X1).
 **Other end states:** No product matches (US03-S2), and the Buyer changes or clears the filters. The Buyer only reads the product page or the brand story and leaves.
-**Out of scope:** Sort (FR-15, Should, change 8). Rebrand reports (FR-28), in the `rebrand-reports` spec. The cart and Checkout, in [US-04](US-04-check-out.md). The origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
+**Out of scope:** The sort box (FR-15), in the `product-catalog` spec. Rebrand reports (FR-28), in the `rebrand-reports` spec. The cart and Checkout, in [US-04](US-04-check-out.md). The origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
 **SRS:** FR-08, FR-11, FR-12, FR-13, FR-14, FR-16; Section 5 "Product visibility" and "Reviews"; US-03; Section 8 BuyerMainForm, ProductDetailForm, BrandStoryForm.
 **Assumptions:**
-- Until FR-15 is built, the grid shows the newest products first.
+- The grid shows the newest products first until the Buyer picks another sort (FR-15).
 - With no Origin tag box ticked, every Origin tag shows. Ticking boxes keeps any of the ticked tags (OR). The filter groups combine with AND.
 - The price range defaults to ₱0 to ₱100,000. If the minimum is raised above the maximum, the maximum moves up to match (and the other way round), so the range can never be invalid.
 - A product with no reviews shows "No reviews yet" where the rating would be.

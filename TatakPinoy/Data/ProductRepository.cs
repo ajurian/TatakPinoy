@@ -5,11 +5,6 @@ using TatakPinoy.Rules;
 
 namespace TatakPinoy.Data;
 
-/// <summary>A listed product as a catalog card shows it (FR-12), with its brand's name.</summary>
-public sealed record CatalogItem(int ProductId, string ProductCode, string Name, string Category, decimal Price,
-                                 int Stock, string ImagePath, OriginTag OriginTag, string MadeIn,
-                                 int BrandId, string BrandName, DateTime CreatedAt);
-
 /// <summary>
 /// A listed product as its product page shows it (FR-16), with the brand's region code for the origin
 /// card (FR-32). The brand page re-reads the Brand with BrandRepository.FindById, because it must re-check

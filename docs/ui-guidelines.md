@@ -385,9 +385,9 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 ### 9.2 Catalog layout (BuyerMainForm, US03-S1)
 
 - **Filter panel** on the left: 260 wide, Surface, padding 16. It holds the "Category", "Brand from", "Origin" and "Price" groups (labels in BodyBold, 16 apart) and [Clear filters].
-- **Above the grid:** `txtSearch`, 480 wide, focused on load, then the result count ("24 products", or "1 product") in TextMuted.
+- **Above the grid:** `txtSearch`, 480 wide, focused on load, then the result count ("24 products", or "1 product") in TextMuted, then "Sort by" and `cboSort`, 200 wide (FR-15). The count has a minimum width, so the sort box stays still while the count changes. [Clear filters] leaves the sort alone.
 - **Filters refresh with no debounce, spinner or Apply button** (NFR-03, US03-P1):
-  - Every filter event calls one `ApplyFilters()`. It runs one query, then shows cached cards in the returned order: `SuspendLayout`, `Controls.Clear()` without disposing, `Controls.AddRange(cards)`, `ResumeLayout`.
+  - Every filter event calls one `ApplyFilters()`. It runs one query, then shows cached cards in the returned order: `SuspendLayout`, `Controls.Clear()` without disposing, `Controls.AddRange(cards)`, `ResumeLayout`. When only the order changed, it moves the same cards with `SetChildIndex` instead, which takes about a third of the time. Either way each card's `TabIndex` is set to its place, so Tab follows the order on screen.
   - Create each ProductCard once, keep it in a `Dictionary<int, ProductCard>`, and load each image once as a 232 × 174 thumbnail. Building 100 cards and decoding 100 images on every keystroke would break the 1 second limit.
   - Focus stays in the control being used. A refresh never moves focus. Scroll goes back to the top only when the results change.
   - **Budget:** under 400 ms per refresh, measured with a `Stopwatch` in a Debug build and 100 products. The hard limit is 1 second *(Doherty: below about 400 ms the app feels like it's keeping up; above it, users wait and lose their thread)*.
