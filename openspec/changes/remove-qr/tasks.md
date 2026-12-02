@@ -9,15 +9,15 @@ No `design.md`: the change removes code and adds no pattern, dependency or schem
 
 ## 2. Origin card text and messages
 
-- [ ] 2.1 `OriginCardFormatter`, test-first: `OriginCardFormatterTests` expects the six-line Section 5 example, then drop the last line. Verify: `OriginCardFormatterTests` passes
-- [ ] 2.2 `InputChecks`, test-first: `InputChecksTests.Origin_card_messages_match_the_spec` expects the new `CodeNotFoundHelp` and `OriginCardTodayNote` texts. Verify: that test passes
-- [ ] 2.3 LoginForm's intro reads "Got a Tatak Pinoy product? Enter the code shown on its product page." Verify: `dotnet build TatakPinoy.slnx` passes and the full text shows on the form unclipped
+- [x] 2.1 `OriginCardFormatter`, test-first: `OriginCardFormatterTests` expects the six-line Section 5 example, then drop the last line. Verify: `OriginCardFormatterTests` passes
+- [x] 2.2 `InputChecks`, test-first: `InputChecksTests.Origin_card_messages_match_the_spec` expects the new `CodeNotFoundHelp` and `OriginCardTodayNote` texts. Verify: that test passes
+- [x] 2.3 LoginForm's intro reads "Got a Tatak Pinoy product? Enter the code shown on its product page." Verify: `dotnet build TatakPinoy.slnx` passes and the full text shows on the form unclipped
 
 ## 3. Remove the QR
 
-- [ ] 3.1 ProductDetailForm: remove the QR panel, caption and drawing code, keep the Product code, and rename the link to [Show origin card] / [Hide origin card]. Remove `QrUnavailable`, `QrCaption` and `Theme.QrSize`. Verify: the solution builds and the page shows the code and link directly under the image
-- [ ] 3.2 Delete `OriginCardQr`, `OriginCardQrTests`, `QrTest.cs` and the `qr-test` command, and remove QRCoder from both projects. Verify: `git grep -i qrcode -- "*.cs" "*.csproj"` finds nothing, and `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx` pass
-- [ ] 3.3 Update the US-06 and US-03 flows, `docs/flows/README.md`, `docs/ui-guidelines.md`, `README.md`, the `origin-card` main spec's Purpose and `docs/workflow.md` (row 10 `remove-qr`, FR-33 out of row 7). Verify: a search for "QR" in these files finds only roadmap history and the `origin-card` requirements that the archive step replaces
+- [x] 3.1 ProductDetailForm: remove the QR panel, caption and drawing code, keep the Product code, and rename the link to [Show origin card] / [Hide origin card]. Remove `QrUnavailable`, `QrCaption` and `Theme.QrSize`. Verify: the solution builds and the page shows the code and link directly under the image
+- [x] 3.2 Delete `OriginCardQr`, `OriginCardQrTests`, `QrTest.cs` and the `qr-test` command, and remove QRCoder from both projects. Verify: `git grep -i qrcode -- "*.cs" "*.csproj"` finds nothing, and `dotnet build TatakPinoy.slnx` and `dotnet test TatakPinoy.slnx` pass
+- [x] 3.3 Update the US-06 and US-03 flows, `docs/flows/README.md`, `docs/ui-guidelines.md`, `README.md`, the `origin-card` main spec's Purpose and `docs/workflow.md` (row 10 `remove-qr`, FR-33 out of row 7). Verify: a search for "QR" in these files finds only roadmap history and the `origin-card` requirements that the archive step replaces
 
 ## 4. Manual check
 

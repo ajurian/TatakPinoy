@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Proves where a product came from: a plain-text origin card in the fixed SRS Section 5 format, carried in a QR that any phone camera can read without internet, and a "Check a product code" box on the login form that shows the current card to anyone (FR-32, FR-34, US-06).
+Proves where a product came from: a plain-text origin card in the fixed SRS Section 5 format, shown on the product page, and a "Check a product code" box on the login form that shows the current card to anyone (FR-32, FR-34, US-06).
 
 ## Requirements
 

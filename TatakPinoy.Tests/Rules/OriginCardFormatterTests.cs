@@ -23,18 +23,17 @@ public class OriginCardFormatterTests
             "Brand: Habi Co. — Verified Filipino-Owned\n" +
             "Origin: PH-Made — Benguet\n" +
             "Brand region: CAR\n" +
-            "Status as of: 2026-12-03\n" +
-            "Check this code in the Tatak Pinoy app for the current status.";
+            "Status as of: 2026-12-03";
 
         Assert.Equal(expected, OriginCardFormatter.Format(HabiCo, Dec3));
     }
 
     [Fact]
-    public void Format_has_seven_lines_and_no_carriage_returns()
+    public void Format_has_six_lines_and_no_carriage_returns()
     {
         var card = OriginCardFormatter.Format(HabiCo, Dec3);
 
-        Assert.Equal(7, Lines(card).Length);
+        Assert.Equal(6, Lines(card).Length);
         Assert.DoesNotContain('\r', card);
     }
 

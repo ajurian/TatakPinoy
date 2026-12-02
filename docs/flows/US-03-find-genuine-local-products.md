@@ -5,7 +5,7 @@
 **Entry points:** US03-E1 the Buyer logs in, or comes back to BuyerMainForm from another form.
 **Success end state:** The Buyer has found a product and added it to the cart (US03-X1).
 **Other end states:** No product matches (US03-S2), and the Buyer changes or clears the filters. The Buyer only reads the product page or the brand story and leaves.
-**Out of scope:** Sort (FR-15, Should, change 8). Rebrand reports (FR-28, Should). The cart and Checkout, in [US-04](US-04-check-out.md). The QR origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
+**Out of scope:** Sort (FR-15, Should, change 8). Rebrand reports (FR-28, Should). The cart and Checkout, in [US-04](US-04-check-out.md). The origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
 **SRS:** FR-08, FR-11, FR-12, FR-13, FR-14, FR-16; Section 5 "Product visibility" and "Reviews"; US-03; Section 8 BuyerMainForm, ProductDetailForm, BrandStoryForm.
 **Assumptions:**
 - Until FR-15 is built, the grid shows the newest products first.
@@ -41,7 +41,7 @@ flowchart TD
     US03S4 -->|"Click a product card"| US03S3
     US03S4 -->|"Close"| US03S3
     US03S3 -->|"Close"| US03S1
-    US03S3 -->|"Scan or read the QR"| US03C1
+    US03S3 -->|"Show origin card"| US03C1
     US03S3 -->|"Add to cart"| US03P2
     US03P2 -.-> US03X1
 
@@ -108,7 +108,7 @@ flowchart TD
 - **Purpose:** Decide whether this is the genuine local product the Buyer wants (FR-16).
 - **Screen sketch:**
   1. Title bar: the product name, [Close]
-  2. Left: the product image. Under it, the QR origin card with the Product code "TP-000123" printed below it ([US-06](US-06-check-a-products-origin.md)).
+  2. Left: the product image. Under it, the Product code "TP-000123" and the [Show origin card] link ([US-06](US-06-check-a-products-origin.md)).
   3. Right, top to bottom:
      - name, price, category;
      - `lnkBrand` (the brand name) with the "Verified Filipino-Owned" badge → US03-S4;
@@ -117,7 +117,7 @@ flowchart TD
      - stock line, "12 in stock" or "Out of stock";
      - `numQty` and **[Add to cart]** → US03-P2.
   4. Reviews: the average "4.5 ★ (12 buyers)", then every Review newest first, with an "Earlier review" label on a buyer's older ones and any Seller reply under its review.
-- **Actions:** `Click the brand link` → US03-S4 · `Add to cart` → US03-P2 · `Scan or read the QR` → US03-C1 · `Close` → US03-S1, with the filters and scroll position kept
+- **Actions:** `Click the brand link` → US03-S4 · `Add to cart` → US03-P2 · `Show origin card` → US03-C1 · `Close` → US03-S1, with the filters and scroll position kept
 - **Rules:**
   - `numQty` runs from 1 to the stock minus the quantity already in this Buyer's cart (`numQty.ValueChanged` caps it, FR-17). When that is 0, [Add to cart] is disabled with "All 12 are already in your cart".
   - Out of stock (stock 0): [Add to cart] and `numQty` are disabled and the stock line reads "Out of stock" (FR-11).
@@ -138,7 +138,7 @@ flowchart TD
 - **Outcomes:** → US03-X1
 
 ### US03-C1 · Origin card (US-06) — Connector
-- **Links to:** [US-06](US-06-check-a-products-origin.md) US06-S1, the QR on this product page.
+- **Links to:** [US-06](US-06-check-a-products-origin.md) US06-S1, the origin card on this product page.
 
 ### US03-X1 · Item in cart — End (success)
 - The item is in the cart and ProductDetailForm stays open. The Buyer continues shopping or opens [Cart (n)] ([US-04](US-04-check-out.md) US04-E1).

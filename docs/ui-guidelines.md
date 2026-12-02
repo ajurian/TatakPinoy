@@ -203,8 +203,8 @@ The font is Segoe UI, the Windows UI font. Body text is **10 pt**, the app defau
 | Body | Segoe UI 10 pt | Everything else: labels, inputs, grids, buttons |
 | BodyBold | Segoe UI Semibold 10 pt | Primary-button text, grid headers, filter group labels, product names on cards |
 | Small | Segoe UI 9 pt | Help text under fields, captions, the live character count, "Earlier review". Nothing smaller anywhere |
-| Mono | Consolas 10 pt | The origin card text (US06-O1, [Show card text]) |
-| CodeLarge | Consolas 14 pt bold | The Product code under the QR, where 0 and O must not be confused |
+| Mono | Consolas 10 pt | The origin card text (US06-O1, [Show origin card]) |
+| CodeLarge | Consolas 14 pt bold | The Product code on the product page, where 0 and O must not be confused |
 
 - **Fonts cascade in WinForms.** Set Heading, Title and the other non-body fonts only on a `Label`, never on a `GroupBox`, `Panel` or `TabPage`, or every child inherits it.
 - **Sentence case** for labels, headings, buttons and tabs ("Set up my brand", "Check a product code"). The SRS's own names keep their capitals: "Place Order", "Add Product", "My Orders", "Log out".
@@ -241,7 +241,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | CheckBox, RadioButton | `MinimumSize = (0, 24)`, so the target meets WCAG 2.2's 24 × 24 px minimum. 8 px between options |
 | DataGridView row / header | 32 / 36 (Section 8) |
 | TabControl tabs | `Padding = new Point(16, 6)`, so each tab is a comfortable target |
-| PictureBox | `SizeMode = Zoom` (except the QR, Section 9.3). `BackColor = Page`, so an empty slot is visible |
+| PictureBox | `SizeMode = Zoom`. `BackColor = Page`, so an empty slot is visible |
 
 **Targets.** Nothing clickable is smaller than 24 × 24 px, and buttons are 32 px tall. A ProductCard is clickable over its whole 264 × 400 area, not only its name *(Fitts: a bigger target closer to the eye is faster to hit)*.
 
@@ -336,7 +336,7 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 - **Secondary:** the stock visual-styles button (`FlatStyle.Standard`, `UseVisualStyleBackColor = true`), which gets Windows' own hover and focus.
 - **Header button:** flat, BackColor Primary, ForeColor OnPrimary, a 1 px OnPrimaryMuted border, hover PrimaryHover.
 
-**LinkLabel** (`Theme.StyleLink`): `LinkColor` and `VisitedLinkColor` are Primary, `ActiveLinkColor` is PrimaryPressed, and `LinkBehavior = AlwaysUnderline`. Links look like links *(Jakob)*. Use a link for navigation ([Sign up], the brand name, [Show card text]) and a button for actions.
+**LinkLabel** (`Theme.StyleLink`): `LinkColor` and `VisitedLinkColor` are Primary, `ActiveLinkColor` is PrimaryPressed, and `LinkBehavior = AlwaysUnderline`. Links look like links *(Jakob)*. Use a link for navigation ([Sign up], the brand name, [Show origin card]) and a button for actions.
 
 **DataGridView** (`Theme.StyleGrid`):
 
@@ -388,12 +388,10 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
   - Focus stays in the control being used. A refresh never moves focus. Scroll goes back to the top only when the results change.
   - **Budget:** under 400 ms per refresh, measured with a `Stopwatch` in a Debug build and 100 products. The hard limit is 1 second *(Doherty: below about 400 ms the app feels like it's keeping up; above it, users wait and lose their thread)*.
 
-### 9.3 QR panel (ProductDetailForm, US06-S1)
+### 9.3 Product code and origin card (ProductDetailForm, US06-S1)
 
-- **The QR image is at least 200 × 200 px; this app uses `QrSize` = 240** logical px.
-- Keep it crisp: generate it with QRCoder's pixels-per-module = ⌈`LogicalToDeviceUnits(240)` ÷ module count⌉, show it with `SizeMode = CenterImage`, and never stretch it. Use black on white and keep QRCoder's 4-module quiet zone.
-- Under it come the Product code in CodeLarge, then the caption "Scan with any phone camera to see where this product was made." in Small TextMuted, then the [Show card text] link.
-- AccessibleName "QR origin card for TP-000123".
+- Under the product image come the Product code in CodeLarge, then the [Show origin card] link.
+- The link shows the card in Mono, in its own full-width row so its six lines never wrap, and then reads [Hide origin card].
 
 ### 9.4 StarRating (UserControl)
 
@@ -513,7 +511,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
   - Use `TaskDialogIcon.Error` only for failures. Outcome and confirmation dialogs have no icon and therefore no system sound (NFR-09).
 - **The default button** is the primary, except where the action takes something away. There **the safe button is the default**: on re-verification (US01-O1) [Cancel] is the default, so a stray Enter can't take a live brand off the catalog. On "Discard this review?" [Keep writing] is the default.
 - **Two small dialogs exist because a TaskDialog can't show them:**
-  - `OriginCardDialog(cardText)`, a Designer form (change 4): the title "Origin card", the 7 lines in Mono, then the note "This is the status today. A printed card shows the status on its 'Status as of' date.", then [Close] (US06-O1);
+  - `OriginCardDialog(cardText)`, a Designer form (change 4): the title "Origin card", the 6 lines in Mono, then the note "This is the status today.", then [Close] (US06-O1);
   - `Dialogs.ShowImage(owner, path, caption)`, built in code in `Forms/Dialogs.cs`: the image, Zoom-scaled, then [Close] (US02-O1).
 - **Busy feedback:** an action that can take more than about 300 ms (login's PBKDF2 hash, Place Order's transaction) disables its button and sets `UseWaitCursor = true` until it returns. This also stops a double click from placing an order twice (US04-P3).
 
@@ -550,7 +548,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 **AccessibleName**
 
 - Set it on every input, using its label text: "Brand name", "Delivery province".
-- Also set it on every PictureBox ("Proof image", "Owner-ID image", "QR origin card for TP-000123"), on ProductCard and on StarRating.
+- Also set it on every PictureBox ("Proof image", "Owner-ID image"), on ProductCard and on StarRating.
 - Set the label's `TabIndex` to the field's minus one too, so the inferred name matches if one is ever missed.
 - Header buttons whose text carries a count get a full name: "Cart, 2 items".
 
@@ -583,14 +581,14 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 ## 15. Form-by-form notes
 
-These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Save QR as PNG…], [Report…], "Mark as Packed" and "Loss at this price".
+These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…], "Mark as Packed" and "Loss at this price".
 
 | Form | Primary | Notes |
 | --- | --- | --- |
 | LoginForm | [Log in] | Two GroupBoxes, stacked and full width, sharing one label column: "Log in" (email, password, [Log in], [Sign up] link) above "Check a product code" (US06-S2). Side by side doesn't fit 800 px with two 280-px error columns. The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
 | SignUpForm | [Sign up] | Buyer and Seller radio buttons. `rdoSeller` shows the seller note under them. Email checked on Leave |
 | BuyerMainForm | none (filters act live) | Section 9.2. [Clear filters] becomes the primary only in the empty state |
-| ProductDetailForm | [Add to cart] | Image and QR panel on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |
+| ProductDetailForm | [Add to cart] | Image, Product code and [Show origin card] on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |
 | BrandStoryForm | none | Logo 96, name, badge, "Based in <province>, <region name (code)>", story wrapped at 640, card grid |
 | CartForm | [Checkout] | Grid grouped by brand. Unavailable rows have UnavailableRow fill and "Unavailable" in the Quantity cell. "Shipping: calculated at checkout" under the totals |
 | CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading, pinned above the footer so it is always in view beside [Place Order]. Amounts show "—" until a province is picked |
@@ -598,7 +596,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | ReviewForm | [Submit] | Two StarRatings with help text, `txtReview` full width with its live count "23 characters (40 minimum)", `lblHint`, the permanence note in Small TextMuted |
 | SellerMainForm | one per tab | Brand tab: the status pill and summary, primary [Set up my brand] or [Edit and resubmit] by state (US-01). Products: [Add Product]. Orders: the next-status button, named for the next status ("Mark as Packed"). Reviews: [Reply]. Product rows show "Hidden", "Not in catalog" (TextMuted) or "Suspended by admin" (Error) |
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
-| ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. [Save QR as PNG…] (Should) is a secondary button |
+| ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
 | MarginCalculator | none (live) | Inputs on the left (price, product cost, packaging cost), results on the right, right-aligned in Heading: Platform fee, net profit, margin %. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
 | AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
 
@@ -628,7 +626,7 @@ For each new form, take screenshots at 125% in these states: **default**, **ever
 - [ ] Money reads "₱1,250.00", dates "yyyy-MM-dd HH:mm", ratings "4.5 ★ (12 buyers)" or "No reviews yet".
 - [ ] Screen words match `GLOSSARY.md` and the SRS text exactly (for example "Checkout total", not "Grand total"; "Shipping fee", not "Delivery fee").
 - [ ] Buttons say what they do. None reads "OK" or "Yes" on its own.
-- [ ] The QR is at least 200 × 200 px and sharp, with the Product code in large monospace under it.
+- [ ] The Product code shows in large monospace under the product image.
 
 **Calm and fast**
 - [ ] Nothing moves, blinks or pops up on its own. There are no promos or urgency wording.

@@ -30,11 +30,7 @@ partial class ProductDetailForm
         pnlImage = new Panel();
         lblImageMissing = new Label();
         picImage = new PictureBox();
-        pnlQr = new Panel();
-        lblQrUnavailable = new Label();
-        picQr = new PictureBox();
         lblCode = new Label();
-        lblQrCaption = new Label();
         lnkShowCard = new LinkLabel();
         lblCardText = new Label();
         flowFacts = new FlowLayoutPanel();
@@ -63,8 +59,6 @@ partial class ProductDetailForm
         flowLeft.SuspendLayout();
         pnlImage.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)picImage).BeginInit();
-        pnlQr.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)picQr).BeginInit();
         flowFacts.SuspendLayout();
         flowBrand.SuspendLayout();
         flowAdd.SuspendLayout();
@@ -107,9 +101,7 @@ partial class ProductDetailForm
         //
         flowLeft.AutoSize = true;
         flowLeft.Controls.Add(pnlImage);
-        flowLeft.Controls.Add(pnlQr);
         flowLeft.Controls.Add(lblCode);
-        flowLeft.Controls.Add(lblQrCaption);
         flowLeft.Controls.Add(lnkShowCard);
         flowLeft.FlowDirection = FlowDirection.TopDown;
         flowLeft.Margin = new Padding(0, 0, 24, 24);
@@ -138,40 +130,11 @@ partial class ProductDetailForm
         picImage.Name = "picImage";
         picImage.TabStop = false;
         //
-        // pnlQr
-        //
-        pnlQr.Controls.Add(lblQrUnavailable);
-        pnlQr.Controls.Add(picQr);
-        pnlQr.Margin = new Padding(0, 0, 0, 8);
-        pnlQr.Name = "pnlQr";
-        pnlQr.Size = new Size(240, 240);
-        //
-        // lblQrUnavailable
-        //
-        lblQrUnavailable.Dock = DockStyle.Fill;
-        lblQrUnavailable.Name = "lblQrUnavailable";
-        lblQrUnavailable.TextAlign = ContentAlignment.MiddleCenter;
-        lblQrUnavailable.Visible = false;
-        //
-        // picQr
-        //
-        picQr.Dock = DockStyle.Fill;
-        picQr.Name = "picQr";
-        picQr.SizeMode = PictureBoxSizeMode.CenterImage;
-        picQr.TabStop = false;
-        //
         // lblCode
         //
         lblCode.AutoSize = true;
         lblCode.Margin = new Padding(0, 0, 0, 4);
         lblCode.Name = "lblCode";
-        //
-        // lblQrCaption
-        //
-        lblQrCaption.AutoSize = true;
-        lblQrCaption.Margin = new Padding(0, 0, 0, 8);
-        lblQrCaption.MaximumSize = new Size(360, 0);
-        lblQrCaption.Name = "lblQrCaption";
         //
         // lnkShowCard
         //
@@ -180,7 +143,7 @@ partial class ProductDetailForm
         lnkShowCard.Name = "lnkShowCard";
         lnkShowCard.TabIndex = 0;
         lnkShowCard.TabStop = true;
-        lnkShowCard.Text = "Show card text";
+        lnkShowCard.Text = "Show origin card";
         lnkShowCard.LinkClicked += lnkShowCard_LinkClicked;
         //
         // lblCardText
@@ -407,8 +370,6 @@ partial class ProductDetailForm
         flowLeft.PerformLayout();
         pnlImage.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)picImage).EndInit();
-        pnlQr.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)picQr).EndInit();
         flowFacts.ResumeLayout(false);
         flowFacts.PerformLayout();
         flowBrand.ResumeLayout(false);
@@ -432,11 +393,7 @@ partial class ProductDetailForm
     private Panel pnlImage;
     private Label lblImageMissing;
     private PictureBox picImage;
-    private Panel pnlQr;
-    private Label lblQrUnavailable;
-    private PictureBox picQr;
     private Label lblCode;
-    private Label lblQrCaption;
     private LinkLabel lnkShowCard;
     private Label lblCardText;
     private FlowLayoutPanel flowFacts;

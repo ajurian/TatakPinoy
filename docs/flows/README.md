@@ -9,12 +9,12 @@ One wireflow per SRS Section 7 user story. Each file has a Mermaid diagram and a
 | US-03 Find genuine local products | [US-03-find-genuine-local-products.md](US-03-find-genuine-local-products.md) | Buyer | 3 `add-products-and-catalog`; Add to cart in 4 |
 | US-04 Check out | [US-04-check-out.md](US-04-check-out.md) | Buyer | 4 `add-qr-and-cart` (cart), 5 `add-checkout-and-orders`; zone fees in 8 |
 | US-05 Leave an honest review | [US-05-leave-an-honest-review.md](US-05-leave-an-honest-review.md) | Buyer, Seller | 5 (Confirm received), 6 `add-reviews` |
-| US-06 Check a product's origin | [US-06-check-a-products-origin.md](US-06-check-a-products-origin.md) | Anyone | 4 `add-qr-and-cart` |
+| US-06 Check a product's origin | [US-06-check-a-products-origin.md](US-06-check-a-products-origin.md) | Anyone | 4 `add-qr-and-cart`; the QR was removed in 10 `remove-qr` |
 
 ## Step IDs
 
 - An ID is the story number plus a step: `US04-S5` is step S5 of the US-04 flow. IDs are unique across all six files.
-- Step letters: `E` entry point, `S` screen or screen state, `O` overlay (dialog or message box), `D` system decision, `P` system process with no UI, `M` something outside the app (a phone scan), `C` link to another flow, `X` end state.
+- Step letters: `E` entry point, `S` screen or screen state, `O` overlay (dialog or message box), `D` system decision, `P` system process with no UI, `M` something outside the app, `C` link to another flow, `X` end state.
 - Mermaid node IDs drop the hyphen (`US04S05`) because the parser needs letters and digits only. Labels and the spec use the hyphenated form.
 - IDs are stable. When a step is removed, its ID is retired, never reused, and the others are not renumbered.
 
@@ -40,7 +40,8 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Seller | Orders tab, the selected order and its next-status button | Orders tab (top row selected) | 1 |
 | Seller | Reviews tab, reply box | Reviews tab → review row → [Reply] | 3 |
 | Admin | Brand detail with proof and owner-ID images | Pending brands tab (opens by default) → brand row | 1 |
-| Buyer | ProductDetailForm (with QR) | Product card | 1 |
+| Buyer | ProductDetailForm (with the Product code) | Product card | 1 |
+| Buyer | Origin card on the product page | Product card → [Show origin card] | 2 |
 | Buyer | BrandStoryForm | Product card → brand link | 2 |
 | Buyer | CartForm | [Cart (n)] | 1 |
 | Buyer | CheckoutForm | [Cart (n)] → [Checkout] | 2 |
