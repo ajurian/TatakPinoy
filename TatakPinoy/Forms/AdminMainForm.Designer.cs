@@ -29,19 +29,15 @@ partial class AdminMainForm
         pendingBrandsTab = new PendingBrandsTab();
         tabReports = new TabPage();
         reportsTab = new ReportsTab();
-        tabSummary = new TabPage();
-        lblSummarySoon = new Label();
         tabControl.SuspendLayout();
         tabPendingBrands.SuspendLayout();
         tabReports.SuspendLayout();
-        tabSummary.SuspendLayout();
         SuspendLayout();
         //
         // tabControl
         //
         tabControl.Controls.Add(tabPendingBrands);
         tabControl.Controls.Add(tabReports);
-        tabControl.Controls.Add(tabSummary);
         tabControl.Dock = DockStyle.Fill;
         tabControl.Name = "tabControl";
         tabControl.Padding = new Point(16, 6);
@@ -79,24 +75,6 @@ partial class AdminMainForm
         reportsTab.Name = "reportsTab";
         reportsTab.TabIndex = 0;
         //
-        // tabSummary
-        //
-        tabSummary.Controls.Add(lblSummarySoon);
-        tabSummary.Name = "tabSummary";
-        tabSummary.Padding = new Padding(24);
-        tabSummary.TabIndex = 2;
-        tabSummary.Text = "Summary";
-        tabSummary.UseVisualStyleBackColor = true;
-        //
-        // lblSummarySoon
-        //
-        lblSummarySoon.AutoSize = true;
-        lblSummarySoon.Location = new Point(24, 24);
-        lblSummarySoon.Margin = new Padding(0);
-        lblSummarySoon.Name = "lblSummarySoon";
-        lblSummarySoon.TabIndex = 0;
-        lblSummarySoon.Text = "Coming in a later update.";
-        //
         // AdminMainForm
         //
         AutoScaleDimensions = new SizeF(7F, 17F);
@@ -108,8 +86,6 @@ partial class AdminMainForm
         tabControl.ResumeLayout(false);
         tabPendingBrands.ResumeLayout(false);
         tabReports.ResumeLayout(false);
-        tabSummary.ResumeLayout(false);
-        tabSummary.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -120,6 +96,4 @@ partial class AdminMainForm
     private PendingBrandsTab pendingBrandsTab;
     private TabPage tabReports;
     private ReportsTab reportsTab;
-    private TabPage tabSummary;
-    private Label lblSummarySoon;
 }
