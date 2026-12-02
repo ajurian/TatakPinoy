@@ -112,12 +112,14 @@ internal static class Theme
     public static void ShowFieldError(Label error, Control field, string? message); // null clears it
     public static void ShowStatus(Label statusLine, string text, bool failed);
     public static void ShowDisabledReason(Control action, Label note, string? reason); // null enables it
+    public static void ShowLoss(Label l, bool loss);    // Error below zero, else Text
     public static BadgeLabel CreateBadge();             // "✔ Verified Filipino-Owned"
     public static void StyleBrandStatus(BadgeLabel pill, BrandStatus status);
 
     // Display formats (Section 10), each calling Rules/DisplayFormat
     public static string Money(decimal amount);         // "₱1,250.00"
     public static string MoneyOrDash(decimal? amount);  // "—" while unknown (Checkout before a province)
+    public static string Percent(decimal? percent);     // "43.8%", "—" while unknown
     public static string DateTimeText(DateTime t);      // "2026-12-03 14:05"
     public static string DateText(DateOnly d);          // "2026-12-03"
     public static string Rating(decimal? average, int buyers); // "4.5 ★ (12 buyers)" or "No reviews yet"
@@ -424,12 +426,13 @@ Every list or grid that can be empty has one: a heading in Heading font, centere
 | What | Format | Example |
 | --- | --- | --- |
 | Money | `"₱" + amount.ToString("#,##0.00", CultureInfo.InvariantCulture)` | ₱1,250.00 |
+| Money below zero | The minus sign (U+2212) before the peso sign | −₱25.00 |
 | Unknown amount | An em dash | Shipping — |
 | Date and time | `yyyy-MM-dd HH:mm`, 24-hour | 2026-12-03 14:05 |
 | Date | `yyyy-MM-dd` | 2026-12-03 |
 | Product rating | One decimal, the ★, then the buyer count | 4.5 ★ (12 buyers) · 5.0 ★ (1 buyer) · No reviews yet |
 | Counts | A number and a noun, singular for 1 | 24 products · 1 product · 12 in stock |
-| Margin % | One decimal | 18.4% |
+| Margin % | One decimal, rounded half away from zero, with the minus sign (U+2212) below zero. An em dash while unknown | 18.4% · −25.0% · — |
 | Product code | As stored | TP-000123 |
 | Region | "Name (Code)" in lists, the code alone on the origin card | Cordillera Administrative Region (CAR) |
 | Order number | "#" and the OrderId | Order #1042 |
@@ -581,7 +584,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 ## 15. Form-by-form notes
 
-These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…], "Mark as Packed" and "Loss at this price".
+These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…] and "Mark as Packed".
 
 | Form | Primary | Notes |
 | --- | --- | --- |
@@ -597,7 +600,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | SellerMainForm | one per tab | Brand tab: the status pill and summary, primary [Set up my brand] or [Edit and resubmit] by state (US-01). Products: [Add Product]. Orders: the next-status button, named for the next status ("Mark as Packed"). Reviews: [Reply]. Product rows show "Hidden", "Not in catalog" (TextMuted) or "Suspended by admin" (Error) |
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
-| MarginCalculator | none (live) | Inputs on the left (price, product cost, packaging cost), results on the right, right-aligned in Heading: Platform fee, net profit, margin %. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
+| MarginCalculator | none (live) | Inputs (price, product cost, packaging cost) in the three-column grid, then the help line, then the results under the inputs, right-aligned in Heading: "Platform fee (5%)", "Net profit", "Margin". They show "—" until all three amounts are filled in and valid. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
 | AdminMainForm | [Approve <brand name>] on Pending brands | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports and Summary tabs follow the same layout |
 
 ---

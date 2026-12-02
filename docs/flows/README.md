@@ -39,6 +39,7 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Seller | ProductEditForm | Products tab → [Add Product] or [Edit product] | 2 |
 | Seller | Orders tab, the selected order and its next-status button | Orders tab (top row selected) | 1 |
 | Seller | Reviews tab, reply box | Reviews tab → review row → [Reply] | 3 |
+| Seller | Dashboard tab, margin calculator | Dashboard tab | 1 |
 | Admin | Brand detail with proof and owner-ID images | Pending brands tab (opens by default) → brand row | 1 |
 | Buyer | ProductDetailForm (with the Product code) | Product card | 1 |
 | Buyer | Origin card on the product page | Product card → [Show origin card] | 2 |

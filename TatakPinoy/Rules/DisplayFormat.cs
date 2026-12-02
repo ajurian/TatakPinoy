@@ -11,11 +11,27 @@ public static class DisplayFormat
 {
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
-    /// <summary>"₱1,250.00".</summary>
-    public static string Money(decimal amount) => "₱" + amount.ToString("#,##0.00", Invariant);
+    // U+2212, the minus sign, as wide as a digit; a hyphen is easy to miss beside one.
+    private const string Minus = "−";
+
+    /// <summary>"₱1,250.00", or "−₱25.00" below zero.</summary>
+    public static string Money(decimal amount) =>
+        (amount < 0 ? Minus : "") + "₱" + Math.Abs(amount).ToString("#,##0.00", Invariant);
 
     /// <summary>An em dash while the amount is unknown (Checkout before a province is picked).</summary>
     public static string MoneyOrDash(decimal? amount) => amount is { } value ? Money(value) : "—";
+
+    /// <summary>
+    /// "43.8%", "−25.0%", or an em dash while unknown. Rounded first, half away from zero, so −0.04 reads "0.0%".
+    /// </summary>
+    public static string Percent(decimal? percent)
+    {
+        if (percent is not { } value)
+            return "—";
+
+        var rounded = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        return (rounded < 0 ? Minus : "") + Math.Abs(rounded).ToString("0.0", Invariant) + "%";
+    }
 
     /// <summary>"2026-12-03 14:05", 24-hour.</summary>
     public static string DateTimeText(DateTime time) => time.ToString("yyyy-MM-dd HH:mm", Invariant);

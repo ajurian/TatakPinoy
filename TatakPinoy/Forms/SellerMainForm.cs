@@ -5,7 +5,7 @@ namespace TatakPinoy.Forms;
 
 /// <summary>
 /// The Seller's main form (SRS Section 8). It opens on the Brand tab. Each tab's content is its own
-/// UserControl, so this form only hosts them; later changes fill the remaining placeholder tabs.
+/// UserControl, so this form only hosts them.
 /// </summary>
 public partial class SellerMainForm : MainForm
 {
@@ -13,7 +13,6 @@ public partial class SellerMainForm : MainForm
     {
         InitializeComponent();
         ShowHeader("Tatak Pinoy — Seller", user);
-        Theme.StyleMuted(lblDashboardSoon);
         brandTab.Initialize(user.UserId, config);
         productsTab.Initialize(user.UserId, config);
         ordersTab.Initialize(user.UserId, config);

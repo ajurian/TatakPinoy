@@ -24,6 +24,14 @@ public class DisplayFormatTests
         }
     }
 
+    // − is the minus sign, not the hyphen a keyboard types.
+    [Theory]
+    [InlineData(-25, "−₱25.00")]
+    [InlineData(-1250, "−₱1,250.00")]
+    [InlineData(0, "₱0.00")]
+    public void Money_below_zero_puts_the_minus_sign_before_the_peso_sign(int amount, string expected) =>
+        Assert.Equal(expected, DisplayFormat.Money(amount));
+
     [Fact]
     public void MoneyOrDash_shows_an_em_dash_while_unknown() =>
         Assert.Equal("—", DisplayFormat.MoneyOrDash(null));
@@ -31,6 +39,34 @@ public class DisplayFormatTests
     [Fact]
     public void MoneyOrDash_shows_money_when_known() =>
         Assert.Equal("₱60.00", DisplayFormat.MoneyOrDash(60m));
+
+    [Theory]
+    [InlineData("43.8", "43.8%")]
+    [InlineData("18.45", "18.5%")]
+    [InlineData("-25", "−25.0%")]
+    [InlineData("0", "0.0%")]
+    [InlineData("-0.04", "0.0%")]
+    public void Percent_has_one_decimal_and_the_sign_of_the_rounded_value(string percent, string expected) =>
+        Assert.Equal(expected, DisplayFormat.Percent(decimal.Parse(percent, CultureInfo.InvariantCulture)));
+
+    [Fact]
+    public void Percent_shows_an_em_dash_while_unknown() =>
+        Assert.Equal("—", DisplayFormat.Percent(null));
+
+    [Fact]
+    public void Percent_ignores_the_current_culture()
+    {
+        var saved = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+            Assert.Equal("43.8%", DisplayFormat.Percent(43.8m));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = saved;
+        }
+    }
 
     [Fact]
     public void DateTimeText_is_24_hour_iso_to_the_minute() =>

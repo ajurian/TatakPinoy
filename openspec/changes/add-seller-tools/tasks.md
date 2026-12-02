@@ -6,7 +6,7 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
 
 ## 1. Margin calculator (spec: margin-calculator, FR-31)
 
-- [ ] 1.1 Write the `ForMargin` tests in `Tests/Rules/FeeCalculatorTests` first (design.md §1):
+- [x] 1.1 Write the `ForMargin` tests in `Tests/Rules/FeeCalculatorTests` first (design.md §1):
   - (1250, 600, 40) gives fee 62.50, Net profit 547.50 and margin 43.8;
   - (10.10, 0, 0) gives fee 0.51 and Net profit 9.59;
   - (100, 100, 20) gives −25 and −25; (100, 90, 5) gives 0 and 0;
@@ -14,9 +14,9 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
   - a negative price, product cost or packaging cost each throws `ArgumentOutOfRangeException`.
 
   Then add `MarginResult` and `FeeCalculator.ForMargin`, with the fee rounding shared with `ForOrder`. Remove the "arrives in change 7" line from the class comment. Verify that the new and existing `FeeCalculatorTests` pass.
-- [ ] 1.2 Write the format tests in `Tests/Rules/DisplayFormatTests` first (design.md §5): `Money(-25m)` gives "−₱25.00" and `Money(-1250m)` gives "−₱1,250.00", both with U+2212; `Money(0m)` gives "₱0.00"; `Percent` gives "43.8%" for 43.8, "18.5%" for 18.45, "−25.0%" for −25, "0.0%" for 0 and for −0.04, and "—" for null; and `Percent` ignores the current culture. Then change `Money` and add `Percent`. Verify that all `DisplayFormatTests` pass.
-- [ ] 1.3 Write the calculator's exact-text tests in `Tests/Rules/InputChecksTests` first (design.md §6): "Enter an amount like 1,250.00.", "Enter ₱100,000.00 or less.", "Loss at this price" and "Fill in all three amounts. Type 0 if there's no cost." Then add `Rules/InputChecks.Dashboard.cs`. Verify the tests pass.
-- [ ] 1.4 Write `Tests/Rules/MarginChecksTests` first (design.md §2):
+- [x] 1.2 Write the format tests in `Tests/Rules/DisplayFormatTests` first (design.md §5): `Money(-25m)` gives "−₱25.00" and `Money(-1250m)` gives "−₱1,250.00", both with U+2212; `Money(0m)` gives "₱0.00"; `Percent` gives "43.8%" for 43.8, "18.5%" for 18.45, "−25.0%" for −25, "0.0%" for 0 and for −0.04, and "—" for null; and `Percent` ignores the current culture. Then change `Money` and add `Percent`. Verify that all `DisplayFormatTests` pass.
+- [x] 1.3 Write the calculator's exact-text tests in `Tests/Rules/InputChecksTests` first (design.md §6): "Enter an amount like 1,250.00.", "Enter ₱100,000.00 or less.", "Loss at this price" and "Fill in all three amounts. Type 0 if there's no cost." Then add `Rules/InputChecks.Dashboard.cs`. Verify the tests pass.
+- [x] 1.4 Write `Tests/Rules/MarginChecksTests` first (design.md §2):
   - "1250", "1,250", " 1250.00 " and "₱1,250.00" give the same `Result`; "10.500" is accepted;
   - null, "", "   " and "₱" give no error and a null `Result`, for each of the three boxes;
   - "0" as the packaging cost gives a `Result`;
@@ -26,8 +26,8 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs `margin-ca
   - the result is the same under the de-DE culture.
 
   Then add `Rules/MarginChecks.cs`. Verify the tests pass.
-- [ ] 1.5 Add `Theme.Percent` and `Theme.ShowLoss`. Build `Forms/MarginCalculator` with `txtPrice`, `txtCost`, `txtPackaging` and one `Recalculate()` (design.md §7), with an AccessibleName on each box. Build `Forms/DashboardTab` holding the "Margin calculator" group, and put it in `SellerMainForm` in place of `lblDashboardSoon`. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `margin-calculator` scenario, including a Seller with no Brand, the tab switch and the log out.
-- [ ] 1.6 Update the docs for FR-31:
+- [x] 1.5 Add `Theme.Percent` and `Theme.ShowLoss`. Build `Forms/MarginCalculator` with `txtPrice`, `txtCost`, `txtPackaging` and one `Recalculate()` (design.md §7), with an AccessibleName on each box. Build `Forms/DashboardTab` holding the "Margin calculator" group, and put it in `SellerMainForm` in place of `lblDashboardSoon`. Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `margin-calculator` scenario, including a Seller with no Brand, the tab switch and the log out.
+- [x] 1.6 Update the docs for FR-31:
   - `GLOSSARY.md` gains Net profit and Margin % (design.md §9);
   - ADR-0006 gets a note for change 7 covering `ForMargin` and `MarginChecks`, and its build-order row gains `MarginChecks`;
   - ui-guidelines Section 3 gains `Percent` and `ShowLoss`. Section 10 gains the negative money and percent formats. Section 15's MarginCalculator row puts the results under the inputs, and "Loss at this price" leaves the list of proposed texts;

@@ -439,4 +439,15 @@ public class InputChecksTests
         Assert.Equal("This review already has a reply.", InputChecks.ReviewAlreadyHasReply);
         Assert.Equal("Couldn't post your reply. Try again.", InputChecks.ReplyPostFailed);
     }
+
+    // --- Messages: the margin-calculator spec's exact text ---
+
+    [Fact]
+    public void Margin_calculator_texts_match_the_spec()
+    {
+        Assert.Equal("Enter an amount like 1,250.00.", InputChecks.AmountFormat);
+        Assert.Equal("Enter ₱100,000.00 or less.", InputChecks.AmountTooHigh);
+        Assert.Equal("Loss at this price", InputChecks.LossAtThisPrice);
+        Assert.Equal("Fill in all three amounts. Type 0 if there's no cost.", InputChecks.MarginHelp);
+    }
 }
