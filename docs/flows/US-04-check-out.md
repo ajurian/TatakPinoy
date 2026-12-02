@@ -5,7 +5,7 @@
 **Entry points:** US04-E1 the Buyer clicks [Cart (n)] in the BuyerMainForm header.
 **Success end state:** One Order per brand is saved with its stock taken, the cart is empty, and the Buyer sees the new orders in My Orders (US04-X1).
 **Other end states:** The cart is empty, so the Buyer goes back to browsing (US04-C1). The Buyer leaves the cart or Checkout without placing an order, and the cart is kept. The order isn't placed because an item is Unavailable or short (US04-O3), so the Buyer is back in the cart. The Buyer cancels the payment dialog, and nothing is saved.
-**Out of scope:** Order tracking, Cancel and Confirm received, covered in [US-05](US-05-leave-an-honest-review.md) and FR-21–22. The "Where your peso goes" panel (FR-20, Could, change 9) is a later add-on to US04-S6. Real payments and refunds (Section 10).
+**Out of scope:** Order tracking, Cancel and Confirm received, covered in [US-05](US-05-leave-an-honest-review.md) and FR-21–22. The "Where your peso goes" panel (FR-20, Could), which was dropped. Real payments and refunds (Section 10).
 **SRS:** FR-17, FR-18, FR-19, FR-36, NFR-07; Section 5 "Product visibility", "Order rules", "Money", "Shipping zones" and "Placing an order"; US-04; Section 8 CartForm, CheckoutForm; Appendix A province list.
 **Assumptions:**
 - COD is preselected, because a default here costs nothing and the radio buttons always show the choice.

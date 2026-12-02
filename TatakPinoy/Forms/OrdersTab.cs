@@ -93,6 +93,7 @@ public partial class OrdersTab : UserControl
             var row = dgvOrders.Rows[dgvOrders.Rows.Add($"#{order.OrderId}", Theme.DateTimeText(order.PlacedAt),
                 order.BuyerName, order.Status.ToString(), order.Payment.ToString(), Theme.Money(order.Total))];
             row.Tag = order;
+            Theme.TintCell(row.Cells[colStatus.Index], Theme.OrderStatusColor(order.Status));
         }
         var select = dgvOrders.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => ((OrderListItem)r.Tag!).OrderId == keep)
                      ?? (dgvOrders.Rows.Count > 0 ? dgvOrders.Rows[0] : null);
@@ -134,7 +135,10 @@ public partial class OrdersTab : UserControl
             foreach (var line in _items!.ListForOrder(order.OrderId))
                 dgvItems.Rows.Add(line.ProductName, line.Quantity, Theme.Money(line.UnitPrice));
             foreach (var entry in _history!.ListForOrder(order.OrderId))
-                dgvHistory.Rows.Add(entry.Status.ToString(), Theme.DateTimeText(entry.ChangedAt));
+            {
+                var row = dgvHistory.Rows[dgvHistory.Rows.Add(entry.Status.ToString(), Theme.DateTimeText(entry.ChangedAt))];
+                Theme.TintCell(row.Cells[colHistoryStatus.Index], Theme.OrderStatusColor(entry.Status));
+            }
         }
         catch (SqlException)
         {

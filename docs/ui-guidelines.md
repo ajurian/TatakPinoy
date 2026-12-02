@@ -170,7 +170,7 @@ Each status color keeps one meaning across the whole app *(Similarity: users lea
 - **Amber (Pending)** means waiting for someone else. It is used only for Pending verification.
 - **Green (Success)** means good to go: the "Verified Filipino-Owned" badge, "Ready to post." and a success status line.
 - **Grey (TextMuted, UnavailableRow)** means not available, or secondary information: Out of stock, Unavailable, Hidden, Not in catalog, Earlier review, Reviewed.
-- **Order status and Payment status are plain Text.** They are the normal life of an order, not warnings, so the order grids stay calm. Cancelled is TextMuted.
+- **Order status and Payment status are plain Text.** They are the normal life of an order, not warnings, so the order grids stay calm. Cancelled is TextMuted, in the order grids and the status history.
 
 ### 4.3 Pills: the badge and Brand status
 
@@ -607,7 +607,7 @@ These are the extra points per form. Everything above still applies. Button and 
 | BrandProfileForm | [Submit for verification] / [Save changes] | The Rejected banner under the title: ErrorTint fill, Error text "Rejected: <reason>". The "\*" legend for Verified fields. "Region: <code>" read-only beside the province |
 | ProductEditForm | [Save product] | `cboOriginTag` switches between the province field (PH-Made) and the "Made in" country field. The hidden one is removed from the layout, not just disabled. |
 | MarginCalculator | none (live) | Inputs (price, product cost, packaging cost) in the three-column grid, then the help line, then the results under the inputs, right-aligned in Heading: "Platform fee (5%)", "Net profit", "Margin". They show "—" until all three amounts are filled in and valid. A negative profit shows "−₱25.00" and "Loss at this price" in Error |
-| AdminMainForm | [Approve <brand name>] on Pending brands. [Resolve report] or [Reinstate <brand name>] on Reports | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports: the same layout, with one strip in three states. An Open report shows "Dismiss", "Suspend the product" and "Suspend the brand", the reason box (enabled only for the brand) and [Resolve report]. A resolved report of a Suspended brand shows its outcome, the reason box and [Reinstate …]. Any other resolved report shows its outcome only. The Summary tab follows the same layout |
+| AdminMainForm | [Approve <brand name>] on Pending brands. [Resolve report] or [Reinstate <brand name>] on Reports | Master-detail (Section 7.1). The reason box sits above [Reject] (secondary) and [Approve …] (primary), in a strip under the brand's details that stays in view while the details scroll. Its error is beside it. Reports: the same layout, with one strip in three states. An Open report shows "Dismiss", "Suspend the product" and "Suspend the brand", the reason box (enabled only for the brand) and [Resolve report]. A resolved report of a Suspended brand shows its outcome, the reason box and [Reinstate …]. Any other resolved report shows its outcome only. There is no Summary tab: FR-35 was dropped |
 
 ---
 

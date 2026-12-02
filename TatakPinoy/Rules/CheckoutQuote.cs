@@ -5,7 +5,7 @@ public sealed record OrderQuote(int BrandId, string BrandName, IReadOnlyList<Car
                                 decimal ItemSubtotal, OrderMoney? Money);
 
 /// <summary>
-/// The Checkout preview and the numbers CheckoutService stores (FR-18, FR-20, FR-36, ADR-0006): one Order per Brand in
+/// The Checkout preview and the numbers CheckoutService stores (FR-18, FR-36, ADR-0006): one Order per Brand in
 /// the order each brand first appears in the cart, Unlisted lines pulled out into <see cref="Unavailable"/>, each
 /// Order's money and the Checkout total. It does not check stock: the cart caps quantities and CheckoutService's
 /// guarded UPDATE is the real check.

@@ -55,7 +55,7 @@ public static class ReviewQualityCheck
   - "maayos ang tahi" and "quality seller" survive the filler check;
   - when several checks fail, the first one's hint shows.
 
-### FeeCalculator (Money rules, FR-20, FR-31)
+### FeeCalculator (Money rules, FR-31)
 
 ```csharp
 public sealed record OrderMoney(decimal ItemSubtotal, decimal PlatformFee, decimal NetEarnings,
@@ -76,7 +76,7 @@ public static class FeeCalculator
   - Order total = Item subtotal + Shipping fee, so the fee is never added to what the Buyer pays;
   - for the margin: the fee is on the price, net profit = price − fee − product cost − packaging cost, and margin % = net profit ÷ price × 100. Margin % is not rounded here (display rounds it) and is null when the price is 0.
 - **Errors:** a negative amount or a quantity below 1 throws `ArgumentOutOfRangeException`.
-- **Callers:** `CheckoutQuote`, the MarginCalculator panel and the FR-20 panel (the brand's 95% is `NetEarnings`; the platform's 5% is `PlatformFee`). The FR-30 dashboard reads the stored order columns and never recomputes them (ADR-0004).
+- **Callers:** `CheckoutQuote` and the MarginCalculator panel. The FR-20 panel was dropped with change 9; it would have read `NetEarnings` (the brand's 95%) and `PlatformFee` (the platform's 5%). The FR-30 dashboard reads the stored order columns and never recomputes them (ADR-0004).
 - **Tests (`Rules/FeeCalculatorTests`):** ₱10.10 gives a ₱0.51 fee; shipping is absent from net earnings; the total is subtotal plus shipping; the margin at price 0 is null.
 
 ### ShippingZoneCalculator (FR-36, Shipping zones)
@@ -266,7 +266,7 @@ public static class OriginCardFormatter
 - **Display caveat:** a multiline `TextBox` needs `\r\n`, so show the card in a `Label` or replace the line breaks at display time.
 - **Tests (`Rules/OriginCardFormatterTests`):** the exact Section 5 example string; the PH-Designed origin line; each non-Approved Brand line; `NotFound("TP-000999")`.
 
-### CheckoutQuote (FR-17, FR-18, FR-20, FR-36)
+### CheckoutQuote (FR-17, FR-18, FR-36)
 
 ```csharp
 public sealed record CartLine(int ProductId, string ProductName, int BrandId, string BrandName,

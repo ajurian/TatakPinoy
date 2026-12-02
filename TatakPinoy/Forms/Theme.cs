@@ -276,6 +276,9 @@ internal static class Theme
         _ => Text,
     };
 
+    /// <summary>An Order status's text color in the order and history grids: only Cancelled is muted (Section 4.2).</summary>
+    public static Color OrderStatusColor(OrderStatus status) => status == OrderStatus.Cancelled ? TextMuted : Text;
+
     /// <summary>The Surface (white) background every form, dialog and panel uses.</summary>
     public static void StyleSurface(Control c)
     {
