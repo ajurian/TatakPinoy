@@ -88,6 +88,10 @@ _Avoid_: Fake, counterfeit, rebranding (for honest resale)
 A Buyer's claim, with a note, that a Brand or product commits a Rebrand violation. The Admin dismisses it or acts on it.
 _Avoid_: Complaint, flag, ticket
 
+**Report status**:
+Where a Rebrand report stands: Open, Dismissed or Actioned. It is Open until the Admin decides, and Actioned once the product or the brand was suspended for it.
+_Avoid_: Pending, closed, resolved (as a status)
+
 ## Products and catalog
 
 **Product code**:

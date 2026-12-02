@@ -6,9 +6,9 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
 
 ## 1. Buyers report a suspected rebrand (spec: rebrand-reports, FR-28)
 
-- [ ] 1.1 Write the buyer's report texts as exact-text tests in `Tests/Rules/InputChecksTests` first, and add `Reports.Note` to `Tests/Rules/FieldLimitsTests`. Then add `Rules/InputChecks.Reports.cs` with every text of the `rebrand-reports` spec, and `FieldLimits.ReportNote = 1000`. Verify both test classes pass.
-- [ ] 1.2 Write the `CheckNote` tests in `Tests/Rules/ReportRulesTests` first (design.md §1): null, "" and "   " give "Tell the admin what you noticed."; 1000 characters after trimming pass; 1001 give "Use at most 1000 characters." Then add `Rules/ReportRules.cs` with `CheckNote`. Verify the tests pass.
-- [ ] 1.3 Write the `Send` tests in `Tests/Data/ReportRepositoryTests` first (design.md §2):
+- [x] 1.1 Write the buyer's report texts as exact-text tests in `Tests/Rules/InputChecksTests` first, and add `Reports.Note` to `Tests/Rules/FieldLimitsTests`. Then add `Rules/InputChecks.Reports.cs` with every text of the `rebrand-reports` spec, and `FieldLimits.ReportNote = 1000`. Verify both test classes pass.
+- [x] 1.2 Write the `CheckNote` tests in `Tests/Rules/ReportRulesTests` first (design.md §1): null, "" and "   " give "Tell the admin what you noticed."; 1000 characters after trimming pass; 1001 give "Use at most 1000 characters." Then add `Rules/ReportRules.cs` with `CheckNote`. Verify the tests pass.
+- [x] 1.3 Write the `Send` tests in `Tests/Data/ReportRepositoryTests` first (design.md §2):
   - a product report stores the Buyer, brand, product, trimmed note, Open, no action and `now`; a brand report stores no product;
   - a second report by the same Buyer on the same product, or on the same brand, returns `AlreadyOpen` and adds no row;
   - the same Buyer can report the brand, and another product of it, while the first is Open; another Buyer can report the same product;
@@ -17,8 +17,8 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
   - a product of another brand throws `InvalidOperationException`, and a blank or 1001-character note throws `ArgumentException`.
 
   Then add `Data/ReportRepository.cs` with `Send`. Verify the tests pass.
-- [ ] 1.4 Build `Forms/ReportDialog` and add `btnReport` ("Report…") to `ProductDetailForm`'s footer, left of [Close] (design.md §5). Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `rebrand-reports` scenario a Buyer can reach, with each saved row checked through `sqlcmd`.
-- [ ] 1.5 Update the docs for FR-28:
+- [x] 1.4 Build `Forms/ReportDialog` and add `btnReport` ("Report…") to `ProductDetailForm`'s footer, left of [Close] (design.md §5). Verify with `dotnet build TatakPinoy.slnx`, then by hand at 125% every `rebrand-reports` scenario a Buyer can reach, with each saved row checked through `sqlcmd`.
+- [x] 1.5 Update the docs for FR-28:
   - `GLOSSARY.md` gains Report status (design.md §9);
   - ADR-0006 gets a note for change 8, and its build-order row gains `ReportRules` and `ReportRepository`;
   - ui-guidelines gains `ReportDialog` in Sections 6.3 and 12, and Section 15's ProductDetailForm row says where [Report…] is, which also leaves the list of proposed texts;

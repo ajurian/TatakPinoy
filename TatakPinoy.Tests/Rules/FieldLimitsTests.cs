@@ -26,6 +26,7 @@ public partial class FieldLimitsTests
         { "Orders.ShipAddress", FieldLimits.ShipAddress },
         { "Reviews.Text", FieldLimits.ReviewText },
         { "Reviews.SellerReply", FieldLimits.SellerReply },
+        { "Reports.Note", FieldLimits.ReportNote },
     };
 
     [Theory]

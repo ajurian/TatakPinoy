@@ -5,7 +5,7 @@
 **Entry points:** US03-E1 the Buyer logs in, or comes back to BuyerMainForm from another form.
 **Success end state:** The Buyer has found a product and added it to the cart (US03-X1).
 **Other end states:** No product matches (US03-S2), and the Buyer changes or clears the filters. The Buyer only reads the product page or the brand story and leaves.
-**Out of scope:** Sort (FR-15, Should, change 8). Rebrand reports (FR-28, Should). The cart and Checkout, in [US-04](US-04-check-out.md). The origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
+**Out of scope:** Sort (FR-15, Should, change 8). Rebrand reports (FR-28), in the `rebrand-reports` spec. The cart and Checkout, in [US-04](US-04-check-out.md). The origin card, in [US-06](US-06-check-a-products-origin.md). The review list on the product page is filled by [US-05](US-05-leave-an-honest-review.md).
 **SRS:** FR-08, FR-11, FR-12, FR-13, FR-14, FR-16; Section 5 "Product visibility" and "Reviews"; US-03; Section 8 BuyerMainForm, ProductDetailForm, BrandStoryForm.
 **Assumptions:**
 - Until FR-15 is built, the grid shows the newest products first.

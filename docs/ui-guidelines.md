@@ -260,6 +260,7 @@ Use only 4, 8, 16 and 24 px (`Space1` to `Space4`).
 | MyOrdersForm | 1200 × 680 | Sizable |
 | BrandProfileForm, ProductEditForm | 960 × 680. The content panel has `AutoScroll = true` | Sizable |
 | ReviewForm | 720 × 640 | FixedDialog |
+| ReportDialog | 880 wide, height to fit | FixedDialog |
 | Small dialogs | TaskDialog sizes itself. The origin card and full-size image dialogs are 560 × 480 and 900 × 680 | FixedDialog |
 
 Every secondary form opens with `ShowDialog(owner)` and `StartPosition = CenterParent`. Dialogs set `MinimizeBox = false`, `ShowInTaskbar = false` and `ShowIcon = false`.
@@ -534,6 +535,7 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 | CheckoutForm | [Place Order] | [Back to cart] |
 | MyOrdersForm | — (actions depend on the row) | [Close] |
 | ReviewForm | [Submit] | [Cancel] |
+| ReportDialog | [Send report] | [Cancel] |
 | BrandProfileForm | [Submit for verification] / [Save changes] | [Cancel] |
 | ProductEditForm | [Save product] | [Cancel] |
 | Main forms | — | — |
@@ -584,14 +586,14 @@ Texts marked *proposed* are defaults. The change that builds the screen fixes th
 
 ## 15. Form-by-form notes
 
-These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product], [Report…] and "Mark as Packed".
+These are the extra points per form. Everything above still applies. Button and note texts that neither the SRS nor a flow gives are proposed defaults, and the change that builds the form fixes them in its spec: [Save product] and "Mark as Packed".
 
 | Form | Primary | Notes |
 | --- | --- | --- |
 | LoginForm | [Log in] | Two GroupBoxes, stacked and full width, sharing one label column: "Log in" (email, password, [Log in], [Sign up] link) above "Check a product code" (US06-S2). Side by side doesn't fit 800 px with two 280-px error columns. The empty-code error sits beside `txtCode`. Logging out returns here with the fields cleared |
 | SignUpForm | [Sign up] | Buyer and Seller radio buttons. `rdoSeller` shows the seller note under them. Email checked on Leave |
 | BuyerMainForm | none (filters act live) | Section 9.2. [Clear filters] becomes the primary only in the empty state |
-| ProductDetailForm | [Add to cart] | Image, Product code and [Show origin card] on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] (Should) is a secondary button |
+| ProductDetailForm | [Add to cart] | Image, Product code and [Show origin card] on the left, facts on the right, reviews under them, newest first. "Earlier review" in Small TextMuted. Seller replies are indented 24 under their review, labeled "Reply from <brand name>". [Report…] is a secondary button in the footer, left of [Close]. It opens ReportDialog (FR-28), and "Report sent. The admin will check it." then shows under [Add to cart] |
 | BrandStoryForm | none | Logo 96, name, badge, "Based in <province>, <region name (code)>", story wrapped at 640, card grid |
 | CartForm | [Checkout] | Grid grouped by brand. Unavailable rows have UnavailableRow fill and "Unavailable" in the Quantity cell. "Shipping: calculated at checkout" under the totals |
 | CheckoutForm | [Place Order] | "Deliver to" and "Payment" groups. One bordered block per Order ("Order 1 of 2 — Habi Co."). The Checkout total in Heading, pinned above the footer so it is always in view beside [Place Order]. Amounts show "—" until a province is picked |

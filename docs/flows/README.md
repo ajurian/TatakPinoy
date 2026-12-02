@@ -44,6 +44,7 @@ Each flow lists its own click budget. This is the combined list. Typing, picking
 | Buyer | ProductDetailForm (with the Product code) | Product card | 1 |
 | Buyer | Origin card on the product page | Product card → [Show origin card] | 2 |
 | Buyer | BrandStoryForm | Product card → brand link | 2 |
+| Buyer | Report dialog | Product card → [Report…] | 2 |
 | Buyer | CartForm | [Cart (n)] | 1 |
 | Buyer | CheckoutForm | [Cart (n)] → [Checkout] | 2 |
 | Buyer | Simulated payment dialog | [Cart (n)] → [Checkout] → [Place Order] | 3 |

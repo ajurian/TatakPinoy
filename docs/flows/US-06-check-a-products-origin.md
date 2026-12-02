@@ -5,7 +5,7 @@
 **Entry points:** US06-E1 a Buyer opens a product page (from US03-S3). US06-E3 someone uses "Check a product code" on LoginForm.
 **Success end state:** The person has read the origin card with today's status, on the product page (US06-X1) or in the "Origin card" dialog (US06-X2).
 **Other end states:** The code is unknown (US06-O2), and the person corrects it or gives up.
-**Out of scope:** Reporting a false origin (FR-28).
+**Out of scope:** Reporting a false origin (FR-28), in the `rebrand-reports` spec.
 **Retired steps:** US06-E2 (scans a printed QR) and US06-M1 (phone camera) went with the QR on 2026-12-02 (ADR-0008).
 **SRS:** FR-32, FR-34; Section 5 "Origin card format"; US-06; Section 8 LoginForm (`btnCheckCode.Click`), ProductDetailForm (`lnkShowCard.LinkClicked`).
 **Assumptions:**

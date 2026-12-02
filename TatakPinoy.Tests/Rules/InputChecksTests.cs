@@ -460,4 +460,36 @@ public class InputChecksTests
         Assert.Equal("Passed on to the courier, not part of your earnings.", InputChecks.ShippingHelp);
         Assert.Equal("Couldn't load your sales. Select the Dashboard tab again to retry.", InputChecks.SalesLoadFailed);
     }
+
+    // --- Messages: the rebrand-reports spec's exact text ---
+
+    [Fact]
+    public void Report_dialog_texts_match_the_spec()
+    {
+        Assert.Equal("Report…", InputChecks.ReportButton);
+        Assert.Equal("Report a suspected rebrand", InputChecks.ReportTitle);
+        Assert.Equal("What's false?", InputChecks.ReportClaimGroup);
+        Assert.Equal("The origin tag of Salt & Shell Soap", InputChecks.ReportOriginTag("Salt & Shell Soap"));
+        Assert.Equal("Bakya Lab being Filipino-owned", InputChecks.ReportOwnership("Bakya Lab"));
+        Assert.Equal("Tagged: PH-Made — Laguna", InputChecks.ReportTagged(OriginTag.PhMade, "Laguna"));
+        Assert.Equal("Tagged: Disclosed Import — Made in China",
+            InputChecks.ReportTagged(OriginTag.DisclosedImport, "China"));
+        Assert.Equal("An honestly tagged Disclosed Import is allowed. Report a tag only if it's false.",
+            InputChecks.ReportTagHelp);
+        Assert.Equal("Note", InputChecks.ReportNoteLabel);
+        Assert.Equal("Only the admin sees your report.", InputChecks.ReportPrivate);
+        Assert.Equal("Send report", InputChecks.SendReport);
+    }
+
+    [Fact]
+    public void Report_outcome_texts_match_the_spec()
+    {
+        Assert.Equal("Tell the admin what you noticed.", InputChecks.EnterReportNote);
+        Assert.Equal("Report sent. The admin will check it.", InputChecks.ReportSent);
+        Assert.Equal("You already reported Espadrille Flats. The admin hasn't decided yet.",
+            InputChecks.AlreadyReported("Espadrille Flats"));
+        Assert.Equal("You already reported Habi Co. The admin hasn't decided yet.",
+            InputChecks.AlreadyReported("Habi Co."));
+        Assert.Equal("Couldn't send your report. Try again.", InputChecks.SendReportFailed);
+    }
 }

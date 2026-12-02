@@ -9,8 +9,8 @@ namespace TatakPinoy.Forms;
 /// The product page (US03-S3, FR-16, FR-11): the product's facts, the brand link with the badge, the
 /// Origin and stock lines, and every review newest first with its Seller reply. Under the image, the
 /// Product code and the origin card on request (US06-S1, FR-32). [Add to cart] adds within the stock left (US03-P2,
-/// FR-17) and raises <see cref="CartChanged"/>. Closes with Abort when the product left the catalog, so
-/// BuyerMainForm refreshes.
+/// FR-17) and raises <see cref="CartChanged"/>. [Report…] opens <see cref="ReportDialog"/> (FR-28). Closes with Abort
+/// when the product left the catalog, so BuyerMainForm refreshes.
 /// </summary>
 public partial class ProductDetailForm : Form
 {
@@ -59,6 +59,8 @@ public partial class ProductDetailForm : Form
         lblCardText.Font = Theme.Mono;
         Theme.StylePrimary(btnAddToCart);
         Theme.StyleSecondary(btnClose);
+        btnReport.Text = InputChecks.ReportButton;
+        Theme.StyleSecondary(btnReport);
     }
 
     /// <summary>Raised after an add changed the cart, so BuyerMainForm updates [Cart (n)] while this page stays open.</summary>
@@ -196,6 +198,18 @@ public partial class ProductDetailForm : Form
                 DialogResult = DialogResult.Abort;
                 break;
         }
+    }
+
+    // FR-28: the page stays as it was unless a report was sent, which the status line under [Add to cart] confirms.
+    private void btnReport_Click(object? sender, EventArgs e)
+    {
+        if (_page is null)
+            return;
+        using var dialog = new ReportDialog(_page.Item, _buyer, _config);
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+        Theme.ShowStatus(lblCartStatus, InputChecks.ReportSent, failed: false);
+        pnlContent.ScrollControlIntoView(lblCartStatus);
     }
 
     // US06-P1: a listed product's brand is Approved by definition, so the page's own read has every fact.

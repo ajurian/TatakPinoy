@@ -55,7 +55,10 @@ public static partial class InputChecks
     /// <summary>"Couldn't approve Habi Co. Try again." when the decision couldn't be stored.</summary>
     public static string DecisionFailed(BrandDecision decision, string brandName) =>
         $"Couldn't {(decision == BrandDecision.Approve ? "approve" : "reject")} " +
-        $"{(brandName.EndsWith('.') ? brandName : brandName + ".")} Try again.";
+        $"{EndSentence(brandName)} Try again.";
+
+    // A name that closes a sentence; "Habi Co." already brings the period.
+    private static string EndSentence(string name) => name.EndsWith('.') ? name : name + ".";
 
     /// <summary>"Use at most N characters."</summary>
     public static string TooLong(int maxLength) => $"Use at most {maxLength} characters.";
