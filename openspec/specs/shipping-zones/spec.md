@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Works out the Shipping zone and the Shipping fee for one order from the Brand region and the delivery province (SRS Section 5, Shipping zones). The seed uses it now, and checkout uses it once FR-36 is built.
+Works out the Shipping zone and the Shipping fee for one order from the Brand region and the delivery province (SRS Section 5, Shipping zones). The seed and Checkout both use it.
 
 ## Requirements
 

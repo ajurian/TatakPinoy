@@ -71,14 +71,14 @@ Forms follow `docs/ui-guidelines.md`. Their text comes from the specs. Messages 
 
 ## 4. Zone shipping at Checkout (specs: checkout, shipping-zones, FR-36)
 
-- [ ] 4.1 Give `CheckoutQuoteTests.Line` a region parameter and write the zone tests first (design.md §8):
+- [x] 4.1 Give `CheckoutQuoteTests.Line` a region parameter and write the zone tests first (design.md §8):
   - a ₱1,200.00 CAR order and a ₱1,430.00 XI order to Benguet give ₱60.00 and ₱130.00, totals ₱1,260.00 and ₱1,560.00, and a Checkout total of ₱2,820.00; to Davao del Sur ₱130.00 and ₱60.00; to Metro Manila ₱90.00 and ₱130.00 and ₱2,850.00;
   - a CAR order to Laguna gives ₱90.00; three lines of one brand pay once.
 
   These replace the flat-shipping test. Then switch `CheckoutQuote.Quote` to `FeeFor` and delete `FlatFee`, its test and the comments that wait for change 8. Verify `CheckoutQuoteTests` and `ShippingZoneCalculatorTests` pass.
-- [ ] 4.2 Add to `Tests/Data/CheckoutServiceTests`: a Benguet and a Davao del Sur brand delivered to Benguet store ₱60 and ₱130, `Placed` returns those totals, and changing the brand's province afterwards leaves the stored fee. Verify the tests pass with no change to `CheckoutService`.
-- [ ] 4.3 Verify by hand at 125% that CheckoutForm updates each Order and the Checkout total on every province change, blanks them on "Pick a province", and that the payment dialog, "Orders placed", My Orders and the Seller's Orders tab show the same fees.
-- [ ] 4.4 Update the docs for FR-36: ADR-0006's `ShippingZoneCalculator` and `CheckoutQuote` sections and its note lose `FlatFee`; US-04's assumption, US04-P2, its build note and the two zone scenarios say what is built; the Purpose of `openspec/specs/shipping-zones/spec.md` says that the seed and Checkout both use it. Verify with `git diff docs/ openspec/specs/` and that `grep -rn FlatFee TatakPinoy TatakPinoy.Tests --include=*.cs` finds nothing.
+- [x] 4.2 Add to `Tests/Data/CheckoutServiceTests`: a Benguet and a Davao del Sur brand delivered to Benguet store ₱60 and ₱130, `Placed` returns those totals, and changing the brand's province afterwards leaves the stored fee. Verify the tests pass with no change to `CheckoutService`.
+- [x] 4.3 Verify by hand at 125% that CheckoutForm updates each Order and the Checkout total on every province change, blanks them on "Pick a province", and that the payment dialog, "Orders placed", My Orders and the Seller's Orders tab show the same fees.
+- [x] 4.4 Update the docs for FR-36: ADR-0006's `ShippingZoneCalculator` and `CheckoutQuote` sections and its note lose `FlatFee`; US-04's assumption, US04-P2, its build note and the two zone scenarios say what is built; the Purpose of `openspec/specs/shipping-zones/spec.md` says that the seed and Checkout both use it. Verify with `git diff docs/ openspec/specs/` and that `grep -rn FlatFee TatakPinoy TatakPinoy.Tests --include=*.cs` finds nothing.
 
 ## 5. Manual checklist (US-04 criterion 5, FR-28, FR-29, FR-15, FR-36)
 

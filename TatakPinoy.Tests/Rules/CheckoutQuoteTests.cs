@@ -2,16 +2,16 @@ using TatakPinoy.Rules;
 
 namespace TatakPinoy.Tests.Rules;
 
-/// <summary>The Checkout preview and the stored numbers (checkout spec, design §1): one Order per Brand, flat shipping.</summary>
+/// <summary>The Checkout preview and the stored numbers (checkout spec, design §1): one Order per Brand, zone shipping.</summary>
 public class CheckoutQuoteTests
 {
     private static int _nextId;
 
     private static CartLine Line(string name, int brandId, string brand, decimal price, int quantity = 1,
-                                 int stock = 10, bool listed = true)
+                                 int stock = 10, bool listed = true, string region = "CAR")
     {
         var id = Interlocked.Increment(ref _nextId);
-        return new CartLine(id, 100 + id, name, brandId, brand, "CAR", price, quantity, stock, listed);
+        return new CartLine(id, 100 + id, name, brandId, brand, region, price, quantity, stock, listed);
     }
 
     private static readonly CartLine Throw = Line("Inabel Throw", 1, "Habi Co.", 1200m);
@@ -49,17 +49,39 @@ public class CheckoutQuoteTests
         Assert.False(quote.CanPlace);
     }
 
-    // --- With a province: flat shipping until change 8 ---
+    // --- With a province: the Shipping zone of each Order (FR-36) ---
+
+    // US-04 criterion 5: a Benguet brand (CAR, Luzon) and a Davao del Sur brand (XI, Mindanao).
+    [Theory]
+    [InlineData("Benguet", 60, 130, 1260, 1560, 2820)]
+    [InlineData("Davao del Sur", 130, 60, 1330, 1490, 2820)]
+    [InlineData("Metro Manila", 90, 130, 1290, 1560, 2850)]
+    public void Each_order_pays_the_fee_of_its_own_zone_and_the_total_adds_up(
+        string province, int habiFee, int kalinawFee, int habiTotal, int kalinawTotal, int checkoutTotal)
+    {
+        var serum = Line("Calendula Serum", 3, "Kalinaw Botanicals", 1430m, region: "XI");
+
+        var quote = CheckoutQuote.For([Throw, serum], province);
+
+        Assert.Equal([habiFee, kalinawFee], quote.Orders.Select(o => o.Money!.ShippingFee));
+        Assert.Equal([habiTotal, kalinawTotal], quote.Orders.Select(o => o.Money!.OrderTotal));
+        Assert.Equal(checkoutTotal, quote.CheckoutTotal);
+        Assert.True(quote.CanPlace);
+    }
 
     [Fact]
-    public void With_a_province_each_order_pays_flat_shipping_and_the_total_adds_up()
-    {
-        var quote = CheckoutQuote.For([Throw, Bowl], "Benguet");
+    public void Another_region_of_the_same_island_group_pays_90() =>
+        Assert.Equal(90.00m, Assert.Single(CheckoutQuote.For([Throw], "Laguna").Orders).Money!.ShippingFee);
 
-        Assert.All(quote.Orders, o => Assert.Equal(60.00m, o.Money!.ShippingFee));
-        Assert.Equal([1260.00m, 1490.00m], quote.Orders.Select(o => o.Money!.OrderTotal));
-        Assert.Equal(2750.00m, quote.CheckoutTotal);
-        Assert.True(quote.CanPlace);
+    [Fact]
+    public void Several_items_of_one_brand_pay_shipping_once()
+    {
+        CartLine Item(string name, decimal price) => Line(name, 3, "Kalinaw Botanicals", price, region: "XI");
+
+        var quote = CheckoutQuote.For([Item("Serum", 100m), Item("Soap", 200m), Item("Balm", 300m)], "Benguet");
+
+        var money = Assert.Single(quote.Orders).Money!;
+        Assert.Equal((600m, 130m, 730m), (money.ItemSubtotal, money.ShippingFee, money.OrderTotal));
     }
 
     [Fact]
@@ -72,7 +94,7 @@ public class CheckoutQuoteTests
         Assert.Equal(599.50m, money.ItemSubtotal);
         Assert.Equal(29.98m, money.PlatformFee);
         Assert.Equal(659.50m, money.OrderTotal);
-        Assert.Equal(FeeCalculator.ForOrder([(250m, 2), (99.50m, 1)], ShippingZoneCalculator.FlatFee), money);
+        Assert.Equal(FeeCalculator.ForOrder([(250m, 2), (99.50m, 1)], 60m), money);
     }
 
     // --- Unavailable ---

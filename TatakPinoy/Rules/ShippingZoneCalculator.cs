@@ -2,13 +2,10 @@ namespace TatakPinoy.Rules;
 
 /// <summary>
 /// The Shipping zone and Shipping fee for one order (SRS Section 5, Shipping zones; FR-36).
-/// The placeholder rates live here and nowhere else. Until FR-36 ships, checkout charges
-/// <see cref="FlatFee"/>; the seed uses <see cref="FeeFor"/> (ADR-0006).
+/// The placeholder rates live here and nowhere else. Checkout and the seed both use <see cref="FeeFor"/> (ADR-0006).
 /// </summary>
 public static class ShippingZoneCalculator
 {
-    public const decimal FlatFee = 60m;
-
     private const decimal SameRegionFee = 60m;
     private const decimal SameIslandGroupFee = 90m;
     private const decimal DifferentIslandGroupFee = 130m;

@@ -7,7 +7,7 @@ One wireflow per SRS Section 7 user story. Each file has a Mermaid diagram and a
 | US-01 Verify my brand | [US-01-verify-my-brand.md](US-01-verify-my-brand.md) | Seller | 2 `add-accounts-and-verification` (the Products tab note lands in 3) |
 | US-02 Approve a brand | [US-02-approve-a-brand.md](US-02-approve-a-brand.md) | Admin | 2 `add-accounts-and-verification` |
 | US-03 Find genuine local products | [US-03-find-genuine-local-products.md](US-03-find-genuine-local-products.md) | Buyer | 3 `add-products-and-catalog`; Add to cart in 4 |
-| US-04 Check out | [US-04-check-out.md](US-04-check-out.md) | Buyer | 4 `add-qr-and-cart` (cart), 5 `add-checkout-and-orders`; zone fees in 8 |
+| US-04 Check out | [US-04-check-out.md](US-04-check-out.md) | Buyer | 4 `add-qr-and-cart` (cart), 5 `add-checkout-and-orders`, 8 `add-marketplace-extras` (zone fees) |
 | US-05 Leave an honest review | [US-05-leave-an-honest-review.md](US-05-leave-an-honest-review.md) | Buyer, Seller | 5 (Confirm received), 6 `add-reviews` |
 | US-06 Check a product's origin | [US-06-check-a-products-origin.md](US-06-check-a-products-origin.md) | Anyone | 4 `add-qr-and-cart`; the QR was removed in 10 `remove-qr` |
 

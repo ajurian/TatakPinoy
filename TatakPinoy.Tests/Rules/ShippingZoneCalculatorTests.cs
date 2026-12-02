@@ -31,9 +31,6 @@ public class ShippingZoneCalculatorTests
     }
 
     [Fact]
-    public void Flat_fee_is_60() => Assert.Equal(60m, ShippingZoneCalculator.FlatFee);
-
-    [Fact]
     public void Unknown_province_is_refused() =>
         Assert.Throws<ArgumentException>(() => ShippingZoneCalculator.FeeFor("CAR", "Atlantis"));
 
