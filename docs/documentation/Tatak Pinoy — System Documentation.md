@@ -324,18 +324,6 @@ The **Forms** stay thin: they read the user's input, call a rule or the data lay
 
 The app uses one Microsoft SQL Server database, `TatakPinoy`, with nine tables. IDs are `INT IDENTITY`, money is `DECIMAL(10,2)` and dates are `DATETIME2`. Categories, regions, the province-to-region list, origin tags and filler phrases are fixed lists in code, not tables. Every column with a fixed set of values has a CHECK constraint.
 
-| Table | Holds | Notable constraints |
-| --- | --- | --- |
-| Users | Every account: name, email, password hash and salt, phone, role | Email unique; Role is Buyer, Seller or Admin |
-| Brands | A seller's brand: profile, proof and owner-ID image paths, status and reason | One brand per seller; Status is Pending, Approved, Rejected or Suspended; Region filled in from the province |
-| Products | A brand's products with origin tag, "Made in" place, stock and visibility flags | ProductCode computed as "TP-" + the ID padded to 6 digits; Price > 0; Stock ≥ 0 |
-| CartItems | Each buyer's cart lines | One line per product per buyer; Quantity ≥ 1 |
-| Orders | One order per brand per checkout, with address, province, payment and money | PaymentMethod COD/GCash/Card; PaymentStatus Unpaid/Paid; six order statuses |
-| OrderItems | The products in each order, with the price at checkout | Quantity ≥ 1 |
-| OrderStatusHistory | Every status change with its date and time | Same six statuses |
-| Reviews | Product and Delivery ratings, text and the seller's reply | One review per order item; ratings 1–5 |
-| Reports | Rebrand reports and the Admin's action | Status Open/Dismissed/Actioned |
-
 Figure 1 shows every table's columns and keys and how the tables relate, in crow's-foot notation: a double bar means exactly one, a bar and a circle mean zero or one, a crow's foot and a circle mean zero or many, and a crow's foot and a bar mean one or many.
 
 ![Figure 1. Entity-relationship diagram of the TatakPinoy database (PK primary key, FK foreign key, UK unique)](images/00-erd.png)
