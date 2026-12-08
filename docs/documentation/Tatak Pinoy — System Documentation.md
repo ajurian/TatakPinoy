@@ -209,7 +209,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 **Constraints and assumptions.**
 
 - Runs on Windows against a Microsoft SQL Server database managed in SSMS, as the course requires; no internet services.
-- Developed and demonstrated on the same laptop.
+- Developed on a desktop PC and demonstrated on a separate laptop, which runs its own SQL Server and builds the database from the same script.
 - Payments are simulated (COD, GCash, Card); no real money moves.
 - Seller ID checks use sample images; no real government IDs are collected.
 
