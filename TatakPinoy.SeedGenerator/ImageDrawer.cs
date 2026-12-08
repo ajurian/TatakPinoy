@@ -10,7 +10,7 @@ namespace TatakPinoy.SeedGenerator;
 
 /// <summary>
 /// Draws the placeholder seed images (NFR-11, design.md §5): product pictures, brand logos,
-/// mock proof documents and owner-ID specimens marked "SAMPLE — NOT A REAL ID". Colors come from a
+/// mock BIR COR proof documents and owner-ID specimens marked "SAMPLE — NOT A REAL ID". Colors come from a
 /// stable hash of the name, so a rerun gives the same files. The documents are generic demo
 /// layouts and copy no real agency's design.
 /// </summary>
@@ -160,15 +160,14 @@ public static class ImageDrawer
         using var ink = new SolidBrush(Color.FromArgb(0x33, 0x2B, 0x25));
         using var muted = new SolidBrush(Color.FromArgb(0x6B, 0x60, 0x57));
 
-        DrawCentered(g, "BUSINESS NAME REGISTRATION", title, ink, new RectangleF(40, 50, 720, 44));
-        DrawCentered(g, "Sample ownership proof for the Tatak Pinoy demo", label, muted, new RectangleF(40, 96, 720, 28));
+        DrawCentered(g, "CERTIFICATE OF REGISTRATION", title, ink, new RectangleF(40, 50, 720, 44));
+        DrawCentered(g, "Sample BIR COR for the Tatak Pinoy demo", label, muted, new RectangleF(40, 96, 720, 28));
 
-        var y = 160f;
+        var y = 170f;
         foreach (var (caption, text) in new[]
                  {
-                     ("Business name", brand.BrandName), ("Owner", brand.OwnerName),
-                     ("Province", brand.Province), ("DTI business name no.", brand.DtiBnNo),
-                     ("BIR COR no.", brand.BirCorNo),
+                     ("BIR COR no.", brand.BirCorNo), ("Taxpayer name", brand.OwnerName),
+                     ("Trade name", brand.BrandName), ("Registered address", brand.Province),
                  })
         {
             g.DrawString(caption, label, muted, 80, y);
