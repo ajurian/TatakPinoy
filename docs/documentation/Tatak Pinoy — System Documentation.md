@@ -51,15 +51,16 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 
 | Term | Meaning |
 | --- | --- |
-| ADET | Application Development and Emerging Technologies |
 | BIR COR | Bureau of Internal Revenue Certificate of Registration, a business's tax registration |
 | CAR | Cordillera Administrative Region |
 | COD | Cash on delivery |
 | CRUD | Create, read, update and delete |
 | DTI | Department of Trade and Industry, which registers business names |
+| ERD | Entity-relationship diagram, a picture of the database tables and how they relate |
 | FR / NFR | Functional requirement / non-functional requirement |
 | MoSCoW | A way to rank requirements: Must have, Should have, Could have, Won't have |
 | ORM | Object-relational mapper, a library that writes SQL for the program |
+| PK / FK / UK | Primary key / foreign key / unique key |
 | RA | Republic Act, a Philippine law |
 | SSMS | SQL Server Management Studio |
 | US | User story |
@@ -188,7 +189,7 @@ The Admin can also *suspend* an Approved brand from a rebrand report, with a rea
 
 **Review quality check.** The checks run in this order, and the hint of the first one that fails is shown: (1) both ratings are chosen; (2) the text is at least 40 characters after trimming spaces; (3) no letter repeats 5 or more times in a row, ignoring capitals ("gandaaaaa"); (4) at least 20 letters or digits remain after removing 21 filler phrases such as "mabilis dumating" and "salamat po". Submit is enabled only when all four pass. The check is a nudge against padded reviews, not a full detector.
 
-**Origin card.** The card is six lines of plain text: a heading, the product code (such as TP-000001), the brand and its verification status, the origin tag and place, the brand's region, and the date of the status, which is always today (Figure 12).
+**Origin card.** The card is six lines of plain text: a heading, the product code (such as TP-000001), the brand and its verification status, the origin tag and place, the brand's region, and the date of the status, which is always today (Figure 13).
 
 ### 2.5 User Stories and Acceptance Criteria
 
@@ -335,18 +336,9 @@ The app uses one Microsoft SQL Server database, `TatakPinoy`, with nine tables. 
 | Reviews | Product and Delivery ratings, text and the seller's reply | One review per order item; ratings 1–5 |
 | Reports | Rebrand reports and the Admin's action | Status Open/Dismissed/Actioned |
 
-```
-Users ──1:1── Brands ──1:n── Products
-  │             │               │
-  │ 1:n         │ 1:n           ├── CartItems (n:1 Users)
-  │             │               │
-  └── Orders ───┘               └── OrderItems ── Reviews (1:0..1)
-        │
-        ├── OrderItems (1:n)
-        └── OrderStatusHistory (1:n)
+Figure 1 shows every table's columns and keys and how the tables relate, in crow's-foot notation: a double bar means exactly one, a bar and a circle mean zero or one, a crow's foot and a circle mean zero or many, and a crow's foot and a bar mean one or many.
 
-Reports → Users (reporter), Brands, Products (optional)
-```
+![Figure 1. Entity-relationship diagram of the TatakPinoy database (PK primary key, FK foreign key, UK unique)](images/00-erd.png)
 
 One script, `database/create-and-seed.sql`, builds the whole database: the tables and the demo data. A small C# seed generator writes that script from CSV files, checks every value against the app's own rules, and draws the placeholder product images, logos and "SAMPLE — NOT A REAL ID" owner-ID images.
 
@@ -403,9 +395,9 @@ The project file sets high-DPI support (`PerMonitorV2`) and the default font (Se
 
 ### 6.2 Designing the Forms
 
-All forms share one `Theme` class that holds the colors (a deep blue, #0038A8, as the main color), the fonts (Segoe UI) and the spacing, so every screen looks alike (NFR-08). Each main form has the same blue header with the app name, the user's name and [Log out]. Input forms put labels on the left and inputs on the right, and show each error in red directly beside its field (NFR-06). Lists use a grid on the left with the selected item's details on the right (Figure 1).
+All forms share one `Theme` class that holds the colors (a deep blue, #0038A8, as the main color), the fonts (Segoe UI) and the spacing, so every screen looks alike (NFR-08). Each main form has the same blue header with the app name, the user's name and [Log out]. Input forms put labels on the left and inputs on the right, and show each error in red directly beside its field (NFR-06). Lists use a grid on the left with the selected item's details on the right (Figure 2).
 
-![Figure 1. A seller's Orders tab: the shared header, tabs, the order list and the selected order's details](images/14-seller-orders.png)
+![Figure 2. A seller's Orders tab: the shared header, tabs, the order list and the selected order's details](images/14-seller-orders.png)
 
 ### 6.3 Connecting to the Database
 
@@ -609,55 +601,55 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 | Seller with a Suspended brand (Lakbay Shades) | noel.sarmiento@tatakpinoy.test |
 | Buyer | ana.reyes@tatakpinoy.test |
 
-![Figure 2. The login form, with the "Check a product code" box below](images/01-login.png)
+![Figure 3. The login form, with the "Check a product code" box below](images/01-login.png)
 
 ### 8.3 Using the Main Features
 
-**Getting a brand verified (Seller).** On the **Brand** tab, click the button to submit your brand and fill in the profile: brand name, owner name, province, DTI and BIR COR numbers, a proof image and a sample owner-ID image. The brand becomes Pending. Until the Admin approves it, **Add Product** on the Products tab is disabled with "Waiting for verification" (Figure 3). If the brand is rejected, the Brand tab shows the reason and lets you edit and resubmit.
+**Getting a brand verified (Seller).** On the **Brand** tab, click the button to submit your brand and fill in the profile: brand name, owner name, province, DTI and BIR COR numbers, a proof image and a sample owner-ID image. The brand becomes Pending. Until the Admin approves it, **Add Product** on the Products tab is disabled with "Waiting for verification" (Figure 4). If the brand is rejected, the Brand tab shows the reason and lets you edit and resubmit.
 
-![Figure 3. A Pending seller's Products tab](images/03-seller-pending.png)
+![Figure 4. A Pending seller's Products tab](images/03-seller-pending.png)
 
-**Approving a brand (Admin).** The **Pending brands** tab lists Pending brands, oldest first. Select one to see its details and its proof and owner-ID images side by side. Click **Approve**, or type a reason and click **Reject** (Figure 4).
+**Approving a brand (Admin).** The **Pending brands** tab lists Pending brands, oldest first. Select one to see its details and its proof and owner-ID images side by side. Click **Approve**, or type a reason and click **Reject** (Figure 5).
 
-![Figure 4. The Admin's Pending brands tab](images/04-admin-pending.png)
+![Figure 5. The Admin's Pending brands tab](images/04-admin-pending.png)
 
-**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 5). **Sort by** orders them by newest, price or rating. **Clear filters** shows everything again and keeps the sort. Click a product card to open its page, which shows its details, origin, stock, reviews and product code (Figure 6). Click the brand's name to read its story.
+**Finding products (Buyer).** The catalog opens after logging in. Type in the search box or use the filters on the left; the products update as you type or click (Figure 6). **Sort by** orders them by newest, price or rating. **Clear filters** shows everything again and keeps the sort. Click a product card to open its page, which shows its details, origin, stock, reviews and product code (Figure 7). Click the brand's name to read its story.
 
-![Figure 5. The catalog filtered to PH-Made products from CAR brands](images/06-catalog-filtered.png)
+![Figure 6. The catalog filtered to PH-Made products from CAR brands](images/06-catalog-filtered.png)
 
-![Figure 6. A product page with its origin card shown](images/07-product-detail.png)
+![Figure 7. A product page with its origin card shown](images/07-product-detail.png)
 
-**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 7), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 8). Shipping depends on how far the brand's region is from the province. Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
+**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 8), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 9). Shipping depends on how far the brand's region is from the province. Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
 
-![Figure 7. A cart holding products from two brands](images/08-cart.png)
+![Figure 8. A cart holding products from two brands](images/08-cart.png)
 
-![Figure 8. Checkout: one order per brand, each with its own shipping and total](images/09-checkout.png)
+![Figure 9. Checkout: one order per brand, each with its own shipping and total](images/09-checkout.png)
 
-**Tracking orders and reviewing (Buyer).** Click **My Orders** in the header. Select an order to see its items, money and status history (Figure 9). **Cancel order** works while the order is Placed; **Confirm received** works once it is Delivered and completes it. For a Completed order, click **Review** beside an item, choose both ratings and describe the product. **Submit** stays disabled until the review passes the quality check, and the hint in red says what is missing (Figure 10).
+**Tracking orders and reviewing (Buyer).** Click **My Orders** in the header. Select an order to see its items, money and status history (Figure 10). **Cancel order** works while the order is Placed; **Confirm received** works once it is Delivered and completes it. For a Completed order, click **Review** beside an item, choose both ratings and describe the product. **Submit** stays disabled until the review passes the quality check, and the hint in red says what is missing (Figure 11).
 
-![Figure 9. My Orders with a Completed order selected](images/10-my-orders.png)
+![Figure 10. My Orders with a Completed order selected](images/10-my-orders.png)
 
-![Figure 10. The review form refusing a review that only praises the delivery](images/11-review-filler.png)
+![Figure 11. The review form refusing a review that only praises the delivery](images/11-review-filler.png)
 
-**Handling orders and reviews (Seller).** On the **Orders** tab, select an order and click the next-status button, such as **Mark as Packed** (Figure 1). On the **Reviews** tab, select a review and click **Reply** to post one public reply (Figure 11). Neither the seller nor anyone else can edit or delete a review.
+**Handling orders and reviews (Seller).** On the **Orders** tab, select an order and click the next-status button, such as **Mark as Packed** (Figure 2). On the **Reviews** tab, select a review and click **Reply** to post one public reply (Figure 12). Neither the seller nor anyone else can edit or delete a review.
 
-![Figure 11. The seller's Reviews tab](images/13-seller-reviews.png)
+![Figure 12. The seller's Reviews tab](images/13-seller-reviews.png)
 
-**Checking a product's origin (anyone).** On a product page, click **Show origin card** under the product code (Figure 6). Or, on the login form, type the code shown on the product page (for example TP-000001) and click **Check**, with no login needed. The card shows today's status of the brand (Figure 12).
+**Checking a product's origin (anyone).** On a product page, click **Show origin card** under the product code (Figure 7). Or, on the login form, type the code shown on the product page (for example TP-000001) and click **Check**, with no login needed. The card shows today's status of the brand (Figure 13).
 
-![Figure 12. The origin card shown by "Check a product code"](images/02-origin-card.png)
+![Figure 13. The origin card shown by "Check a product code"](images/02-origin-card.png)
 
-**Reporting a suspected rebrand (Buyer).** On a product page, click **Report…**. Choose whether the origin tag or the brand's Filipino ownership is false, write what you noticed and click **Send report** (Figure 13). Only the Admin sees it.
+**Reporting a suspected rebrand (Buyer).** On a product page, click **Report…**. Choose whether the origin tag or the brand's Filipino ownership is false, write what you noticed and click **Send report** (Figure 14). Only the Admin sees it.
 
-![Figure 13. Reporting a suspected rebrand](images/15-report-dialog.png)
+![Figure 14. Reporting a suspected rebrand](images/15-report-dialog.png)
 
-**Resolving reports (Admin).** The **Reports** tab lists Open reports first. Select one, choose **Dismiss**, **Suspend the product** or **Suspend the brand**, and click **Resolve report** (Figure 14). Suspending a brand needs a reason, and every suspension asks for confirmation. To bring a brand back, select a resolved report of that Suspended brand, type a reason and click **Reinstate**.
+**Resolving reports (Admin).** The **Reports** tab lists Open reports first. Select one, choose **Dismiss**, **Suspend the product** or **Suspend the brand**, and click **Resolve report** (Figure 15). Suspending a brand needs a reason, and every suspension asks for confirmation. To bring a brand back, select a resolved report of that Suspended brand, type a reason and click **Reinstate**.
 
-![Figure 14. The Admin's Reports tab with an Open report selected](images/16-admin-reports.png)
+![Figure 15. The Admin's Reports tab with an Open report selected](images/16-admin-reports.png)
 
-**Checking sales and margins (Seller).** The **Dashboard** tab shows the brand's orders by status, total sales, platform fee and net earnings. Beside them, the margin calculator updates as you type a price and its costs (Figure 15).
+**Checking sales and margins (Seller).** The **Dashboard** tab shows the brand's orders by status, total sales, platform fee and net earnings. Beside them, the margin calculator updates as you type a price and its costs (Figure 16).
 
-![Figure 15. The seller's Dashboard tab](images/17-seller-dashboard.png)
+![Figure 16. The seller's Dashboard tab](images/17-seller-dashboard.png)
 
 ### 8.4 Exiting the Application
 
