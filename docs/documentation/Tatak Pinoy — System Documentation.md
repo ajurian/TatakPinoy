@@ -8,11 +8,10 @@ PDF: rendered with the md2html script (Times New Roman 12 pt, 1.5 spacing, US Le
 
 A Verified Filipino-Brand Marketplace
 
-Adolf James Urian
-
-Event-Driven Programming · Application Development and Emerging Technologies (ADET)
-
-December 2026
+Adolf James Urian  
+Homer Dominique Bitmal  
+Isiah David Soriano  
+Karl Vincent Gapaz
 
 ---
 
