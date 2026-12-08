@@ -208,7 +208,6 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 **Constraints and assumptions.**
 
-- One developer, who also handles the data, testing, design and documentation.
 - Runs on Windows against a Microsoft SQL Server database managed in SSMS, as the course requires; no internet services.
 - Developed and demonstrated on the same laptop.
 - Payments are simulated (COD, GCash, Card); no real money moves.
