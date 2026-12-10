@@ -688,7 +688,7 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 - A suspended product cannot be reinstated in the app; only a suspended brand can.
 - Brands and products can be suspended only from a rebrand report.
 - The buyer's mobile number is collected at sign-up but never used; no screen shows it, so nobody can call the buyer when an order is delivered.
-- There is no "Forgot password" and no way to change a password. A user who forgets theirs cannot get back in, and nobody, the Admin included, can reset it from inside the app. A self-service reset needs an emailed link or an SMS code, and the app uses no internet services. Every demo account shares one password, listed in the README.
+- There is no "Forgot password" and no way to change a password. A user who forgets theirs cannot get back in, and nobody, the Admin included, can reset it from inside the app. A self-service reset needs an emailed link or an SMS code, and the app uses no internet services.
 
 ### 9.2 Possible Improvements
 
