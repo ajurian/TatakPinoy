@@ -26,7 +26,7 @@
 
 ## 6. Manual check
 
-- [ ] 6.1 Walk US-04 in the running app against the seeded database, at 100% and at 125% display scaling: criterion 4 (no province: captions read "Shipping", amounts "—", [Place Order] disabled), criterion 5 (a Habi Co. (Benguet) and a Kalinaw Botanicals (Davao del Sur) item to Benguet: "Shipping (Same region) ₱60.00" and "Shipping (Different island group) ₱130.00"), the switch to Davao del Sur and to Metro Manila, Laguna for Same island group, and "Pick a province" again. Verify "Shipping (Different island group)" fits its block without wrapping or clipping at both scalings, and that a placed Order still stores and shows only its Shipping fee in My Orders.
+- [x] 6.1 Walk US-04 in the running app against the seeded database, at 100% and at 125% display scaling: criterion 4 (no province: captions read "Shipping", amounts "—", [Place Order] disabled), criterion 5 (a Habi Co. (Benguet) and a Kalinaw Botanicals (Davao del Sur) item to Benguet: "Shipping (Same region) ₱60.00" and "Shipping (Different island group) ₱130.00"), the switch to Davao del Sur and to Metro Manila, Laguna for Same island group, and "Pick a province" again. Verify "Shipping (Different island group)" fits its block without wrapping or clipping at both scalings, and that a placed Order still stores and shows only its Shipping fee in My Orders.
 
 ## Workflow follow-up
 
