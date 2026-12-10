@@ -17,7 +17,7 @@
 
 ## 4. The caption text (`InputChecks`)
 
-- [ ] 4.1 Test first in `Rules/InputChecksTests`: `ZoneName` gives "Same region", "Same island group" and "Different island group"; `ShippingCaption(null)` gives "Shipping", and `ShippingCaption(zone)` gives "Shipping (Same region)", "Shipping (Same island group)" and "Shipping (Different island group)". Watch them fail, then add both methods to `Rules/InputChecks.Checkout.cs` (design Decision 3). Verify `dotnet test TatakPinoy.slnx` passes.
+- [x] 4.1 Test first in `Rules/InputChecksTests`: `ZoneName` gives "Same region", "Same island group" and "Different island group"; `ShippingCaption(null)` gives "Shipping", and `ShippingCaption(zone)` gives "Shipping (Same region)", "Shipping (Same island group)" and "Shipping (Different island group)". Watch them fail, then add both methods to `Rules/InputChecks.Checkout.cs` (design Decision 3). Verify `dotnet test TatakPinoy.slnx` passes.
 
 ## 5. CheckoutForm shows the zone
 
