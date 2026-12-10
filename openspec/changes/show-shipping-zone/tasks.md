@@ -21,8 +21,8 @@
 
 ## 5. CheckoutForm shows the zone
 
-- [ ] 5.1 Wire `Forms/CheckoutForm.cs` (design Decision 4): `AddMoneyRow` returns its caption label too, `_moneyLabels` keeps `(ShippingCaption, Shipping, OrderTotal)`, and `Requote()` sets each caption to `InputChecks.ShippingCaption(order.Zone)` with the fee. The form calls no `ShippingZoneCalculator` method. Verify `dotnet build TatakPinoy.slnx` has 0 warnings and `dotnet test TatakPinoy.slnx` passes.
-- [ ] 5.2 Update `docs/flows/US-04-check-out.md`: US04-S5's sketch keeps "Shipping —"; US04-P2's "Does" names the zone worked out with the fee; US04-S6's sketch shows "Shipping (Same region) ₱60.00"; the two zone-shipping test scenarios name each Order's zone as in the checkout delta spec. Verify every zone and amount in the flow matches the spec's scenarios.
+- [x] 5.1 Wire `Forms/CheckoutForm.cs` (design Decision 4): `AddMoneyRow` returns its caption label too, `_moneyLabels` keeps `(ShippingCaption, Shipping, OrderTotal)`, and `Requote()` sets each caption to `InputChecks.ShippingCaption(order.Zone)` with the fee. The form calls no `ShippingZoneCalculator` method. Verify `dotnet build TatakPinoy.slnx` has 0 warnings and `dotnet test TatakPinoy.slnx` passes.
+- [x] 5.2 Update `docs/flows/US-04-check-out.md`: US04-S5's sketch keeps "Shipping —"; US04-P2's "Does" names the zone worked out with the fee; US04-S6's sketch shows "Shipping (Same region) ₱60.00"; the two zone-shipping test scenarios name each Order's zone as in the checkout delta spec. Verify every zone and amount in the flow matches the spec's scenarios.
 
 ## 6. Manual check
 

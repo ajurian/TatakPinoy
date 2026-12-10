@@ -17,7 +17,7 @@ public partial class CheckoutForm : Form
     private readonly User _buyer;
     private readonly CheckoutService _checkout;
     private readonly IReadOnlyList<CartLine> _lines;
-    private readonly List<(Label Shipping, Label OrderTotal)> _moneyLabels = [];
+    private readonly List<(Label ShippingCaption, Label Shipping, Label OrderTotal)> _moneyLabels = [];
     private CheckoutQuote _quote;
 
     /// <param name="lines">The cart lines from CartForm's fresh reload (US04-S5 Data: the same load as US04-D1).</param>
@@ -99,17 +99,17 @@ public partial class CheckoutForm : Form
             }
 
             AddMoneyRow(block, row++, "Item subtotal", Theme.Money(order.ItemSubtotal), top: Px(Theme.Space2));
-            var shipping = AddMoneyRow(block, row++, "Shipping", "—");
+            var shipping = AddMoneyRow(block, row++, InputChecks.ShippingCaption(null), "—");
             var total = AddMoneyRow(block, row, "Order total", "—", bold: true);
-            _moneyLabels.Add((shipping, total));
+            _moneyLabels.Add((shipping.Caption, shipping.Amount, total.Amount));
 
             layoutOrders.Controls.Add(block, 0, i);
         }
         layoutOrders.ResumeLayout();
     }
 
-    private Label AddMoneyRow(TableLayoutPanel block, int row, string caption, string amount, int top = 0,
-                              bool bold = false)
+    private (Label Caption, Label Amount) AddMoneyRow(TableLayoutPanel block, int row, string caption, string amount,
+                                                      int top = 0, bool bold = false)
     {
         var name = Cell(caption);
         var value = Cell(amount, right: true);
@@ -119,7 +119,7 @@ public partial class CheckoutForm : Form
         block.Controls.Add(name, 0, row);
         block.SetColumnSpan(name, 2);
         block.Controls.Add(value, 2, row);
-        return value;
+        return (name, value);
     }
 
     private Label Cell(string text, bool right = false) => new()
@@ -133,13 +133,16 @@ public partial class CheckoutForm : Form
 
     private int Px(int logical) => LogicalToDeviceUnits(logical);
 
-    // US04-P2: pure and instant. "Pick a province" again blanks the totals and disables [Place Order].
+    // US04-P2: pure and instant. Each Order's Shipping caption names its zone (FR-36).
+    // "Pick a province" again blanks the totals, puts back the plain "Shipping" caption and disables [Place Order].
     private void Requote()
     {
         _quote = CheckoutQuote.For(_lines, Province);
         for (var i = 0; i < _quote.Orders.Count && i < _moneyLabels.Count; i++)
         {
-            var money = _quote.Orders[i].Money;
+            var order = _quote.Orders[i];
+            var money = order.Money;
+            _moneyLabels[i].ShippingCaption.Text = InputChecks.ShippingCaption(order.Zone);
             _moneyLabels[i].Shipping.Text = Theme.MoneyOrDash(money?.ShippingFee);
             _moneyLabels[i].OrderTotal.Text = Theme.MoneyOrDash(money?.OrderTotal);
         }
