@@ -1,8 +1,11 @@
 namespace TatakPinoy.Rules;
 
-/// <summary>One Order of a Checkout: one Brand's listed lines, its Item subtotal, and its money once a province is picked.</summary>
+/// <summary>
+/// One Order of a Checkout: one Brand's listed lines, its Item subtotal, and, once a province is picked, its money
+/// and the Shipping zone that set its Shipping fee. Money and Zone are null together.
+/// </summary>
 public sealed record OrderQuote(int BrandId, string BrandName, IReadOnlyList<CartLine> Lines,
-                                decimal ItemSubtotal, OrderMoney? Money);
+                                decimal ItemSubtotal, OrderMoney? Money, ShippingZone? Zone);
 
 /// <summary>
 /// The Checkout preview and the numbers CheckoutService stores (FR-18, FR-36, ADR-0006): one Order per Brand in
@@ -40,10 +43,11 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
     {
         var subtotal = lines.Sum(l => l.UnitPrice * l.Quantity);
         // Every line of an Order has the same brand, so the first line's region is the Order's (FR-36).
-        var money = province is null
+        // One zone lookup gives both the zone shown and the fee charged, so they can't disagree.
+        ShippingZone? zone = province is null ? null : ShippingZoneCalculator.ZoneFor(lines[0].BrandRegion, province);
+        var money = zone is null
             ? null
-            : FeeCalculator.ForOrder(lines.Select(l => (l.UnitPrice, l.Quantity)),
-                ShippingZoneCalculator.FeeFor(lines[0].BrandRegion, province));
-        return new OrderQuote(lines[0].BrandId, lines[0].BrandName, lines, subtotal, money);
+            : FeeCalculator.ForOrder(lines.Select(l => (l.UnitPrice, l.Quantity)), ShippingZoneCalculator.FeeFor(zone.Value));
+        return new OrderQuote(lines[0].BrandId, lines[0].BrandName, lines, subtotal, money, zone);
     }
 }

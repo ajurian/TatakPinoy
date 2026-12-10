@@ -44,6 +44,7 @@ public class CheckoutQuoteTests
         var quote = CheckoutQuote.For([Throw, Bowl], province);
 
         Assert.All(quote.Orders, o => Assert.Null(o.Money));
+        Assert.All(quote.Orders, o => Assert.Null(o.Zone));
         Assert.Equal([1200m, 1430m], quote.Orders.Select(o => o.ItemSubtotal));
         Assert.Null(quote.CheckoutTotal);
         Assert.False(quote.CanPlace);
@@ -53,16 +54,18 @@ public class CheckoutQuoteTests
 
     // US-04 criterion 5: a Benguet brand (CAR, Luzon) and a Davao del Sur brand (XI, Mindanao).
     [Theory]
-    [InlineData("Benguet", 60, 130, 1260, 1560, 2820)]
-    [InlineData("Davao del Sur", 130, 60, 1330, 1490, 2820)]
-    [InlineData("Metro Manila", 90, 130, 1290, 1560, 2850)]
-    public void Each_order_pays_the_fee_of_its_own_zone_and_the_total_adds_up(
-        string province, int habiFee, int kalinawFee, int habiTotal, int kalinawTotal, int checkoutTotal)
+    [InlineData("Benguet", ShippingZone.SameRegion, ShippingZone.DifferentIslandGroup, 60, 130, 1260, 1560, 2820)]
+    [InlineData("Davao del Sur", ShippingZone.DifferentIslandGroup, ShippingZone.SameRegion, 130, 60, 1330, 1490, 2820)]
+    [InlineData("Metro Manila", ShippingZone.SameIslandGroup, ShippingZone.DifferentIslandGroup, 90, 130, 1290, 1560, 2850)]
+    public void Each_order_shows_its_own_zone_pays_its_fee_and_the_total_adds_up(
+        string province, ShippingZone habiZone, ShippingZone kalinawZone,
+        int habiFee, int kalinawFee, int habiTotal, int kalinawTotal, int checkoutTotal)
     {
         var serum = Line("Calendula Serum", 3, "Kalinaw Botanicals", 1430m, region: "XI");
 
         var quote = CheckoutQuote.For([Throw, serum], province);
 
+        Assert.Equal([habiZone, kalinawZone], quote.Orders.Select(o => o.Zone));
         Assert.Equal([habiFee, kalinawFee], quote.Orders.Select(o => o.Money!.ShippingFee));
         Assert.Equal([habiTotal, kalinawTotal], quote.Orders.Select(o => o.Money!.OrderTotal));
         Assert.Equal(checkoutTotal, quote.CheckoutTotal);
@@ -70,8 +73,13 @@ public class CheckoutQuoteTests
     }
 
     [Fact]
-    public void Another_region_of_the_same_island_group_pays_90() =>
-        Assert.Equal(90.00m, Assert.Single(CheckoutQuote.For([Throw], "Laguna").Orders).Money!.ShippingFee);
+    public void Another_region_of_the_same_island_group_pays_90()
+    {
+        var order = Assert.Single(CheckoutQuote.For([Throw], "Laguna").Orders);
+
+        Assert.Equal(ShippingZone.SameIslandGroup, order.Zone);
+        Assert.Equal(90.00m, order.Money!.ShippingFee);
+    }
 
     [Fact]
     public void Several_items_of_one_brand_pay_shipping_once()

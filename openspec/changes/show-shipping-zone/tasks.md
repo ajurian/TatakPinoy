@@ -12,8 +12,8 @@
 
 ## 3. The zone of each Order (`CheckoutQuote`)
 
-- [ ] 3.1 Test first in `Rules/CheckoutQuoteTests`: with no province (null, empty, spaces) every `OrderQuote.Zone` is null; in the Benguet / Davao del Sur theory the zones are `[SameRegion, DifferentIslandGroup]` for Benguet, `[DifferentIslandGroup, SameRegion]` for Davao del Sur and `[SameIslandGroup, DifferentIslandGroup]` for Metro Manila; a Benguet brand to Laguna is `SameIslandGroup`. Watch them fail, then add `ShippingZone? Zone` to `OrderQuote` and set it in `CheckoutQuote.Quote` from one `ZoneFor` call, passing that zone to `FeeFor(zone)` (design Decision 1). Verify `dotnet test TatakPinoy.slnx` passes, including `CheckoutServiceTests`.
-- [ ] 3.2 Update the CheckoutQuote section of ADR-0006: the `OrderQuote` signature gains `Zone`, "Hides" names the zone beside the Shipping fee, and the tests list gains the zone per Order. Verify the signature matches `Rules/CheckoutQuote.cs`.
+- [x] 3.1 Test first in `Rules/CheckoutQuoteTests`: with no province (null, empty, spaces) every `OrderQuote.Zone` is null; in the Benguet / Davao del Sur theory the zones are `[SameRegion, DifferentIslandGroup]` for Benguet, `[DifferentIslandGroup, SameRegion]` for Davao del Sur and `[SameIslandGroup, DifferentIslandGroup]` for Metro Manila; a Benguet brand to Laguna is `SameIslandGroup`. Watch them fail, then add `ShippingZone? Zone` to `OrderQuote` and set it in `CheckoutQuote.Quote` from one `ZoneFor` call, passing that zone to `FeeFor(zone)` (design Decision 1). Verify `dotnet test TatakPinoy.slnx` passes, including `CheckoutServiceTests`.
+- [x] 3.2 Update the CheckoutQuote section of ADR-0006: the `OrderQuote` signature gains `Zone`, "Hides" names the zone beside the Shipping fee, and the tests list gains the zone per Order. Verify the signature matches `Rules/CheckoutQuote.cs`.
 
 ## 4. The caption text (`InputChecks`)
 
