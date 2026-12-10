@@ -84,7 +84,9 @@ public static class FeeCalculator
 ```csharp
 public static class ShippingZoneCalculator
 {
-    public static decimal FeeFor(string brandRegion, string deliveryProvince);
+    public static ShippingZone ZoneFor(string brandRegion, string deliveryProvince);
+    public static decimal FeeFor(string brandRegion, string deliveryProvince); // FeeFor(ZoneFor(...))
+    public static decimal FeeFor(ShippingZone zone);
 }
 ```
 
@@ -93,12 +95,13 @@ public static class ShippingZoneCalculator
   - the three zones;
   - the placeholder rates of ₱60, ₱90 and ₱130, which are constants in this one class only.
 - **Errors:** an unknown province or region throws `ArgumentException`. The checkout dropdown and the derived `Brands.Region` make that a bug, not a user mistake.
-- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Change 8 (FR-36) made `CheckoutQuote` call `FeeFor` too, so the seed and Checkout share one rule.
+- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Change 8 (FR-36) made `CheckoutQuote` call `FeeFor` too, so the seed and Checkout share one rule. Change 11 (`show-shipping-zone`) added `FeeFor(ShippingZone)`: Checkout works out each Order's zone once with `ZoneFor`, shows it, and charges that zone's fee, so the zone shown and the fee charged can't disagree. The seed keeps the two-argument `FeeFor`.
 - **Tests (`Rules/ShippingZoneCalculatorTests`):**
   - the Section 5 example: a CAR brand delivered to Benguet pays ₱60, and an XI brand delivered to Benguet pays ₱130;
   - a CAR brand delivered to Laguna pays ₱90;
   - MIMAROPA counts as Luzon and NIR (Negros Occidental) as Visayas;
   - Metro Manila maps to NCR;
+  - each zone has its fee: ₱60, ₱90 and ₱130;
   - an unknown province throws.
 
 ### BrandStatusRules (FR-05–09, FR-29, Brand verification states)

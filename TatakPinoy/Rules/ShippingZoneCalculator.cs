@@ -29,10 +29,13 @@ public static class ShippingZoneCalculator
 
     /// <summary>The Shipping fee for one order.</summary>
     public static decimal FeeFor(string brandRegion, string deliveryProvince) =>
-        ZoneFor(brandRegion, deliveryProvince) switch
-        {
-            ShippingZone.SameRegion => SameRegionFee,
-            ShippingZone.SameIslandGroup => SameIslandGroupFee,
-            _ => DifferentIslandGroupFee,
-        };
+        FeeFor(ZoneFor(brandRegion, deliveryProvince));
+
+    /// <summary>The Shipping fee of a zone already worked out, so a caller showing the zone charges its fee.</summary>
+    public static decimal FeeFor(ShippingZone zone) => zone switch
+    {
+        ShippingZone.SameRegion => SameRegionFee,
+        ShippingZone.SameIslandGroup => SameIslandGroupFee,
+        _ => DifferentIslandGroupFee,
+    };
 }

@@ -7,8 +7,8 @@
 
 ## 2. Fee from a zone (`ShippingZoneCalculator`)
 
-- [ ] 2.1 Test first in `Rules/ShippingZoneCalculatorTests`: a theory that `FeeFor(ShippingZone)` gives ₱60, ₱90 and ₱130 for the three zones, and extend `Zone_and_fee` to assert `FeeFor(ZoneFor(region, province))` equals the two-argument `FeeFor`. Watch it fail to compile, then add the public `FeeFor(ShippingZone zone)` overload and make the two-argument `FeeFor` call it (design Decision 2). Verify `dotnet test TatakPinoy.slnx` passes, including the unchanged seed tests.
-- [ ] 2.2 Update the ShippingZoneCalculator section of `docs/adr/0006-logic-classes-outside-the-forms.md`: its code block lists `ZoneFor`, both `FeeFor` overloads, and its tests list the fee per zone. Verify the method names match the code.
+- [x] 2.1 Test first in `Rules/ShippingZoneCalculatorTests`: a theory that `FeeFor(ShippingZone)` gives ₱60, ₱90 and ₱130 for the three zones, against literal fees (comparing it with the two-argument `FeeFor` would pass by construction). Watch it fail to compile, then add the public `FeeFor(ShippingZone zone)` overload and make the two-argument `FeeFor` call it (design Decision 2). Verify `dotnet test TatakPinoy.slnx` passes, including the unchanged seed tests.
+- [x] 2.2 Update the ShippingZoneCalculator section of `docs/adr/0006-logic-classes-outside-the-forms.md`: its code block lists `ZoneFor`, both `FeeFor` overloads, and its tests list the fee per zone. Verify the method names match the code.
 
 ## 3. The zone of each Order (`CheckoutQuote`)
 
