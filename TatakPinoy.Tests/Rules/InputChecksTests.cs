@@ -255,6 +255,23 @@ public class InputChecksTests
         Assert.Equal("Order 1 of 2 — Habi Co.", InputChecks.OrderHeading(1, 2, "Habi Co."));
     }
 
+    // The zone names of SRS Section 5's Shipping zones table (show-shipping-zone).
+    [Theory]
+    [InlineData(ShippingZone.SameRegion, "Same region")]
+    [InlineData(ShippingZone.SameIslandGroup, "Same island group")]
+    [InlineData(ShippingZone.DifferentIslandGroup, "Different island group")]
+    public void Zone_names_match_the_Section_5_table(ShippingZone zone, string name) =>
+        Assert.Equal(name, InputChecks.ZoneName(zone));
+
+    // Each Order's Shipping caption at Checkout: plain until a province is picked, then naming the zone.
+    [Theory]
+    [InlineData(null, "Shipping")]
+    [InlineData(ShippingZone.SameRegion, "Shipping (Same region)")]
+    [InlineData(ShippingZone.SameIslandGroup, "Shipping (Same island group)")]
+    [InlineData(ShippingZone.DifferentIslandGroup, "Shipping (Different island group)")]
+    public void Shipping_caption_names_the_zone_once_there_is_one(ShippingZone? zone, string caption) =>
+        Assert.Equal(caption, InputChecks.ShippingCaption(zone));
+
     [Fact]
     public void Payment_dialog_texts_match_the_spec()
     {

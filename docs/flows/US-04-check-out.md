@@ -11,7 +11,7 @@
 - COD is preselected, because a default here costs nothing and the radio buttons always show the choice.
 - The street address is required, with at most 200 characters. It is not prefilled from earlier orders.
 - The Card dialog asks for no card details. It is a simulated confirmation only, like GCash.
-- US04-P2 charges each Order the fee of its Shipping zone (FR-36): ₱60, ₱90 or ₱130.
+- US04-P2 charges each Order the fee of its Shipping zone (FR-36): ₱60, ₱90 or ₱130. The zone's name shows in the Order's Shipping caption, and is never stored.
 
 ## Flow diagram
 
@@ -173,18 +173,18 @@ flowchart TD
 - **Data:** The cart lines come from the same load as US04-D1. The address, province and payment method survive Back to cart only for as long as CheckoutForm stays open.
 
 ### US04-P2 · CheckoutQuote.For — System
-- **Does:** `CheckoutQuote.For(lines, province)` groups the lines into one Order per brand. For each Order it computes the Shipping fee (`ShippingZoneCalculator.FeeFor(brandRegion, province)`), the Item subtotal and the Order total through `FeeCalculator.ForOrder`, then the Checkout total and `CanPlace`.
+- **Does:** `CheckoutQuote.For(lines, province)` groups the lines into one Order per brand. For each Order it works out the Shipping zone once (`ShippingZoneCalculator.ZoneFor(brandRegion, province)`) and that zone's Shipping fee (`FeeFor(zone)`), then the Item subtotal and the Order total through `FeeCalculator.ForOrder`, then the Checkout total and `CanPlace`.
 - **Trigger:** `cboProvince.SelectedIndexChanged` (Section 8).
 - **Feedback:** Instant (pure code, no SQL).
 - **Outcomes:** → US04-S6
 
 ### US04-S6 · Checkout: shipping and totals shown — Screen state of US04-S5
 - **Screen sketch:** US04-S5 with:
-  1. each Order's "Shipping ₱60.00" and "Order total ₱1,260.00";
+  1. each Order's Shipping caption naming its zone, as in "Shipping (Same region) ₱60.00", and "Order total ₱1,260.00";
   2. "Checkout total ₱2,750.00";
   3. **[Place Order]** enabled, with its note gone.
 - **Actions:** `Change province` → US04-P2 · `Place Order` → US04-D4 · `Back to cart` → US04-D1
-- **Rules:** `btnPlaceOrder.Enabled = quote.CanPlace`. Picking "Pick a province" again disables it and blanks the totals.
+- **Rules:** `btnPlaceOrder.Enabled = quote.CanPlace`. Picking "Pick a province" again disables it, blanks the totals and puts back the plain "Shipping" caption.
 
 ### US04-D4 · Address entered? — Decision (system)
 - **Checks:** The trimmed `txtAddress` is not blank.
@@ -277,15 +277,15 @@ flowchart TD
   Then the cell goes back to its previous value and "Only 3 left of <name>." shows
 - **US04-S5 · No province, no Place Order (US-04 criterion 4)**
   Given the Buyer has opened Checkout and hasn't picked a delivery province
-  Then [Place Order] is disabled with "Pick a delivery province first." and the shipping and totals show "—"
+  Then [Place Order] is disabled with "Pick a delivery province first.", each Order's caption reads "Shipping", and the shipping and totals show "—"
 - **US04-P2→S6 · Zone shipping (US-04 criterion 5, FR-36)**
   Given the cart has items from a Benguet brand and a Davao del Sur brand
   When the Buyer picks Benguet as the delivery province
-  Then shipping shows ₱60.00 for the first order and ₱130.00 for the second, and the Checkout total updates
+  Then shipping shows "Shipping (Same region) ₱60.00" for the first order and "Shipping (Different island group) ₱130.00" for the second, and the Checkout total updates
 - **US04-P2→S6 · Another province updates shipping at once (FR-36)**
   Given the same cart with Benguet picked
   When the Buyer picks Metro Manila
-  Then shipping shows ₱90.00 for the first order and ₱130.00 for the second, and the Checkout total updates
+  Then shipping shows "Shipping (Same island group) ₱90.00" for the first order and "Shipping (Different island group) ₱130.00" for the second, and the Checkout total updates
 - **US04-D3→S4 · Unavailable item blocks Checkout**
   Given the cart holds an item whose brand has since been Suspended
   When the Buyer opens the cart
@@ -329,7 +329,7 @@ Payment status: GCash and Card are Paid at Checkout, and COD becomes Paid at Del
 
 - US04-D1/D3: `CartItemRepository` with the listed-product definition and the current stock. `CartRules` gives each line's state, the items total and the note.
 - Change 4 (`add-qr-and-cart`) builds US04-E1 to US04-P1 without [Checkout]: the red note sits under the totals, and nothing is disabled yet. [Checkout], its disabled state in US04-S4 and US04-S5 onward land in change 5 (`add-checkout-and-orders`).
-- US04-P2: `CheckoutQuote.For` (`FeeCalculator.ForOrder` and `ShippingZoneCalculator.FeeFor`).
+- US04-P2: `CheckoutQuote.For` (`FeeCalculator.ForOrder`, `ShippingZoneCalculator.ZoneFor` and `FeeFor(zone)`); the caption text from `InputChecks.ShippingCaption`.
 - US04-P3: `CheckoutService.PlaceOrder`, which calls `OrderStatusRules.Placed`.
 - US04-P3 lock order (change 5): `PlaceOrder` locks the cart's Products rows first, then reads the Buyer's CartItems with `UPDLOCK, HOLDLOCK`, the same order as `CartItemRepository.Add`, so Checkout and a concurrent Add can't deadlock. The unique index on `CartItems (BuyerUserId, ProductId)` keeps those range locks to the one Buyer (ADR-0006, 2026-12-01 change 5 note).
 - US04-O3 (change 5): when the stock left is 0, `Short` reads "<name> is out of stock. Remove it from your cart and try again." in place of "Only 0 of <name> are left." It mirrors the cart's own out-of-stock sentence.
