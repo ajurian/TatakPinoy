@@ -655,12 +655,15 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 - The review quality check is a nudge against padded reviews, not a full detector.
 - A suspended product cannot be reinstated in the app; only a suspended brand can.
 - Brands and products can be suspended only from a rebrand report.
+- The buyer's mobile number is collected at sign-up but never used; no screen shows it, so nobody can call the buyer when an order is delivered.
 
 ### 9.2 Possible Improvements
 
 **The deferred requirements.**
 
 - A "Where your peso goes" panel at checkout (FR-20) and a platform summary for the Admin (FR-35).
+
+**Delivery contact.** Give the buyer's mobile number to the courier with each order, so the rider can call the buyer on delivery. It would still stay hidden from sellers (NFR-05).
 
 **Larger improvements.** Real payment gateways; courier integration and live tracking; disputes and refunds; and an online version with a shared server so many users can use it at once.
 
