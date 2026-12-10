@@ -30,6 +30,14 @@ public class ShippingZoneCalculatorTests
         Assert.Equal((decimal)fee, ShippingZoneCalculator.FeeFor(brandRegion, deliveryProvince));
     }
 
+    // The fee of a zone already worked out, so Checkout's caption and fee come from one lookup (show-shipping-zone).
+    [Theory]
+    [InlineData(ShippingZone.SameRegion, 60)]
+    [InlineData(ShippingZone.SameIslandGroup, 90)]
+    [InlineData(ShippingZone.DifferentIslandGroup, 130)]
+    public void Each_zone_has_its_fee(ShippingZone zone, int fee) =>
+        Assert.Equal((decimal)fee, ShippingZoneCalculator.FeeFor(zone));
+
     [Fact]
     public void Unknown_province_is_refused() =>
         Assert.Throws<ArgumentException>(() => ShippingZoneCalculator.FeeFor("CAR", "Atlantis"));

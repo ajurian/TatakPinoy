@@ -20,6 +20,21 @@ public static partial class InputChecks
     /// <summary>"Order 1 of 2 — Habi Co.": the heading of one Order's block.</summary>
     public static string OrderHeading(int index, int count, string brandName) => $"Order {index} of {count} — {brandName}";
 
+    /// <summary>"Same region", "Same island group" or "Different island group": SRS Section 5's zone names.</summary>
+    public static string ZoneName(ShippingZone zone) => zone switch
+    {
+        ShippingZone.SameRegion => "Same region",
+        ShippingZone.SameIslandGroup => "Same island group",
+        ShippingZone.DifferentIslandGroup => "Different island group",
+        _ => throw new ArgumentOutOfRangeException(nameof(zone), zone, null),
+    };
+
+    /// <summary>
+    /// An Order's Shipping caption: "Shipping" while no province is picked, then "Shipping (Same region)" and so on.
+    /// </summary>
+    public static string ShippingCaption(ShippingZone? zone) =>
+        zone is null ? "Shipping" : $"Shipping ({ZoneName(zone.Value)})";
+
     // --- Simulated payment (FR-19) ---
 
     /// <summary>"GCash payment (simulated)" or "Card payment (simulated)". COD has no payment dialog.</summary>

@@ -84,7 +84,9 @@ public static class FeeCalculator
 ```csharp
 public static class ShippingZoneCalculator
 {
-    public static decimal FeeFor(string brandRegion, string deliveryProvince);
+    public static ShippingZone ZoneFor(string brandRegion, string deliveryProvince);
+    public static decimal FeeFor(string brandRegion, string deliveryProvince); // FeeFor(ZoneFor(...))
+    public static decimal FeeFor(ShippingZone zone);
 }
 ```
 
@@ -93,12 +95,13 @@ public static class ShippingZoneCalculator
   - the three zones;
   - the placeholder rates of ₱60, ₱90 and ₱130, which are constants in this one class only.
 - **Errors:** an unknown province or region throws `ArgumentException`. The checkout dropdown and the derived `Brands.Region` make that a bug, not a user mistake.
-- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Change 8 (FR-36) made `CheckoutQuote` call `FeeFor` too, so the seed and Checkout share one rule.
+- **Build order:** the full zone logic lands in change 1 (`setup-foundation`), because the seed generator writes seeded orders whose fees cover all three zones (NFR-11). Section 12 says they keep those fees even if FR-36 is dropped. Change 8 (FR-36) made `CheckoutQuote` call `FeeFor` too, so the seed and Checkout share one rule. Change 11 (`show-shipping-zone`) added `FeeFor(ShippingZone)`: Checkout works out each Order's zone once with `ZoneFor`, shows it, and charges that zone's fee, so the zone shown and the fee charged can't disagree. The seed keeps the two-argument `FeeFor`.
 - **Tests (`Rules/ShippingZoneCalculatorTests`):**
   - the Section 5 example: a CAR brand delivered to Benguet pays ₱60, and an XI brand delivered to Benguet pays ₱130;
   - a CAR brand delivered to Laguna pays ₱90;
   - MIMAROPA counts as Luzon and NIR (Negros Occidental) as Visayas;
   - Metro Manila maps to NCR;
+  - each zone has its fee: ₱60, ₱90 and ₱130;
   - an unknown province throws.
 
 ### BrandStatusRules (FR-05–09, FR-29, Brand verification states)
@@ -272,7 +275,8 @@ public static class OriginCardFormatter
 public sealed record CartLine(int ProductId, string ProductName, int BrandId, string BrandName,
                               string BrandRegion, decimal UnitPrice, int Quantity, bool IsListed);
 public sealed record OrderQuote(int BrandId, string BrandName, IReadOnlyList<CartLine> Lines,
-                                decimal ItemSubtotal, OrderMoney? Money); // Money is null until a province is picked
+                                decimal ItemSubtotal, OrderMoney? Money, ShippingZone? Zone);
+                                // Money and Zone are null until a province is picked
 
 public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyList<CartLine> Unavailable,
                                    decimal? CheckoutTotal, bool CanPlace)
@@ -284,7 +288,7 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
 - **Hides:**
   - one Order per Brand, grouped by `BrandId` in the order each brand first appears;
   - Unlisted lines pulled out into `Unavailable` so the form can name them;
-  - the Shipping fee per order (`ShippingZoneCalculator.FeeFor` with the brand's region) and its money (`FeeCalculator`);
+  - the Shipping zone per order (`ShippingZoneCalculator.ZoneFor` with the brand's region), the Shipping fee of that zone (`FeeFor(zone)`) and its money (`FeeCalculator`). CheckoutForm shows the zone beside the fee (change 11); it is never stored;
   - the Checkout total;
   - `CanPlace`: true only when a province is picked, nothing is Unavailable and the cart is not empty.
 
@@ -293,10 +297,10 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
 - **Where `IsListed` comes from:** the one SQL definition of a listed product, the constant `ProductRepository.ListedCondition` (`p.IsHidden = 0 AND p.IsSuspended = 0 AND b.Status = N'Approved'`, with Products aliased `p` and Brands `b`). The catalog, the brand page and the product page put it in their `WHERE`; the cart and checkout queries select it as `CASE WHEN {ListedCondition} THEN 1 ELSE 0 END AS IsListed`. Change 3 chose this shared condition over a view: a view would change `schema.sql`, and the cart and checkout still need the flag as a column.
 - **Tests (`Rules/CheckoutQuoteTests`):**
   - two brands give two orders;
-  - with no province, `CanPlace` is false and totals are null;
+  - with no province, `CanPlace` is false and totals and zones are null;
   - an Unlisted line blocks and is named;
   - the Checkout total equals the sum of the Order totals;
-  - the Benguet and Davao del Sur example delivered to Benguet gives ₱60 and ₱130 (US-04 criterion 5), and several items of one brand pay once.
+  - the Benguet and Davao del Sur example delivered to Benguet gives Same region ₱60 and Different island group ₱130 (US-04 criterion 5), a Benguet brand delivered to Laguna is Same island group, and several items of one brand pay once.
 
 ## Data (transaction coordinators, integration tested)
 
