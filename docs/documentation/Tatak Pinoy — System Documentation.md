@@ -688,6 +688,7 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 - A suspended product cannot be reinstated in the app; only a suspended brand can.
 - Brands and products can be suspended only from a rebrand report.
 - The buyer's mobile number is collected at sign-up but never used; no screen shows it, so nobody can call the buyer when an order is delivered.
+- There is no "Forgot password" and no way to change a password. A user who forgets theirs cannot get back in, and nobody, the Admin included, can reset it from inside the app. A self-service reset needs an emailed link or an SMS code, and the app uses no internet services.
 
 ### 9.2 Possible Improvements
 
@@ -696,6 +697,8 @@ Click **Log out** on any main form to return to the login form. Closing the logi
 - A "Where your peso goes" panel at checkout (FR-20) and a platform summary for the Admin (FR-35).
 
 **Delivery contact.** Give the buyer's mobile number to the courier with each order, so the rider can call the buyer on delivery. It would still stay hidden from sellers (NFR-05).
+
+**Password recovery.** Two steps work without internet: a Change password dialog for a logged-in user, which asks for the current password and then the new one twice; and an Admin reset that sets a temporary password, which the user must change at the next login. A real "Forgot password" that emails a reset link or texts a one-time code would come with the online version.
 
 **Larger improvements.** Real payment gateways; courier integration and live tracking; disputes and refunds; and an online version with a shared server so many users can use it at once.
 
