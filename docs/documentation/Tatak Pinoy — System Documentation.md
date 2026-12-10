@@ -32,7 +32,7 @@ Tatak Pinoy is a Windows desktop marketplace built around trust. Only brands who
 - **Verified seller onboarding.** A seller submits their brand with DTI and BIR COR numbers, an ownership proof image and a sample owner-ID image. The Admin approves or rejects it. Only Approved brands can sell, and they carry the "✔ Verified Filipino-Owned" badge.
 - **Honest origin tags.** Every product carries one origin tag, PH-Made, PH-Designed or Disclosed Import, with the province or country where it was made.
 - **Local-first catalog.** Live search; filters by category, brand region ("Brand from"), origin tag and price range; sorting by newest, price or rating; a product page and a brand story page.
-- **Cart and simulated checkout.** One order per brand, each with shipping based on the distance between the brand's region and the delivery province; payment by COD, GCash or Card (simulated); stock is taken in one all-or-nothing database transaction.
+- **Cart and simulated checkout.** One order per brand, each with shipping based on the distance between the brand's region and the delivery province, its shipping zone named beside the fee; payment by COD, GCash or Card (simulated); stock is taken in one all-or-nothing database transaction.
 - **Order tracking.** Buyers see each order's status history, can cancel while it is Placed and confirm receipt; sellers move orders from Placed to Packed, Shipped and Delivered.
 - **Trustworthy reviews.** Only buyers of a completed order can review, with separate Product and Delivery ratings and a live quality check against padded reviews. Sellers can reply once; no one can edit or delete a review.
 - **Rebrand reports.** Buyers report a false origin tag or a brand that is not Filipino-owned. The Admin dismisses the report or suspends the product or the brand, and can reinstate a suspended brand.
@@ -124,7 +124,7 @@ The app has 35 functional requirements: 27 Must, 6 Should and 2 Could. Every Mus
 | FR-33 | Origin card | Seller saves a product's QR code as a PNG to print on packaging | — | Withdrawn |
 | FR-34 | Origin card | "Check a product code" on the login form shows the current origin card, no login needed | Must | Built |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could | Deferred |
-| FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130) | Should | Built |
+| FR-36 | Checkout | Shipping by zone, from the brand's region to the delivery province (₱60 / ₱90 / ₱130), with the zone named beside each order's fee | Should | Built |
 
 ### 2.3 Non-Functional Requirements
 
@@ -183,7 +183,7 @@ The Admin can also *suspend* an Approved brand from a rebrand report, with a rea
 - Platform fee = 5% of the item subtotal, rounded to 2 decimals with halves rounded away from zero. It is stored with each order.
 - Order total (what the buyer pays) = item subtotal + shipping. The fee is never added to the buyer's total.
 - Seller net earnings = item subtotal − platform fee. Shipping passes through to the courier.
-- Shipping is charged per brand order, by comparing the brand's region with the delivery province's region: ₱60 within the same region, ₱90 within the same island group (Luzon, Visayas or Mindanao) and ₱130 across island groups. The fee is stored with the order, so later changes never affect it.
+- Shipping is charged per brand order, by comparing the brand's region with the delivery province's region: ₱60 within the same region, ₱90 within the same island group (Luzon, Visayas or Mindanao) and ₱130 across island groups. Checkout names the zone beside each order's fee ("Same region", "Same island group" or "Different island group"). Only the fee is stored with the order, so later changes never affect it.
 
 **Placing an order.** In one transaction, the app refuses unlisted items, takes the stock only if enough remains, saves one order per brand with its items and first status, and empties the cart. If any step fails, nothing is saved and the buyer is told why.
 
@@ -200,7 +200,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 | US-01 | As a brand owner, I want to prove my brand is Filipino-owned so buyers trust my products. | Submitting shows Pending; a Pending brand's Add Product is disabled with "Waiting for verification"; a Rejected seller sees the reason and can resubmit |
 | US-02 | As the Admin, I want to check ownership proof before a brand can sell. | Approving shows the badge on its products; rejecting with an empty reason is refused |
 | US-03 | As a shopper, I want to find products made in the Philippines by brands from a region I care about. | "PH-Made" with "Brand from: CAR" shows only those products; search updates on each keystroke; no match shows "No products match these filters" |
-| US-04 | As a shopper, I want to pay by COD or GCash and see my order. | A 2-brand cart makes 2 orders, stock drops and the cart empties; GCash shows a simulated confirmation and Paid; a quantity above stock is refused; Place Order is disabled until a province is picked; a Benguet brand and a Davao del Sur brand delivered to Benguet show ₱60 and ₱130 shipping |
+| US-04 | As a shopper, I want to pay by COD or GCash and see my order. | A 2-brand cart makes 2 orders, stock drops and the cart empties; GCash shows a simulated confirmation and Paid; a quantity above stock is refused; Place Order is disabled until a province is picked; a Benguet brand and a Davao del Sur brand delivered to Benguet show Same region ₱60 and Different island group ₱130 shipping |
 | US-05 | As a shopper, I want my review to help others. | Review is hidden until the order is Completed; a filler-only review keeps Submit disabled; the seller can reply but not edit or delete |
 | US-06 | As a shopper holding the product, I want to confirm where it came from. | The product page shows the product code, and Show origin card shows the card; the code checked on the login form shows the same card with the current status |
 
@@ -229,7 +229,7 @@ Six user stories cover the main path through the app. Each acceptance criterion 
 
 ### 2.7 Prioritisation and Build Plan
 
-The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33, which depended on the QR code, was withdrawn.
+The requirements were grouped into nine increments, ordered so that every Must was built before any Should or Could. Each increment was specified, built with automated tests, reviewed and tested by hand before the next began. A tenth increment removed the QR code that increment 4 had built, after the instructor confirmed it was not required. The origin card stayed as text, and FR-33, which depended on the QR code, was withdrawn. An eleventh increment named each order's shipping zone beside its fee at checkout.
 
 | # | Increment | Requirements | Outcome |
 | --- | --- | --- | --- |
@@ -243,6 +243,7 @@ The requirements were grouped into nine increments, ordered so that every Must w
 | 8 | Marketplace extras (Should) | FR-28–29, FR-15, FR-36 | Built |
 | 9 | Could items | FR-20, FR-35 | Deferred |
 | 10 | Removal of the QR code | FR-32, FR-33, FR-34 | Built |
+| 11 | Shipping zone names at checkout | FR-36 | Built |
 
 All 27 Must and all 6 Should requirements were built. The two Could requirements were deferred so the remaining time could go to the final testing and fixing, which is the trade-off MoSCoW ranking is meant to allow.
 
@@ -356,7 +357,7 @@ One script, `database/create-and-seed.sql`, builds the whole database: the table
 | ReportDialog | Report a suspected rebrand: pick which claim is false and write a note for the Admin. | `btnSend.Click`, `txtNote.TextChanged` |
 | BrandStoryForm | A brand's logo, story, "Based in" line and all of its listed products. | `Load` fills the story and products |
 | CartForm | The buyer's cart with live totals, quantity changes and Remove; unavailable or over-stock lines are named. | `dgvCart.CellValueChanged`, `btnRemove.Click`, `btnCheckout.Click` |
-| CheckoutForm | Street address, delivery province, payment method, and one block per brand order with its shipping and total. Places the order in one transaction. | `cboProvince.SelectedIndexChanged` recalculates each order's shipping and the total and enables Place Order; payment changes update the note; `btnPlaceOrder.Click` |
+| CheckoutForm | Street address, delivery province, payment method, and one block per brand order with its shipping zone, shipping fee and total. Places the order in one transaction. | `cboProvince.SelectedIndexChanged` recalculates each order's shipping zone and fee and the total, and enables Place Order; payment changes update the note; `btnPlaceOrder.Click` |
 | MyOrdersForm | The buyer's orders, newest first, with items, money and status history; Cancel while Placed, Confirm received when Delivered, and a Review button for each item of a Completed order. | `dgvOrders.SelectionChanged`, `btnCancelOrder.Click`, `btnConfirmReceived.Click`, `dgvItems.CellContentClick` |
 | ReviewForm | Write a review with Product and Delivery ratings; the quality check runs on every change and enables Submit. Asks before discarding entries. | Rating and text changes run one `ValidateReview()`; `btnSubmit.Click` |
 | SellerMainForm | The seller's workspace in tabs. Brand: status, reason and profile. Products: the brand's products with their catalog state, Add, Edit, Hide and Unhide. Orders: the brand's orders with a next-status button. Reviews: the brand's reviews with one reply each. Dashboard: orders by status, total sales and net earnings, beside the margin calculator. | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click`; `btnReply.Click` |
@@ -509,7 +510,7 @@ private void ApplyFilters()
 }
 ```
 
-Other key events: `cboProvince.SelectedIndexChanged` on the checkout works out each order's shipping and enables Place Order once a province is picked; `btnNextStatus.Click` on the seller's Orders tab moves an order one step through `OrderStatusService`; `btnResolveReport.Click` on the Admin's Reports tab applies the chosen decision through `ReportService`; and `btnCheckCode.Click` on the login form looks up a product code and opens its origin card.
+Other key events: `cboProvince.SelectedIndexChanged` on the checkout works out each order's shipping zone and fee and enables Place Order once a province is picked; `btnNextStatus.Click` on the seller's Orders tab moves an order one step through `OrderStatusService`; `btnResolveReport.Click` on the Admin's Reports tab applies the chosen decision through `ReportService`; and `btnCheckCode.Click` on the login form looks up a product code and opens its origin card.
 
 ### 6.6 Input Validation
 
@@ -582,15 +583,15 @@ The app was tested in two ways:
 | 6 | Two-brand checkout | Check out a cart holding products from two brands with GCash | Two orders, both Paid; stock drops; the cart is empty | Passed |
 | 7 | Filler-only review | Review a Completed order's item with "mabilis dumating, maayos packaging, salamat rider!" | Hint "Tell others about the fit, material or quality." and Submit stays disabled | Passed |
 | 8 | Check a product code | On the login form, check TP-000001 | The origin card for Inabel Tote Bag with today's date | Passed |
-| 9 | Zone shipping | Check out one Habi Co. (Benguet) and one Kalinaw Botanicals (Davao del Sur) product for delivery to Benguet | Shipping is ₱60.00 for the first order and ₱130.00 for the second | Passed |
+| 9 | Zone shipping | Check out one Habi Co. (Benguet) and one Kalinaw Botanicals (Davao del Sur) product for delivery to Benguet | "Shipping (Same region) ₱60.00" for the first order and "Shipping (Different island group) ₱130.00" for the second | Passed |
 | 10 | Sort by price | As a buyer, pick "Price: low to high" | Every listed product shows, cheapest first | Passed |
 | 11 | Suspend a reported product | As the Admin, open Reports, select the Espadrille Flats report, pick "Suspend the product", click Resolve report and confirm | "Espadrille Flats suspended. 1 report resolved." and the product leaves the catalog | Passed |
 | 12 | Margin calculator | As an Approved seller, open Dashboard and enter price 1000, product cost 600 and packaging cost 50 | Platform fee ₱50.00, net profit ₱300.00, margin 30.0% | Passed |
 
 ### 7.4 Test Results
 
-- **Automated:** 986 tests, all passing (636 unit, 275 integration, 75 seed), on December 3, 2026.
-- **Walkthrough:** 216 checks, covering US-01 to US-06, rebrand reports, sorting and zone shipping, all passing at both 100% and 125% display scaling. The 12 sample cases above also passed, at 125%.
+- **Automated:** 996 tests, all passing (646 unit, 275 integration, 75 seed), on December 10, 2026.
+- **Walkthrough:** 216 checks, covering US-01 to US-06, rebrand reports, sorting and zone shipping, all passing at both 100% and 125% display scaling. The 12 sample cases above also passed, at 125%. Increment 11 added 16 checks, all passing: the zone captions in seven checkout steps at each scaling, and two placed orders in My Orders showing only their shipping fee.
 - **Speed (NFR-03):** with 100 products, each sort refreshed the catalog in under 0.4 seconds.
 
 ### 7.5 Known Issues
@@ -638,11 +639,11 @@ Enter an email and password and click **Log in**, or press Enter. New users clic
 
 ![Figure 15. A product page with its origin card shown](images/07-product-detail.png)
 
-**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 16), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 17). Shipping depends on how far the brand's region is from the province. Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
+**Buying (Buyer).** On a product page, choose a quantity and click **Add to cart**. Click **Cart (n)** in the header to review the cart, change quantities or remove items (Figure 16), then click **Checkout**. Enter the street address, pick the delivery province and the payment method, and check the order for each brand (Figure 17). Shipping depends on how far the brand's region is from the province, and each order's shipping line names its zone: Same region, Same island group or Different island group. Click **Place Order**. GCash and Card show a simulated confirmation; no real money moves.
 
 ![Figure 16. A cart holding products from two brands](images/08-cart.png)
 
-![Figure 17. Checkout: one order per brand, each with its own shipping and total](images/09-checkout.png)
+![Figure 17. Checkout: one order per brand, each with its own shipping zone, fee and total](images/09-checkout.png)
 
 **Tracking orders and reviewing (Buyer).** Click **My Orders** in the header. Select an order to see its items, money and status history (Figure 18). **Cancel order** works while the order is Placed; **Confirm received** works once it is Delivered and completes it. For a Completed order, click **Review** beside an item, choose both ratings and describe the product. **Submit** stays disabled until the review passes the quality check, and the hint in red says what is missing (Figure 19).
 
