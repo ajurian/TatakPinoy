@@ -88,7 +88,9 @@ public class CheckoutQuoteTests
 
         var quote = CheckoutQuote.For([Item("Serum", 100m), Item("Soap", 200m), Item("Balm", 300m)], "Benguet");
 
-        var money = Assert.Single(quote.Orders).Money!;
+        var order = Assert.Single(quote.Orders);
+        Assert.Equal(ShippingZone.DifferentIslandGroup, order.Zone);
+        var money = order.Money!;
         Assert.Equal((600m, 130m, 730m), (money.ItemSubtotal, money.ShippingFee, money.OrderTotal));
     }
 

@@ -42,9 +42,10 @@ None.
 ## Impact
 
 - **Changed code in `TatakPinoy`:**
+  - `Rules/ShippingZoneCalculator.cs`: a `FeeFor(ShippingZone)` overload, so the fee follows from a zone already worked out;
   - `Rules/CheckoutQuote.cs`: `OrderQuote` gains the Order's Shipping zone, null while no province is picked;
   - `Rules/InputChecks.Checkout.cs`: the zone names and the Shipping caption text;
   - `Forms/CheckoutForm.cs`: keeps each Order's Shipping caption label and sets it on every requote.
 - **Database:** no change to the schema, the seed or `CheckoutService`. The zone is never stored.
-- **Tests:** unit tests in `CheckoutQuoteTests` and `InputChecksTests`. No integration test changes.
-- **Docs:** the SRS (v1.9), `docs/flows/US-04-check-out.md`, ADR-0006 (the CheckoutQuote section), and `docs/workflow.md` (a roadmap row).
+- **Tests:** unit tests in `ShippingZoneCalculatorTests`, `CheckoutQuoteTests` and `InputChecksTests`. No integration test changes.
+- **Docs:** the SRS (v1.9), `docs/flows/US-04-check-out.md`, ADR-0006 (the ShippingZoneCalculator and CheckoutQuote sections), and `docs/workflow.md` (a roadmap row).

@@ -36,6 +36,7 @@ public static class ShippingZoneCalculator
     {
         ShippingZone.SameRegion => SameRegionFee,
         ShippingZone.SameIslandGroup => SameIslandGroupFee,
-        _ => DifferentIslandGroupFee,
+        ShippingZone.DifferentIslandGroup => DifferentIslandGroupFee,
+        _ => throw new ArgumentOutOfRangeException(nameof(zone), zone, null),
     };
 }

@@ -18,7 +18,7 @@ public sealed record CheckoutQuote(IReadOnlyList<OrderQuote> Orders, IReadOnlyLi
 {
     /// <summary>
     /// Quotes <paramref name="lines"/> (in cart order) for <paramref name="deliveryProvince"/>. With no province
-    /// (null or blank) each Order's Money and the Checkout total are null. Throws <see cref="ArgumentException"/>
+    /// (null or blank) each Order's Money and Zone and the Checkout total are null. Throws <see cref="ArgumentException"/>
     /// for a province that isn't on the list, which only a bug can cause.
     /// </summary>
     public static CheckoutQuote For(IReadOnlyList<CartLine> lines, string? deliveryProvince)
