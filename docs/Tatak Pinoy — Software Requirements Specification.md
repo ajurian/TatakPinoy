@@ -1,6 +1,6 @@
 # Tatak Pinoy — Software Requirements Specification
 
-Nov 28, 2026 · @Adolf James Urian · v1.8, revised Dec 2, 2026 (see Section 15)
+Nov 28, 2026 · @Adolf James Urian · v1.9, revised Dec 10, 2026 (see Section 15)
 
 ## 1. Overview
 
@@ -101,7 +101,7 @@ The app has 35 requirements: 27 Must, 6 Should, 2 Could. FR-33 is withdrawn. Bui
 | FR-33 | Origin card | Withdrawn in v1.8 with the QR code. It read: Seller saves a product's QR as a PNG to print on packaging | Withdrawn |
 | FR-34 | Origin card | A "Check a product code" box on the login form shows the current origin card for any entered code, with no login needed | Must |
 | FR-35 | Admin | Platform summary: users, brands by status, total orders | Could |
-| FR-36 | Checkout | Zone-based shipping: each brand order's shipping depends on the brand's region and the delivery province (rules in Section 5) and updates when the province changes. Without FR-36, shipping is the flat ₱60 | Should |
+| FR-36 | Checkout | Zone-based shipping: each brand order's shipping depends on the brand's region and the delivery province (rules in Section 5) and updates when the province changes. Each brand order names its zone beside the fee, e.g. "Shipping (Same region)". Without FR-36, shipping is the flat ₱60 | Should |
 
 ## 5. Business rules
 
@@ -277,7 +277,7 @@ These six stories cover the demo path. Each acceptance criterion is a test case 
 - Given I pick GCash, then a simulated confirmation appears and the orders show Paid.
 - Given a quantity above stock, then the cart refuses it and shows the stock left.
 - Given I have not picked a delivery province, then Place Order is disabled.
-- (FR-36) Given my cart has items from a Benguet brand and a Davao del Sur brand, when I pick Benguet as the delivery province, then shipping shows ₱60 for the first order and ₱130 for the second, and the total updates.
+- (FR-36) Given my cart has items from a Benguet brand and a Davao del Sur brand, when I pick Benguet as the delivery province, then shipping shows Same region ₱60 for the first order and Different island group ₱130 for the second, and the total updates.
 
 **US-05 Leave an honest review (Buyer).** As a shopper, I want my review to help others.
 
@@ -302,7 +302,7 @@ The app has 13 forms and one calculator panel. This table shows where event-driv
 | ProductDetailForm | Product info, reviews, origin card | `lnkShowCard.LinkClicked` shows or hides the origin card; `numQty.ValueChanged` caps at stock; `btnAddToCart.Click`; `lnkBrand.LinkClicked` opens the brand page; `btnReport.Click` |
 | BrandStoryForm | Brand story and its products | `Load` fills story and product list; a brand with no logo shows no logo area |
 | CartForm | Edit cart, see totals | `dgvCart.CellValueChanged` recalculates totals; `btnRemove.Click`; `btnCheckout.Click` |
-| CheckoutForm | Address, delivery province, payment, place order | `cboProvince.SelectedIndexChanged` recalculates each brand order's shipping and the grand total, and enables `btnPlaceOrder`; `rdoGCash.CheckedChanged` / `rdoCod.CheckedChanged` change the payment note; `btnPlaceOrder.Click` runs the order transaction (Section 5) and shows the payment dialog |
+| CheckoutForm | Address, delivery province, payment, place order | `cboProvince.SelectedIndexChanged` recalculates each brand order's shipping and its zone name and the grand total, and enables `btnPlaceOrder`; `rdoGCash.CheckedChanged` / `rdoCod.CheckedChanged` change the payment note; `btnPlaceOrder.Click` runs the order transaction (Section 5) and shows the payment dialog |
 | MyOrdersForm | Buyer order list and history | `dgvOrders.SelectionChanged` shows history; `btnCancel.Click` (Placed only); `btnConfirmReceived.Click`; `btnReview.Click` |
 | ReviewForm | Write a review | `txtReview.TextChanged`, `ratingProduct` and `ratingDelivery` changes all run one `ValidateReview()`, which updates the hint and enables `btnSubmit` |
 | SellerMainForm | Tabs: Brand, Products, Orders, Reviews, Dashboard | `tabControl.SelectedIndexChanged` loads the tab; `btnNextStatus.Click` advances an order; `btnReply.Click`; products suspended by the admin show "Suspended by admin" and cannot be unhidden |
@@ -467,6 +467,11 @@ Matching ignores capital letters and punctuation. Whole phrases only, never sing
 - [.NET 8 and .NET 9 end of support](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/), Microsoft .NET Blog.
 
 ## 15. Revision history
+
+**v1.9 — Dec 10, 2026.** Checkout names each brand order's Shipping zone (change `show-shipping-zone`):
+
+- **FR-36, US-04 criterion 5, Section 8.** Each brand order's Shipping caption names its zone beside the fee: "Shipping (Same region)", "Shipping (Same island group)" or "Shipping (Different island group)", in the words of the Section 5 table. It updates with the province. Before a province is picked the caption reads "Shipping".
+- **Unchanged.** The zone rule and the rates of Section 5. The zone is shown at Checkout only and never stored; a placed order keeps only its shipping fee, so My Orders and the Seller's Orders tab show no zone.
 
 **v1.8 — Dec 2, 2026.** Removed the QR code. The instructor confirmed ADET doesn't require an emerging-tech element (ADR-0008):
 

@@ -2,8 +2,8 @@
 
 ## 1. SRS and roadmap
 
-- [ ] 1.1 Revise the SRS to v1.9: FR-36 (Section 4) says each brand order's Shipping caption names its zone; US-04 criterion 5 (Section 7) reads "shipping shows Same region ₱60 for the first order and Different island group ₱130 for the second"; the CheckoutForm row of Section 8 says `cboProvince.SelectedIndexChanged` also updates each order's zone name; add a "v1.9 — Dec 10, 2026" entry at the top of Section 15. Verify the three sections and the entry agree with the checkout delta spec's wording.
-- [ ] 1.2 Add a row to the roadmap table in `docs/workflow.md`: `| [ ] | 11 | \`show-shipping-zone\` | FR-36 (reworded): the zone name beside each Order's Shipping fee at Checkout | — |`. Verify the table still renders with five columns.
+- [x] 1.1 Revise the SRS to v1.9: FR-36 (Section 4) says each brand order's Shipping caption names its zone; US-04 criterion 5 (Section 7) reads "shipping shows Same region ₱60 for the first order and Different island group ₱130 for the second"; the CheckoutForm row of Section 8 says `cboProvince.SelectedIndexChanged` also updates each order's zone name; add a "v1.9 — Dec 10, 2026" entry at the top of Section 15. Verify the three sections and the entry agree with the checkout delta spec's wording.
+- [x] 1.2 Add a row to the roadmap table in `docs/workflow.md`: `| [ ] | 11 | \`show-shipping-zone\` | FR-36 (reworded): the zone name beside each Order's Shipping fee at Checkout | — |`. Verify the table still renders with five columns.
 
 ## 2. Fee from a zone (`ShippingZoneCalculator`)
 
